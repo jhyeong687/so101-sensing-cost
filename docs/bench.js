@@ -11,26 +11,35 @@ document.body.classList.toggle("following",following);
 id("follow-experiment").hidden=!isLocal||following;
 if(following)id("sim-image-note").textContent="계측을 켠 실험의 첫 프레임을 기다립니다.";
 if(embedded && parent!==window){
-  new ResizeObserver(()=>parent.postMessage({type:"monitor-height",height:document.body.scrollHeight},location.origin)).observe(document.body);
+  const bench = document.querySelector("main");
+  new ResizeObserver(() => {
+    parent.postMessage({type:"monitor-height",height:bench.getBoundingClientRect().height}, location.origin);
+  }).observe(bench);
 }
 const phaseNames = {ready:"준비",approach:"접근",close:"턱 닫기",hold:"파지 유지",release:"턱 열기",retract:"후퇴",lift:"들어 올리기",hold_lift:"공중 파지",lower:"내려놓기"};
 const axisNames = ["Fx","Fy","Fz"];
 let trace, points = [], charts=[], frameIndex=0, peakIndex=0;
 let mode=following?"live":"replay", camera="close", liveSnapshot, current, vendorURL="";
-let clockId=0, playing=false, startedAt=0, playbackOrigin=0;
+let clockId=0, playing=false, nextFrameAt=0;
+let replayRequest=0, requestedFrame=0, replayLoading=false;
+const liveCamera = id("sim-image").cloneNode(false);
 let liveReady=false, busy=false, statusOnline=false, currentSample=null;
 let cursorTask=Promise.resolve(), cursorTimer, pendingCursor=null;
 let cursorWritten=null, retryStatusTimer, checkingStatus=false;
 id("trial").value=trial;
+id("vector-scale").textContent="화살표 투영 · "+(trial==="deep"?18:7)+" mm/N";
 id("trial").addEventListener("change",()=>{
   const dest=new URL(location.href);dest.searchParams.set("trial",id("trial").value);location.assign(dest);
 });
-let referencePacket=null, nativeFrames=[], showLiveVendor=false, pendingImages=0;
+let referencePacket=null, nativeFrames=[], showLiveVendor=false;
 const pairedCache=new Map();
 function picture(url){
   if(!pairedCache.has(url)){
     const img=new Image();img.src=url;
-    pairedCache.set(url,img.decode().catch(error=>{pairedCache.delete(url);throw error;}));
+    pairedCache.set(url, img.decode().then(() => img).catch(error => {
+      pairedCache.delete(url);
+      throw error;
+    }));
   }
   return pairedCache.get(url);
 }
@@ -39,16 +48,32 @@ function nativeValues(values){
     id(key).textContent=Number.isFinite(values?.[axis])?signed(values[axis],1)+" N":"—";
   });
 }
-function renderPair(snapshot, cameraURL){
-  const ticket=++pendingImages;
+function distributionURL(capture) {
+  const slash = capture.image.lastIndexOf("/") + 1;
+  return capture.image.slice(0,slash) + "vectors/" + capture.image.slice(slash);
+}
+function swapImage(name, image){
+  const previous = id(name);
+  if (previous === image) return;
+  image.id = name;
+  image.alt = previous.alt;
+  image.hidden = false;
+  previous.replaceWith(image);
+}
+
+function renderPair(snapshot){
   const capture=mode==="replay"?nativeFrames[frameIndex]:null;
   const live=mode==="live"||showLiveVendor;
   id("paired-view").hidden=live;
   id("enlarge-native").hidden=live||!capture;
   id("native-history").hidden=live||!capture;
   id("pair-time").textContent=num(snapshot.t)+" s";
-  if(capture)id("history-cursor").setAttribute("x1",500*(capture.t-nativeFrames[0].t)/(nativeFrames.at(-1).t-nativeFrames[0].t));
-  id("history-cursor").setAttribute("x2",id("history-cursor").getAttribute("x1")||"0");
+  if(capture){
+    const cursor = id("history-cursor");
+    const x = 500*(capture.t-nativeFrames[0].t)/(nativeFrames.at(-1).t-nativeFrames[0].t);
+    cursor.setAttribute("x1",x);
+    cursor.setAttribute("x2",x);
+  }
   id("vendor-frame").hidden=!live||!vendorURL;
   id("vendor-empty").hidden=!live||Boolean(vendorURL);
   id("vendor-switch").hidden=!isLocal||!vendorURL||mode==="live";
@@ -58,30 +83,21 @@ function renderPair(snapshot, cameraURL){
     id("native-clock").textContent="수신 시각";
     id("vendor-status").textContent=vendorURL?"로컬 앱":"연결 대기";
     id("vendor-info").textContent="아래 합력은 같은 프레임을 받은 보드 예제의 왼쪽 패드 값입니다. 원본 앱의 그래프는 자체 수신 시계로 그려집니다.";
-    if(cameraURL)id("sim-image").src=cameraURL;
     showReference();
     return;
   }
-  id("native-label").textContent="왼쪽 패드 · 원본 앱 기록";
-  id("vendor-status").textContent="동기화 기록";
-  id("vendor-info").textContent="원본 앱에 표시된 왼쪽 패드의 합력입니다. 점의 위치와 색은 해당 패드의 접촉 분포입니다.";
-  const correct=capture?.index===frameIndex && capture.t===snapshot.t && cameraURL;
-  id("paired-image").hidden=true;id("sim-image").hidden=true;
-  id("native-clock").textContent="— s";nativeValues(null);
-  id("paired-caption").textContent=correct?"같은 시점의 두 화면을 읽는 중":"이 시점의 원본 앱 기록을 불러올 수 없습니다.";
-  if(!correct)return;
-  Promise.all([picture(cameraURL),picture(capture.image)]).then(()=>{
-    if(ticket!==pendingImages)return;
-    id("sim-image").src=cameraURL;id("paired-image").src=capture.image;
-    id("sim-image").hidden=false;id("paired-image").hidden=false;
-    id("native-clock").textContent=num(capture.t)+" s";nativeValues(capture.display_xyz_N);
-    id("paired-caption").textContent="";
-    if(id("native-modal").open)updateLarge(capture);
-  }).catch(()=>{if(ticket===pendingImages)id("paired-caption").textContent="동기화 영상을 읽지 못했습니다. 연결을 확인하고 시점을 다시 선택하세요.";});
+  id("native-label").textContent="양쪽 패드 · 77점씩";
+  id("vendor-status").textContent="보드 수신 기록";
+  id("vendor-info").textContent="화살표는 보드가 받은 점별 힘의 3차원 투영입니다. 합력은 원본 앱이 표시한 왼쪽 패드 값입니다.";
+  id("native-clock").textContent=num(capture?.t)+" s";
+  nativeValues(capture?.display_xyz_N);
+  const loaded = capture?.forces_N.flat().filter(force => force.some(value => value !== 0)).length;
+  id("vector-count").textContent = Number.isFinite(loaded) ? "힘이 걸린 점 "+loaded+"개" : "";
+  if(capture && id("native-modal").open)updateLarge(capture);
 }
 id("vendor-switch").addEventListener("click",()=>{
   showLiveVendor=!showLiveVendor;
-  if(current)draw(current);
+  if(current)renderPair(current);
 });
 function showReference(){
   if(!current)return;
@@ -150,7 +166,8 @@ function updateButtons(){
   id("sample-note").textContent=fresh?"선택한 시료의 독립 시험을 시작합니다. 현재 로컬 에피소드는 교체됩니다.":"시작할 시료를 고르세요. 로컬 시뮬레이터에서 각 시험을 독립적으로 실행합니다.";
   setHidden("sample-note",!liveReady);
   id("commands").querySelectorAll("select,button[type=submit]").forEach(b=>b.disabled=busy||!live||fresh||Boolean(liveSnapshot?.terminal));
-  id("scrub").disabled=id("peak").disabled=id("play").disabled=busy||!trace||live;
+  id("scrub").disabled=id("peak").disabled=busy||!trace||live;
+  id("play").disabled=busy||!current||!trace||live;
   document.querySelector('[data-source="replay"]').disabled=busy;
 }
 function makeDots(){
@@ -203,12 +220,19 @@ function inspect(){
 }
 function draw(snapshot){
   current=snapshot;const live=mode==="live";
-  const img=snapshot.sensors?.[camera]||snapshot[camera];
-  if(camera==="close"&&!img){
-    camera="rgb_left";document.querySelectorAll("[data-cam]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.cam===camera)));
-    draw(snapshot);return;
+  const channels = snapshot.sensors || snapshot;
+  if(!channels[camera] && camera==="close")camera="rgb_left";
+  const img=channels[camera];
+  document.querySelectorAll("[data-cam]").forEach(button=>{
+    button.hidden=button.dataset.cam==="close"&&!channels.close;
+    button.setAttribute("aria-pressed",String(button.dataset.cam===camera));
+  });
+  id("camera-menu").querySelector('[value="close"]').hidden=!channels.close;
+  id("camera-menu").value=camera;
+  if(live && img){
+    if(liveCamera.getAttribute("src")!==img)liveCamera.src=img;
+    swapImage("sim-image",liveCamera);
   }
-  document.querySelector('[data-cam="close"]').hidden=!(snapshot.close||snapshot.sensors?.close);
   setHidden("depth-key",camera!=="depth");
   if(camera==="depth")id("depth-key").textContent=live?"손목 깊이 · 표시 범위 0.195–2.000 m · 검은색은 무효 픽셀":"손목 깊이 · 표시 범위 0.195–0.700 m · 짙은 회색은 무효 픽셀";
   setHidden("sim-image",!img);setHidden("sim-image-note",Boolean(img));
@@ -222,7 +246,7 @@ function draw(snapshot){
   if(live){
     id("feedback").textContent=JSON.stringify({source:snapshot.source,ee_m:snapshot.robot?.ee_m,gripper_gap_mm:snapshot.robot?.gripper_gap_mm,feedback:snapshot.feedback??{},terminal:snapshot.terminal},null,2);
   }else id("scrub").value=String(frameIndex);
-  renderPair(snapshot,img);operatorDraw(live?snapshot.operator:null);setHidden("playback",live);setHidden("commands",!live||following);inspect();updateButtons();
+  renderPair(snapshot);operatorDraw(live?snapshot.operator:null);setHidden("playback",live);setHidden("commands",!live||following);inspect();updateButtons();
 }
 function operatorDraw(data){
   setHidden("operator",!data);
@@ -266,31 +290,95 @@ function operatorDraw(data){
     shell.append(section);
   }
 }
-function showReplay(i){
-  if(!trace?.frames.length)return;
-  mode="replay";frameIndex=Math.max(0,Math.min(trace.frames.length-1,i));draw(trace.frames[frameIndex]);queueCursor(frameIndex);
+function prefetchCamera(view) {
+  trace.frames.forEach(frame => {
+    const url = frame[view] || frame.rgb_left;
+    if (url) picture(url).catch(() => {});
+  });
 }
-function pause(){cancelAnimationFrame(clockId);playing=false;id("play").textContent="재생";}
-function tick(now){
-  if(!playing||mode!=="replay")return;
-  const t=playbackOrigin+(now-startedAt)/1000;
-  if(t>=trace.duration_s){showReplay(trace.frames.length-1);pause();return;}
-  let next=frameIndex;while(next+1<trace.frames.length&&trace.frames[next+1].t<=t)next++;
-  if(next!==frameIndex)showReplay(next);
-  clockId=requestAnimationFrame(tick);
+
+async function showReplay(index) {
+  if (!trace?.frames.length) return;
+  const ticket = ++replayRequest;
+  requestedFrame = Math.max(0, Math.min(trace.frames.length - 1, index));
+  const next = requestedFrame;
+  const snapshot = trace.frames[next];
+  const capture = nativeFrames[next];
+  replayLoading = true;
+  try {
+    const [cameraImage, sensorImage] = await Promise.all([
+      picture(snapshot[camera] || snapshot.rgb_left), picture(distributionURL(capture))
+    ]);
+    if (ticket !== replayRequest) return;
+
+    // Commit both decoded images and their readouts in the same render turn.
+    swapImage("sim-image", cameraImage);
+    swapImage("paired-image", sensorImage);
+    id("paired-caption").textContent = "";
+    mode = "replay";
+    frameIndex = next;
+    draw(snapshot);
+    queueCursor(next);
+    const followingFrame = trace.frames[next + 1];
+    nextFrameAt = followingFrame ? performance.now() + (followingFrame.t - snapshot.t) * 1000 : 0;
+    message("");
+  } catch {
+    if (ticket !== replayRequest) return;
+    requestedFrame = frameIndex;
+    id("scrub").value = frameIndex;
+    id("modal-seek").value = frameIndex;
+    pause();
+    message("이 시점의 영상 쌍을 읽지 못했습니다. 시점을 다시 선택하면 재시도합니다.");
+  } finally {
+    if (ticket === replayRequest) replayLoading = false;
+  }
+}
+
+function cancelReplayRequest() {
+  replayRequest++;
+  replayLoading = false;
+  requestedFrame = frameIndex;
+}
+function pause() {
+  cancelAnimationFrame(clockId);
+  if (playing && replayLoading) cancelReplayRequest();
+  playing = false;
+  id("play").textContent = id("modal-play").textContent = "재생";
+}
+function tick(now) {
+  if (!playing || mode !== "replay") return;
+  if (!replayLoading && now >= nextFrameAt) {
+    if (frameIndex === trace.frames.length - 1) {
+      pause();
+      return;
+    }
+    showReplay(frameIndex + 1);
+  }
+  clockId = requestAnimationFrame(tick);
 }
 id("play").addEventListener("click",()=>{
-  if(playing){pause();return;}
-  if(!trace)return;
-  if(frameIndex===trace.frames.length-1)showReplay(0);
-  startedAt=performance.now();playbackOrigin=trace.frames[frameIndex].t;playing=true;id("play").textContent="일시정지";clockId=requestAnimationFrame(tick);
+  if (playing) { pause(); return; }
+  if (!trace || !current || mode !== "replay") return;
+  playing = true;
+  id("play").textContent = id("modal-play").textContent = "일시정지";
+  if (frameIndex === trace.frames.length - 1 && !replayLoading) showReplay(0);
+  else nextFrameAt = performance.now() + (trace.frames[frameIndex + 1]?.t - current.t || 0) * 1000;
+  clockId = requestAnimationFrame(tick);
 });
 id("peak").addEventListener("click",()=>{pause();showReplay(peakIndex);});
 id("scrub").addEventListener("input",()=>{pause();showReplay(Number(id("scrub").value));});
 id("side").addEventListener("change",inspect);id("taxel").addEventListener("input",inspect);
-document.querySelectorAll("[data-cam]").forEach(b=>b.addEventListener("click",()=>{
-  camera=b.dataset.cam;document.querySelectorAll("[data-cam]").forEach(c=>c.setAttribute("aria-pressed",String(b===c)));if(current)draw(current);
-}));
+function switchCamera(view) {
+  camera = view;
+  if (mode === "replay" && current) {
+    showReplay(requestedFrame);
+    prefetchCamera(view);
+  } else if (current) draw(current);
+}
+document.querySelectorAll("[data-cam]").forEach(button => {
+  button.addEventListener("click", () => switchCamera(button.dataset.cam));
+});
+id("camera-menu").addEventListener("change", event => switchCamera(event.target.value));
 document.querySelector('[data-source="replay"]').addEventListener("click",()=>{pause();message("");showReplay(frameIndex);});
 document.addEventListener("visibilitychange",()=>{if(document.hidden)pause();});
 
@@ -313,7 +401,7 @@ async function request(path,body) {
 }
 async function send(path,body) {
   if(busy||!isLocal||!liveReady)return;
-  busy=true;pause();message("");updateButtons();skillFields();
+  busy=true;pause();cancelReplayRequest();message("");updateButtons();skillFields();
   try {
     await stopCursor();
     const result=await request(path,body);
@@ -324,7 +412,7 @@ async function send(path,body) {
 }
 id("live-button").addEventListener("click",async()=>{
   if(liveSnapshot&&!liveSnapshot.terminal && currentSample===id("sample").value){
-    pause();message("");mode="live";busy=true;updateButtons();
+    pause();cancelReplayRequest();message("");mode="live";busy=true;updateButtons();
     await stopCursor();busy=false;draw(liveSnapshot);skillFields(true);
     id("frame-note").textContent="마지막 로컬 스냅샷을 다시 표시했습니다. 새 스킬을 실행하면 브리지 입력이 갱신됩니다.";
     setHidden("frame-note",false);
@@ -350,14 +438,14 @@ function mountVendor(url) {
     else {iframe.removeAttribute("src");id("vendor-tab").removeAttribute("href");}
   }
   setHidden("vendor-tab",!url);
-  if(current)draw(current);
+  if(current)renderPair(current);
 }
 async function checkStatus(){
   if(!isLocal||checkingStatus)return;
   clearTimeout(retryStatusTimer);checkingStatus=true;id("check-vendor").disabled=true;
   try{
     const result=await request("/api/status");statusOnline=true;liveReady=result.live===true;
-    if(mode==="replay"&&trace)queueCursor(frameIndex);
+    if(mode==="replay"&&current)queueCursor(frameIndex);
     if(result.vendor?.available){
       const url=validVendor(result.vendor.url);
       if(!url)throw new Error("제조사 창의 로컬 주소를 확인해주세요.");
@@ -385,24 +473,32 @@ if(isLocal){
 }
 async function loadReplay() {
   try{
-    const response=await fetch(trial==="deep"?"media/grasp/trace.json":"media/trace.json");
-    if(!response.ok)throw new Error(String(response.status));
-    trace=await response.json();points=trace.taxel_xyz_mm;
-    const native=await fetch(trial==="deep"?"media/grasp/pxsr/index.json":"media/pxsr-replay/index.json");
-    if(!native.ok)throw new Error("원본 앱 기록 "+native.status);
-    nativeFrames=(await native.json()).frames;
-    if(nativeFrames.length!==trace.frames.length||nativeFrames.some((f,i)=>i!==f.index||f.t!==trace.frames[i].t))
+    const [simResponse, nativeResponse] = await Promise.all([
+      fetch(trial==="deep"?"media/grasp/trace.json":"media/trace.json"),
+      fetch(trial==="deep"?"media/grasp/pxsr/index.json":"media/pxsr-replay/index.json")
+    ]);
+    if (!simResponse.ok || !nativeResponse.ok) throw new Error("시연 기록을 읽지 못했습니다.");
+    const [simTrace, nativeTrace] = await Promise.all([simResponse.json(),nativeResponse.json()]);
+    if (!simTrace.frames?.length || simTrace.taxel_xyz_mm?.length!==77) throw new Error("측정 기록 구조");
+    if (nativeTrace.frames?.length!==simTrace.frames.length ||
+        nativeTrace.frames.some((f,i)=>i!==f.index || f.t!==simTrace.frames[i].t || !f.image))
       throw new Error("시뮬레이터와 원본 앱의 시점이 다릅니다.");
-    if(!trace.frames?.length||points?.length!==77)throw new Error("측정 기록 구조");
+    trace=simTrace;
+    points=trace.taxel_xyz_mm;
+    nativeFrames=nativeTrace.frames;
     buildHistory(nativeFrames);
     peakIndex=trace.frames.reduce((best,f,i,fs)=>f.normal_N.reduce((a,b)=>a+b,0)>fs[best].normal_N.reduce((a,b)=>a+b,0)?i:best,0);
     makeDots();id("scrub").max=String(trace.frames.length-1);
     if(mode==="replay"){
       const query=new URLSearchParams(location.search), initial=query.get("frame");
-      showReplay(initial!==null && /^\d+$/.test(initial)?Number(initial):peakIndex);
-      if(!embedded && query.get("zoom")==="1")id("enlarge-native").click();
+      await showReplay(initial!==null && /^\d+$/.test(initial)?Number(initial):peakIndex);
+      updateButtons();
+      if(current && !embedded && query.get("zoom")==="1")id("enlarge-native").click();
     }else if(current)inspect();
-    nativeFrames.forEach(f=>{picture(f.image).catch(()=>{});});
+    if (mode === "replay") {
+      prefetchCamera(camera);
+      nativeFrames.forEach(f => { picture(distributionURL(f)).catch(() => {}); });
+    }
   }catch(e){message("기록을 불러올 수 없습니다 · "+e.message);}
 }
 loadReplay();
@@ -440,7 +536,8 @@ function buildHistory(frames){
   id("history-scale").textContent=num(start)+"–"+num(frames.at(-1).t)+" s  ·  "+low+"–"+high+" N  ·  표시 기록 4 Hz";
 }
 function updateLarge(capture){
-  id("native-large-image").src=capture.image;
+  const image = id("native-large-image");
+  if (image.getAttribute("src") !== capture.image) image.src=capture.image;
   id("modal-time").textContent=num(capture.t)+" s";
   id("modal-seek").max=nativeFrames.length-1;id("modal-seek").value=capture.index;
   id("modal-play").textContent=playing?"일시정지":"재생";

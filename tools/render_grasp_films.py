@@ -35,10 +35,11 @@ def photo(path):
         return im.convert('RGB')
 
 
-def field(canvas,path,box,cover=False):
+def field(canvas,path,box,crop=None):
     image=photo(path)
+    if crop: image=image.crop(crop)
     size=(box[2]-box[0],box[3]-box[1])
-    fitted=ImageOps.fit(image,size) if cover else ImageOps.contain(image,size)
+    fitted=ImageOps.contain(image,size)
     left=box[0]+(size[0]-fitted.width)//2
     top=box[1]+(size[1]-fitted.height)//2
     canvas.paste(fitted,(left,top))
@@ -101,14 +102,21 @@ def grasp():
         elif t<3.25:phase='접촉을 유지하며 통을 들어 올립니다'
         elif t<4:phase='양쪽에 하중을 유지한 채 내려놓습니다'
         else:phase='턱을 열면 접촉력이 0으로 돌아옵니다'
-        im,d=base('깊게 잡아 들어 올리기','SO-ARM101   /   손끝 근접 관측',f'PaXini PXSR-GEN3   /   왼쪽 패드   ·   {screen["t"]:.2f} s',t)
+        im,d=base('깊게 잡아 들어 올리기','SO-ARM101   /   손끝 근접 관측',f'PaXini  /  양쪽 패드의 점별 힘   ·   {screen["t"]:.2f} s',t)
         x,y,scale=field(im,ROOT/'runs/grasp-film'/f'{src_step:04d}.jpg',(32,139,714,568))
         for pix,color in zip(row['contact_px'],[LIME,CYAN]):
             if pix is None:continue
             px,py=x+scale*pix[0],y+scale*pix[1]
             d.ellipse((px-10,py-10,px+10,py+10),outline='#121613',width=4)
             d.ellipse((px-8,py-8,px+8,py+8),outline=color,width=3)
-        field(im,ROOT/'docs'/screen['image'],(730,139,1408,568))
+        capture=ROOT/'docs'/screen['image']
+        field(im,capture.parent/'vectors'/capture.name,(730,139,1174,518))
+        d.line((1182,148,1182,518),fill='#55605a')
+        field(im,capture,(1194,139,1408,518),crop=(964,335,1428,885))
+        text(d,734,526,'왼쪽 패드',20,LIME)
+        text(d,899,526,'오른쪽 패드',20,CYAN)
+        text(d,734,551,'점별 힘 화살표 · 18 mm/N',16,MUTED)
+        text(d,1194,526,'PaXini 원본 합력',20,MUTED)
         d.line((32,581,W-32,581),fill='#55605a')
         text(d,34,594,phase,29)
         text(d,34,657,f"왼쪽  {row['normal_N'][0]:.2f} N",24,LIME)
@@ -117,7 +125,7 @@ def grasp():
         text(d,34,714,f'물체 상승  {height:.1f} mm     ·     재생 속도 0.5×',19,MUTED)
         text(d,734,596,'양쪽 패드의 법선 압축력   /   0–3 N',20,MUTED)
         chart(d,(736,637,1404,721),samples,t)
-        text(d,734,732,'MuJoCo 촉각 100 Hz     ·     원본 앱 표시 대조 4 Hz',17,MUTED)
+        text(d,734,732,'MuJoCo 촉각 100 Hz     ·     보드 수신 및 원본 표시 4 Hz',17,MUTED)
         yield im
 
 

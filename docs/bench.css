@@ -15,8 +15,8 @@
 .trial-select select { padding:6px 10px; color:var(--ink); background:var(--page); border:1px solid var(--line); }
 #native-label, #paired-caption { color:var(--muted); font-size:12px; }
 #native-clock { margin-left:auto; white-space:nowrap; }
-#paired-view { width:100%; margin:0; }
-#paired-image { display:block; width:100%; height:auto; }
+#paired-view { position:absolute; inset:0; margin:0; display:grid; place-items:center; }
+#paired-image { display:block; width:100%; height:100%; object-fit:contain; }
 #paired-caption:not(:empty) { padding:14px; }
 .vendor-stage:has(#paired-view:not([hidden])) { aspect-ratio:1.6; min-height:0; background:#080a09; }
 .native-state dd { font-variant-numeric:tabular-nums; }
@@ -26,7 +26,7 @@
 .embedded .bench-grid { gap:12px; }
 @media(max-width:680px) {
   .station-tools { flex-wrap:wrap; }
-  .embedded .bench-grid { grid-template-columns:1fr; }
+
 }
 
 .trial-select a { color:var(--lime); text-decoration:underline; text-underline-offset:3px; }
@@ -34,7 +34,7 @@
 #paired-image[hidden] { display:none; }
 
 .playback { margin:0 0 15px; border-block:1px solid var(--line); padding:8px 0; }
-.playback #pair-time { min-width:6ch; font-variant-numeric:tabular-nums; }
+.playback #pair-time { min-width:7ch; white-space:nowrap; font-variant-numeric:tabular-nums; }
 .playback > button, #native-modal button { border:1px solid var(--line); background:var(--panel); color:var(--ink); padding:6px 10px; }
 .playback #play { background:var(--lime); color:#141813; }
 .station-tools #enlarge-native { border:0; background:transparent; text-decoration:underline; text-underline-offset:3px; }
@@ -52,3 +52,31 @@
 #native-large-image { width:100%; max-height:72vh; object-fit:contain; background:black; }
 .modal-transport input { flex:1; min-width:0; }
 @media(max-width:680px){ .playback { position:sticky; top:0; z-index:2; background:var(--page); } }
+
+#camera-menu { display:none; }
+.mode-bar:has(#live-button[hidden]) { display:none; }
+.native-history { margin:16px 0 0; padding:12px 0; border-block:1px solid var(--line); }
+.native-history svg { display:block; height:68px; margin-bottom:5px; }
+
+@media(max-width:920px) {
+  .embedded .camera-tabs { display:none; }
+  .embedded #camera-menu { display:block; max-width:100%; min-width:0; }
+  .embedded .station-tools { min-height:44px; }
+}
+@media(max-width:680px) {
+  .embedded .bench-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+  .embedded .station-head { padding:9px 8px; }
+  .embedded .station-head small, .embedded .station-head .flag, .embedded .station-full,
+  .embedded #native-label, .embedded #native-clock, .embedded #sim-clock, .embedded .sim-phase { display:none; }
+  .embedded .station-head h2 { margin-top:0; font-size:17px; }
+  .embedded .station-tools { min-height:42px; padding:5px 7px; }
+  .embedded .station-tools #enlarge-native { padding-inline:0; white-space:nowrap; }
+  .embedded .state { padding-inline:7px; gap:3px; }
+  .embedded .state dt { white-space:nowrap; font-size:10px; }
+  .embedded .state dd { white-space:nowrap; font-size:clamp(10px,3.25vw,14px); }
+  .embedded .native-history svg { height:54px; }
+  .playback > button { white-space:nowrap; }
+}
+
+.vector-key { display:flex; flex-wrap:wrap; gap:5px 14px; margin:0 0 13px; color:var(--muted); font-size:12px; }
+.vector-key i { display:inline-block; width:12px; height:2px; margin:0 4px 3px 0; }
