@@ -1,0 +1,291 @@
+"use strict";
+
+const id = name => document.getElementById(name);
+const localNames = new Set(["localhost", "127.0.0.1", "[::1]","::1"]);
+const isLocal = localNames.has(location.hostname);
+const phaseNames = {ready:"준비",approach:"접근",close:"턱 닫기",hold:"파지 유지",release:"턱 열기",retract:"후퇴"};
+const axisNames = ["Fx","Fy","Fz"];
+let trace, points = [], charts=[], frameIndex=0, peakIndex=0;
+let mode="replay", camera="rgb_left", liveSnapshot, current, vendorURL="";
+let clockId=0, playing=false, startedAt=0, playbackOrigin=0;
+let liveReady=false, busy=false, statusOnline=false, currentSample=null;
+let cursorTask=Promise.resolve(), cursorTimer, pendingCursor=null;
+let cursorWritten=null, retryStatusTimer, checkingStatus=false;
+function queueCursor(i){
+  if(!isLocal||!statusOnline||mode!=="replay"||busy)return;
+  pendingCursor=i;
+  clearTimeout(cursorTimer);
+  cursorTimer=setTimeout(()=>{
+    cursorTask=cursorTask.then(async()=>{
+      if(pendingCursor===null||busy||mode!=="replay")return;
+      const next=pendingCursor;pendingCursor=null;
+      if(next===cursorWritten)return;
+      try{
+        await request("/api/frame",{index:next});cursorWritten=next;
+        setHidden("frame-note",true);
+      }catch(e){
+        id("frame-note").textContent="기록 시점의 로컬 브리지 전달 대기 · "+e.message;
+        setHidden("frame-note",false);
+      }
+    });
+  },55);
+}
+function stopCursor(){
+  clearTimeout(cursorTimer);pendingCursor=null;cursorWritten=null;
+  return cursorTask;
+}
+
+function setHidden(name,value){id(name).hidden=value;}
+function num(v,n=2){return Number.isFinite(v)?v.toFixed(n):"—";}
+function signed(v,n){return (v>0?"+":"")+num(v,n);}
+function vec(v){return Array.isArray(v)?v.map(n=>num(n,3)).join(" / "):"—";}
+function message(text){id("sim-error").textContent=text;setHidden("sim-error",!text);}
+function updateButtons(){
+  const live=mode==="live";
+  document.querySelectorAll("[data-source]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.source===mode)));
+  id("live-button").disabled=busy||!liveReady;
+  const selectedSample=id("sample").value;
+  const fresh=liveSnapshot && currentSample!==selectedSample;
+  id("sample").disabled=busy;
+  id("live-button").textContent=fresh || liveSnapshot?.terminal ? "새 시료 시험 시작" : (liveSnapshot?"로컬 MuJoCo":"로컬 MuJoCo 시작");
+  id("sample-note").textContent=fresh?"선택한 시료의 독립 시험을 시작합니다. 현재 로컬 에피소드는 교체됩니다.":"시작할 시료를 고르세요. 로컬 시뮬레이터에서 각 시험을 독립적으로 실행합니다.";
+  setHidden("sample-note",!liveReady);
+  id("commands").querySelectorAll("select,button[type=submit]").forEach(b=>b.disabled=busy||!live||fresh||Boolean(liveSnapshot?.terminal));
+  id("scrub").disabled=id("peak").disabled=id("play").disabled=busy||!trace||live;
+  document.querySelector('[data-source="replay"]').disabled=busy;
+}
+function makeDots(){
+  const svg=id("dots");
+  const root=document.createElementNS("http://www.w3.org/2000/svg","rect");
+  Object.entries({x:-15,y:-31.8,width:30,height:35.4,rx:3.2,fill:"#202a23",stroke:"#5b6b56","stroke-width":.3}).forEach(([k,v])=>root.setAttribute(k,v));
+  svg.append(root);
+  charts=points.map(([x,y],i)=>{
+    const dot=document.createElementNS("http://www.w3.org/2000/svg","circle");
+    dot.setAttribute("cx",x);dot.setAttribute("cy",-y);dot.dataset.idx=String(i+1);svg.append(dot);return dot;
+  });
+  svg.addEventListener("click",e=>{
+    if(!svg.getScreenCTM())return;
+    const q=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());
+    let nearest=-1,best=2.2**2;
+    points.forEach(([x,y],i)=>{const d=(x-q.x)**2+(-y-q.y)**2;if(d<best){nearest=i;best=d;}});
+    if(nearest>=0){id("taxel").value=nearest+1;inspect();}
+  });
+}
+function inspect(){
+  if(!current||!points.length)return;
+  const side=Number(id("side").value),taxel=Number(id("taxel").value);
+  if(!Number.isInteger(taxel)||taxel<1||taxel>77) {
+    id("sample-id").textContent="1부터 77까지의 측정점 번호를 입력하세요.";id("axis-rows").replaceChildren();return;
+  }
+  const i=taxel-1, forces=current.taxels_xyz_N?.[side]?.[i], normal=current.taxels_N?.[side];
+  charts.forEach((dot,k)=>{
+    const value=normal?.[k]??0, fraction=Math.max(0,Math.min(1,value/2));
+    const rgb=[49+157*fraction,60+195*fraction,53+64*fraction].map(Math.round);
+    dot.setAttribute("r",String(.54+.61*Math.sqrt(fraction)));
+    dot.setAttribute("fill","rgb("+rgb.join(",")+")");
+    dot.setAttribute("stroke",k===i?"#fbffce":"#546254");dot.setAttribute("stroke-width",k===i?.31:.08);
+  });
+  id("sample-id").textContent=(side===0?"왼쪽":"오른쪽")+" 패드 · 점 #"+taxel+" · "+num(current.t,2)+" s";
+  id("selected-xyz").textContent="XYZ "+points[i].map(n=>num(n,1)).join(" / ")+" mm";
+  const tbody=id("axis-rows");tbody.replaceChildren();
+  axisNames.forEach((axis,index)=>{
+    const n=forces?.[index],has=Number.isFinite(n);
+    // Use nearest 0.1 N (ties to even) before packing signed/unsigned 8-bit fields.
+    const scaled=has?n*10:0, floor=Math.floor(scaled),half=scaled-floor;
+    const nearest=Math.abs(half-.5)<1e-10?(floor%2===0?floor:floor+1):Math.round(scaled);
+    const count=Math.max(index===2?0:-128,Math.min(index===2?255:127,nearest));
+    const row=document.createElement("tr");
+    for(const value of [axis,has?signed(n,3):"—",has?signed(count/10,1):"—",has?"0x"+(count&255).toString(16).toUpperCase().padStart(2,"0"):"—"]){
+      const td=document.createElement("td");td.textContent=value;row.append(td);
+    }
+    tbody.append(row);
+  });
+}
+function draw(snapshot){
+  current=snapshot;const live=mode==="live",img=snapshot.sensors?.[camera]||snapshot[camera];
+  if(img)id("sim-image").src=img;
+  setHidden("sim-image",!img);setHidden("sim-image-note",Boolean(img));
+  if(!img)id("sim-image-note").textContent="이 프레임에 해당 카메라 영상이 없습니다.";
+  id("sim-clock").textContent=num(snapshot.t,2)+" s";
+  id("sim-source").textContent=live?"로컬 MuJoCo":"시뮬레이션 기록";
+  id("sum-left").textContent=num(snapshot.normal_N?.[0])+" N";id("sum-right").textContent=num(snapshot.normal_N?.[1])+" N";
+  id("step-label").textContent=live?"로컬 명령":"점검 동작";
+  id("step-number").textContent=live?(snapshot.terminal?"종료":"#"+String(snapshot.sequence??0)):(phaseNames[snapshot.phase]||snapshot.phase||"—");
+  id("sim-note").textContent=live?"수동 스킬 실행 · 시뮬레이션 시각 "+num(snapshot.t,3)+" s. 실제 로봇 구동과 API 호출은 이 패널의 기능 범위 밖입니다.":"4.50초 센서 점검 기록 · 카메라와 촉각은 같은 시뮬레이션 시각을 공유합니다.";
+  if(live){
+    id("feedback").textContent=JSON.stringify({source:snapshot.source,ee_m:snapshot.robot?.ee_m,gripper_gap_mm:snapshot.robot?.gripper_gap_mm,feedback:snapshot.feedback??{},terminal:snapshot.terminal},null,2);
+  }else id("scrub").value=String(frameIndex);
+  operatorDraw(live?snapshot.operator:null);setHidden("playback",live);setHidden("commands",!live);inspect();updateButtons();
+}
+function operatorDraw(data){
+  setHidden("operator",!data);
+  if(!data)return;
+  const photo=id("op-thermal");photo.hidden=!data.thermal_image;
+  if(data.thermal_image)photo.src=data.thermal_image;
+  id("op-thermal-time").textContent=Number.isFinite(data.thermal_t_s)?num(data.thermal_t_s,3)+" s":"";
+  id("op-temp").textContent=Array.isArray(data.thermal_range_C)?data.thermal_range_C.map(t=>num(t,1)).join("–")+" °C":"최근 열화상 대기";
+  id("op-level").textContent=num(data.audio_rms_dbfs,1)+" dBFS";
+  const path=document.createElementNS("http://www.w3.org/2000/svg","path");
+  const bins=data.waveform||[];
+  path.setAttribute("d",bins.map((v,i)=>{
+    const height=Math.min(1,Math.max(0,Math.abs(v)))*29;
+    return "M"+(200*(i+.5)/bins.length).toFixed(2)+" "+(30-height).toFixed(2)+"v"+(height*2).toFixed(2);
+  }).join(""));
+  path.setAttribute("stroke","#a3d882");path.setAttribute("stroke-width","2.5");id("op-wave").replaceChildren(path);
+  const shell=id("op-shell");shell.replaceChildren();
+  if(!data.shell){
+    shell.textContent="이 시료에는 캔 외피 변형 모델이 적용되지 않습니다.";return;
+  }
+  for(let side=0;side<data.shell.indent_mm.length;side++){
+    const section=document.createElement("div");const title=document.createElement("b");
+    title.textContent="캔 "+(side+1);const reading=document.createElement("span");
+    reading.textContent="순간 "+num(data.shell.indent_mm[side])+" mm · 잔류 "+num(data.shell.residual_mm?.[side])+" mm";
+    section.append(title,reading);
+    if(Array.isArray(data.shell.temperature_rise_mK)&&Array.isArray(data.shell.plastic_heat_mJ)){
+      const estimate=document.createElement("small");estimate.className="op-heat";
+      estimate.textContent="소성 발열 모델 · 눌린 구간의 최대 온도 상승 "+num(data.shell.temperature_rise_mK[side],4)+" mK · 누적 발생 열량 "+num(data.shell.plastic_heat_mJ[side],4)+" mJ";
+      section.append(estimate);
+    }
+    if(Array.isArray(data.shell.sectors_mm?.[side])){
+      const strip=document.createElement("div");strip.className="op-sectors";
+      for(const [n,depth] of data.shell.sectors_mm[side].entries()){
+        const cell=document.createElement("i");cell.title=(n+1)+"구간 · "+num(depth,3)+" mm";
+        cell.textContent=num(depth,1);
+        if(depth>0)cell.classList.add("loaded");
+        strip.append(cell);
+      }
+      strip.setAttribute("aria-label","원주 구간별 변형 깊이(mm)");section.append(strip);
+    }
+    shell.append(section);
+  }
+}
+function showReplay(i){
+  if(!trace?.frames.length)return;
+  mode="replay";frameIndex=Math.max(0,Math.min(trace.frames.length-1,i));draw(trace.frames[frameIndex]);queueCursor(frameIndex);
+}
+function pause(){cancelAnimationFrame(clockId);playing=false;id("play").textContent="재생";}
+function tick(now){
+  if(!playing||mode!=="replay")return;
+  const t=playbackOrigin+(now-startedAt)/1000;
+  if(t>=trace.duration_s){showReplay(trace.frames.length-1);pause();return;}
+  let next=frameIndex;while(next+1<trace.frames.length&&trace.frames[next+1].t<=t)next++;
+  if(next!==frameIndex)showReplay(next);
+  clockId=requestAnimationFrame(tick);
+}
+id("play").addEventListener("click",()=>{
+  if(playing){pause();return;}
+  if(!trace)return;
+  if(frameIndex===trace.frames.length-1)showReplay(0);
+  startedAt=performance.now();playbackOrigin=trace.frames[frameIndex].t;playing=true;id("play").textContent="일시정지";clockId=requestAnimationFrame(tick);
+});
+id("peak").addEventListener("click",()=>{pause();showReplay(peakIndex);});
+id("scrub").addEventListener("input",()=>{pause();showReplay(Number(id("scrub").value));});
+id("side").addEventListener("change",inspect);id("taxel").addEventListener("input",inspect);
+document.querySelectorAll("[data-cam]").forEach(b=>b.addEventListener("click",()=>{
+  camera=b.dataset.cam;document.querySelectorAll("[data-cam]").forEach(c=>c.setAttribute("aria-pressed",String(b===c)));if(current)draw(current);
+}));
+document.querySelector('[data-source="replay"]').addEventListener("click",()=>{pause();message("");showReplay(frameIndex);});
+document.addEventListener("visibilitychange",()=>{if(document.hidden)pause();});
+
+function skillFields(reset=false){
+  const move=id("skill").value==="move",grip=id("skill").value==="set_grip";
+  setHidden("move-fields",!move);setHidden("grip-field",!grip);
+  ["mx","my","mz"].forEach((key,i)=>{
+    const input=id(key);input.disabled=!move||busy;if(reset&&liveSnapshot?.robot?.ee_m)input.value=liveSnapshot.robot.ee_m[i].toFixed(4);
+  });
+  id("gap").disabled=!grip||busy;
+  if(reset&&Number.isFinite(liveSnapshot?.robot?.gripper_gap_mm)) id("gap").value=liveSnapshot.robot.gripper_gap_mm.toFixed(3);
+}
+id("skill").addEventListener("change",()=>skillFields(true));
+id("sample").addEventListener("change",updateButtons);
+async function request(path,body) {
+  const r=await fetch(path,{method:body?"POST":"GET",cache:"no-store",headers:body?{"Content-Type":"application/json"}:{},body:body?JSON.stringify(body):undefined});
+  let result;try{result=await r.json();}catch{throw new Error("실험대 서버의 응답 형식을 확인해주세요.");}
+  if(!r.ok||result.error)throw new Error(typeof result.error==="string"?result.error:"요청 실패 ("+r.status+")");
+  return result;
+}
+async function send(path,body) {
+  if(busy||!isLocal||!liveReady)return;
+  busy=true;pause();message("");updateButtons();skillFields();
+  try {
+    await stopCursor();
+    const result=await request(path,body);
+    if(!Number.isFinite(result.t)||!Array.isArray(result.taxels_xyz_N))throw new Error("시뮬레이션 스냅샷이 불완전합니다.");
+    liveSnapshot=result;if(path==="/api/start")currentSample=body.sample;mode="live";setHidden("frame-note",true);draw(result);
+  }catch(e){message("로컬 요청 결과 · "+e.message);}
+  finally{busy=false;updateButtons();skillFields(true);}
+}
+id("live-button").addEventListener("click",async()=>{
+  if(liveSnapshot&&!liveSnapshot.terminal && currentSample===id("sample").value){
+    pause();message("");mode="live";busy=true;updateButtons();
+    await stopCursor();busy=false;draw(liveSnapshot);skillFields(true);
+    id("frame-note").textContent="마지막 로컬 스냅샷을 다시 표시했습니다. 새 스킬을 실행하면 브리지 입력이 갱신됩니다.";
+    setHidden("frame-note",false);
+  }
+  else send("/api/start",{sample:id("sample").value});
+});
+id("commands").addEventListener("submit",e=>{
+  e.preventDefault();if(mode!=="live"||liveSnapshot?.terminal)return;
+  const skill=id("skill").value, cmd={skill};
+  if(skill==="move")cmd.xyz_m=["mx","my","mz"].map(key=>id(key).valueAsNumber);
+  if(skill==="set_grip")cmd.gap_mm=id("gap").valueAsNumber;
+  send("/api/step",cmd);
+});
+function validVendor(value){
+  if(typeof value!=="string"||!value.trim())return "";
+  try{const url=new URL(value,location.href);return localNames.has(url.hostname)&&["http:","https:"].includes(url.protocol)?url.href:"";}catch{return "";}
+}
+function mountVendor(url) {
+  const iframe=id("vendor-frame");
+  if(url!==vendorURL){
+    vendorURL=url;
+    if(url){iframe.src=url;id("vendor-tab").href=url;}
+    else {iframe.removeAttribute("src");id("vendor-tab").removeAttribute("href");}
+  }
+  setHidden("vendor-empty",Boolean(url));setHidden("vendor-frame",!url);setHidden("vendor-tab",!url);
+  id("vendor-status").textContent=url?"제조사 창 연결":"연결 대기";
+  id("vendor-info").textContent=url?"로컬 응용 프로그램 화면입니다. 센서 연결 여부와 실물값은 이 창의 장치 상태를 확인하세요.":"로컬 세션이 준비되면 아래 버튼으로 상태를 다시 읽을 수 있습니다.";
+}
+async function checkStatus(){
+  if(!isLocal||checkingStatus)return;
+  clearTimeout(retryStatusTimer);checkingStatus=true;id("check-vendor").disabled=true;
+  try{
+    const result=await request("/api/status");statusOnline=true;liveReady=result.live===true;
+    if(mode==="replay"&&trace)queueCursor(frameIndex);
+    if(result.vendor?.available){
+      const url=validVendor(result.vendor.url);
+      if(!url)throw new Error("제조사 창의 로컬 주소를 확인해주세요.");
+      mountVendor(url);
+    }else{
+      mountVendor("");id("vendor-title").textContent="제조사 세션 연결 대기";
+      id("vendor-desc").textContent="PXSR-GEN3를 제공하는 로컬 세션을 시작한 뒤 연결을 다시 확인하세요. MuJoCo 기록은 왼쪽에서 볼 수 있습니다.";
+    }
+  }catch(e){
+    statusOnline=false;liveReady=false;mountVendor("");id("vendor-title").textContent="로컬 실험대 서버 연결 대기";
+    id("vendor-desc").textContent="실험대 서버를 시작하고 연결을 다시 확인하세요. "+e.message;
+  }finally{
+    setHidden("live-button",!liveReady);setHidden("sample-control",!liveReady);id("check-vendor").disabled=false;checkingStatus=false;updateButtons();
+    if(!vendorURL && !document.hidden)retryStatusTimer=setTimeout(checkStatus,5000);
+  }
+}
+id("check-vendor").addEventListener("click",checkStatus);
+document.addEventListener("visibilitychange",()=>{
+  if(document.hidden)clearTimeout(retryStatusTimer);
+  else if(isLocal&&!vendorURL)checkStatus();
+});
+if(isLocal){
+  setHidden("check-vendor",false);setHidden("local-open",true);
+  id("vendor-title").textContent="로컬 제조사 세션을 확인합니다";checkStatus();
+}
+async function loadReplay() {
+  try{
+    const response=await fetch("media/trace.json");
+    if(!response.ok)throw new Error(String(response.status));
+    trace=await response.json();points=trace.taxel_xyz_mm;
+    if(!trace.frames?.length||points?.length!==77)throw new Error("측정 기록 구조");
+    peakIndex=trace.frames.reduce((best,f,i,fs)=>f.normal_N.reduce((a,b)=>a+b,0)>fs[best].normal_N.reduce((a,b)=>a+b,0)?i:best,0);
+    makeDots();id("scrub").max=String(trace.frames.length-1);
+    if(mode==="replay")showReplay(peakIndex);else if(current)inspect();
+  }catch(e){message("기록을 불러올 수 없습니다 · "+e.message);}
+}
+loadReplay();

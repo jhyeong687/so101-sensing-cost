@@ -1,0 +1,192 @@
+{
+  "source": "independent offline check of commissioning fixture only",
+  "coords": {
+    "points_per_pad": 77,
+    "point_id_range": [
+      1,
+      77
+    ],
+    "axis_order": [
+      "x",
+      "y",
+      "z"
+    ],
+    "coordinate_unit": "millimeters",
+    "same_local_order_on": [
+      "left",
+      "right"
+    ],
+    "array_row_zero_vendor_point_id": 1,
+    "last_row_vendor_point_id": 77,
+    "sdk_url": "https://github.com/Jingyi-Z/paxini-sdk/blob/79c82145f88e158dd7706736e8c07f14f11cbd7a/paxini_sdk/data/pxsr_stdcp03b_points.json",
+    "sdk_json_sha256": "a0812215aa2a8d260204beeaa5dcd1e18bf39a9817cc18efb04014faef382bcc",
+    "xlsx_named_by_sdk": "Finger pad 指腹 M3025 PX6AX-GEN3-CP-M3025-Core PXSR-STDCP03B.xlsx",
+    "xlsx_independently_verified": false,
+    "max_raw_coordinate_error_mm": 0.0,
+    "max_web_coordinate_error_mm": 0.0,
+    "max_web_vector_error_N": 4.9519252777290024e-08,
+    "checked_web_vectors": 2772,
+    "geometry_span_mm": [
+      25.300999,
+      30.589676,
+      3.352213
+    ]
+  },
+  "encoding": {
+    "scope": "simulated continuous N through synthetic 231-byte distributed-force payloads; not hardware accuracy",
+    "sim_samples": 450,
+    "pad_payloads": 900,
+    "vectors": 69300,
+    "axis_components": 207900,
+    "quantum_N": 0.1,
+    "full_scale_min_N": [
+      -12.8,
+      -12.8,
+      0.0
+    ],
+    "full_scale_max_N": [
+      12.7,
+      12.7,
+      25.5
+    ],
+    "overflow_before_rounding_xyz": [
+      0,
+      0,
+      0
+    ],
+    "clipped_after_rounding_xyz": [
+      0,
+      0,
+      0
+    ],
+    "max_abs_error_N_xyz": [
+      0.04998834,
+      0.04991505,
+      0.04998097
+    ],
+    "rms_error_N_xyz": [
+      0.00441227,
+      0.00360299,
+      0.00498185
+    ],
+    "nonzero_input_components_xyz": [
+      1849,
+      1849,
+      1849
+    ],
+    "nonzero_rounded_to_zero_xyz": [
+      854,
+      1480,
+      308
+    ],
+    "max_normal_example": {
+      "t_s": 2.07,
+      "side": "left",
+      "vendor_point_id": 17,
+      "xyz_N": [
+        -0.8778802,
+        -0.2609856,
+        2.8756738
+      ],
+      "encoded_hex": "f7 fd 1d",
+      "decoded_xyz_N": [
+        -0.9,
+        -0.3,
+        2.9
+      ]
+    },
+    "vendor_example": {
+      "method": "HighSpeedCommBoard._parse_single_sensor_force",
+      "tested": true,
+      "source_sha256": "a447f49a6521ca5711d0b3ea4f21bfe446232190f28d107ebca9da4119813cb0",
+      "compared_vectors": 69300,
+      "different_vectors": 0,
+      "extra_boundary_vectors": 77
+    }
+  },
+  "force_frames": {
+    "solver_samples_each_pad": 450,
+    "samples_with_nonzero_contact": [
+      132,
+      134
+    ],
+    "max_world_resultant_error_N_left_right": [
+      1.5579448753098782e-07,
+      1.0111405315625294e-07
+    ],
+    "right_axes_in_left_frame": [
+      [
+        -1,
+        0,
+        0
+      ],
+      [
+        0,
+        1,
+        0
+      ],
+      [
+        0,
+        0,
+        -1
+      ]
+    ],
+    "max_opposed_normal_dot_error": 1.7763568394002505e-15,
+    "mapping": "world force on pad = pad_rotation @ [Fx,Fy,-Fz]; reported Fz > 0 in compression",
+    "representative_simulation_sample": {
+      "t_s": 2.0,
+      "local_sum_N": [
+        [
+          -1.168972,
+          -0.767838,
+          4.076282
+        ],
+        [
+          -1.298001,
+          1.429089,
+          3.614284
+        ]
+      ],
+      "solver_force_world_N": [
+        [
+          2.41464,
+          -3.524829,
+          -0.563242
+        ],
+        [
+          -2.506318,
+          3.013803,
+          1.193949
+        ]
+      ],
+      "world_direction_of_positive_compression": [
+        [
+          0.292007,
+          -0.956416,
+          2.4e-05
+        ],
+        [
+          -0.292007,
+          0.956416,
+          -2.4e-05
+        ]
+      ]
+    }
+  },
+  "clocks": {
+    "simulation_timebase": "MuJoCo seconds",
+    "tactile_sample_Hz": 100,
+    "sim_step_Hz": 500,
+    "web_snapshot_Hz": 4,
+    "hardware_clock_verified": false,
+    "pxsr_clock_aligned_to_sim": false
+  },
+  "physical_validation": {
+    "serial_measurement": false,
+    "pxsr_screen_pixel_comparison": false,
+    "vendor_workbook_read_directly": false,
+    "per_device_left_right_binding": false,
+    "zero_gain_shear_and_drift_loads": false
+  },
+  "diagnostic_npz_sha256": "e2681e9b24b95dffd3887270b1d933443c5359a9460ec3aed887892515208159"
+}

@@ -22,6 +22,12 @@
 | [실물 캡처 도구](environment/CAPTURE.md) | MLX90640 프레임과 명시적으로 선택한 UMIK-1의 PCM, 장치 시각·호스트 시각 저장 |
 | [개발 검증 기록](protocol/VALIDATION.ko.md) | 장면·행동·평가·비용 계산·센서 데이터에 대한 통과 조건과 측정 범위 |
 
+## MuJoCo와 PaXini를 한 창에서 보기
+
+[얇은 캔과 물 시료병 계측](https://jhyeong687.github.io/so101-sensing-cost/#materials)에서 100 Hz 하중·변형, 4 Hz 열영상, 48 kHz 소리를 같은 시각에 조회한다. 강한 그립에서 캔 벽에 남은 변형과 국소 발열 추정치를 보여준다. 연구자는 모든 채널을 보고 에이전트는 선택한 스킬의 결과를 받는다. 같은 스킬북에서 `--sample can` 또는 `--sample vial`로 시료를 바꾼다. [시료 구조·물리 가정·시운전 결과](protocol/MATERIALS.ko.md)
+
+[MuJoCo × PaXini 실험대](https://jhyeong687.github.io/so101-sensing-cost/bench.html)에서 양쪽 패드의 점 하나를 골라 시뮬레이션 힘과 보드의 0.1 N 표현을 비교할 수 있다. 100 Hz 원본의 69,300개 3축 벡터를 제조사 예제로 대조했다. 좁은 배치에서 따뜻한 통을 들어 트레이에 놓는 [기구 점검 영상](docs/media/warm/transport.mp4)도 공개했다. 연구실 Mac에서는 [Open Workbench.command](Open%20Workbench.command)를 더블클릭하면 같은 창에 로컬 MuJoCo와 제조사 프로그램을 열 수 있다. [실험대 사용법과 검증 범위](protocol/WORKBENCH.ko.md) · [측정점 정렬 검증 JSON](docs/media/paxini-alignment.json)
+
 ## 실행
 
 Python 3.11과 MuJoCo 3.17.0에서 점검했다. 카메라 렌더링에는 OpenGL 컨텍스트가 필요하다. 아래는 저장소 루트에서 실행한다.

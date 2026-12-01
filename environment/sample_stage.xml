@@ -1,0 +1,13 @@
+<mujocoinclude>
+  <include file="so101.xml" />
+  <include file="rig.xml" />
+  <worldbody>
+    <body name="receiving_tray" pos=".205 -.076 -.00763">
+      <geom name="tray_base" type="box" pos="0 0 .002" size=".039 .032 .002" rgba=".39 .49 .53 1" contype="1" conaffinity="14" />
+      <geom name="tray_edge_west" type="box" pos="-.038 0 .0055" size=".001 .032 .0015" rgba=".39 .49 .53 1" contype="1" conaffinity="14" />
+      <geom name="tray_edge_east" type="box" pos=".038 0 .0055" size=".001 .032 .0015" rgba=".39 .49 .53 1" contype="1" conaffinity="14" />
+      <geom name="tray_edge_north" type="box" pos="0 .031 .0055" size=".039 .001 .0015" rgba=".39 .49 .53 1" contype="1" conaffinity="14" />
+      <geom name="tray_edge_south" type="box" pos="0 -.031 .0055" size=".039 .001 .0015" rgba=".39 .49 .53 1" contype="1" conaffinity="14" />
+    </body>
+  </worldbody>
+</mujocoinclude>

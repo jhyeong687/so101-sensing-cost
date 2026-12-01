@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#101411">
+  <title>MuJoCo × PaXini 실험대 · The Cost of Looking Again</title>
+  <meta name="description" content="SO-ARM101 MuJoCo와 PaXini 제조사 소프트웨어를 나란히 보고, 같은 번호인 측정점의 시뮬레이션 힘과 보드 표기 단위를 대조합니다.">
+  <link rel="stylesheet" href="style.css"><link rel="stylesheet" href="bench.css"><script src="bench.js" defer></script>
+</head>
+<body>
+<header class="mast"><div class="wrap mast-in"><a class="brand" href="index.html"><span class="brand-icon" aria-hidden="true"><i></i><i></i><i></i></span>Sensing Cost<span class="brand-lab"> / Robotics</span></a><nav aria-label="실험대 메뉴"><a href="index.html#skillbook">센서 스킬북</a><a class="github" href="https://github.com/jhyeong687/so101-sensing-cost">GitHub ↗</a></nav></div></header>
+<main class="wrap bench">
+  <header class="intro"><div><p class="eyebrow"><span class="rule"></span> INSTRUMENT WORKBENCH</p><h1>MuJoCo <span>×</span> PaXini 실험대</h1></div><p>로봇의 움직임과 제조사 창을 한 작업대에서 확인합니다. 아래의 측정점 검사로 가상 패드의 힘과 보드가 표현할 0.1 N 단위 값을 대조하세요.</p></header>
+  <div class="bench-grid">
+    <section class="station sim-station"><header class="station-head"><div><small>ROBOT SIMULATOR</small><h2>SO-ARM101 · MuJoCo</h2></div><span class="flag" id="sim-source">시뮬레이션 기록</span></header>
+      <div class="station-tools"><div class="camera-tabs" aria-label="시뮬레이터 카메라"><button data-cam="rgb_left" aria-pressed="true">좌 RGB</button><button data-cam="rgb_right" aria-pressed="false">우 RGB</button><button data-cam="wrist_rgb" aria-pressed="false">손목 RGB</button></div><output id="sim-clock" class="mono">— s</output></div>
+      <figure class="sim-photo"><img id="sim-image" alt="MuJoCo 카메라의 선택 시점" hidden><span id="sim-image-note">시뮬레이션 기록을 읽고 있습니다.</span></figure>
+      <div class="mode-bar"><button data-source="replay" aria-pressed="true">점검 기록</button><label id="sample-control" hidden>시료 <select id="sample"><option value="fixture">센서 점검 장면</option><option value="can">변형 캔</option><option value="vial">밀폐 물 바이알</option></select></label><button id="live-button" data-source="live" aria-pressed="false" hidden>로컬 MuJoCo 시작</button></div>
+      <p id="sample-note" class="clock-note" hidden></p>
+      <div class="playback" id="playback"><button id="play" class="play" disabled>재생</button><label class="sr" for="scrub">센서 점검 기록의 시점</label><input id="scrub" type="range" min="0" max="0" value="0" disabled><button id="peak" disabled>최대 접촉</button></div>
+      <dl class="state"><div><dt>왼쪽 패드</dt><dd id="sum-left">— N</dd></div><div><dt>오른쪽 패드</dt><dd id="sum-right">— N</dd></div><div><dt id="step-label">점검 동작</dt><dd id="step-number">—</dd></div></dl>
+      <p class="clock-note" id="sim-note">가상 카메라와 촉각은 시뮬레이션 시각을 공유합니다.</p>
+      <form id="commands" class="commands" hidden><label for="skill">로컬에서 실행할 스킬</label><div class="command-line"><select id="skill">
+        <option value="feel_contact">양쪽 손끝 느끼기</option><option value="look_left">왼쪽 RGB 보기</option><option value="look_right">오른쪽 RGB 보기</option><option value="look_wrist">손목 RGB 보기</option><option value="measure_depth">깊이 재기</option><option value="sense_heat">열화상 보기</option><option value="listen">소리 듣기</option><option value="move">목표로 이동</option><option value="set_grip">턱 간격 설정</option><option value="finish">완료 선언</option><option value="give_up">포기 선언</option></select><button type="submit" class="run">한 스킬 실행</button></div>
+        <div id="move-fields" class="argument-grid" hidden><label>X(m)<input id="mx" type="number" step="any" required></label><label>Y(m)<input id="my" type="number" step="any" required></label><label>Z(m)<input id="mz" type="number" step="any" required></label></div>
+        <label id="grip-field" class="grip-field" hidden>턱 간격(mm)<input id="gap" type="number" step="any" min="10.414" max="82.414" required></label>
+        <details><summary>현재 로봇 상태와 마지막 응답</summary><pre id="feedback"></pre></details></form>
+      <section id="operator" class="operator" hidden><header><h3>실험자 센서 모니터</h3><span>로컬 MuJoCo</span></header><p>사람이 보는 전체 계측입니다. 정책에는 선택한 스킬의 응답이 전달됩니다.</p>
+        <div class="operator-images"><figure><figcaption>고정 열화상 <span id="op-thermal-time"></span></figcaption><img id="op-thermal" alt="현재 로컬 시점의 가상 열화상"><small id="op-temp"></small></figure><figure><figcaption>마이크 파형</figcaption><svg id="op-wave" viewBox="0 0 200 60" preserveAspectRatio="none" role="img" aria-label="로컬 합성 마이크의 64구간 피크"></svg><small id="op-level"></small></figure></div>
+        <div id="op-shell" class="op-shell"></div>
+      </section><p id="sim-error" class="notice" role="status" hidden></p><p id="frame-note" class="clock-note" role="status" hidden></p>
+    </section>
+
+    <section class="station vendor-station"><header class="station-head"><div><small>MANUFACTURER SOFTWARE</small><h2>PaXini · PXSR-GEN3</h2></div><span class="flag neutral" id="vendor-status">로컬 전용</span></header>
+      <div class="vendor-stage"><div id="vendor-empty"><span class="vendor-symbol" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><h3 id="vendor-title">제조사 창은 로컬에서 열립니다</h3><p id="vendor-desc">실험대 서버와 PXSR-GEN3를 실행한 컴퓨터에서 이 창을 열면 MuJoCo와 제조사 소프트웨어가 나란히 표시됩니다.</p><a id="local-open" class="button lime" href="http://127.0.0.1:18766/bench.html">로컬 실험대 열기 ↗</a><a class="vendor-demo" href="https://www.youtube.com/watch?v=RznWRIl19aQ">CP-M3025-Core 소프트웨어 시연 ↗</a></div>
+      <iframe id="vendor-frame" title="이 컴퓨터에서 실행 중인 실제 PaXini PXSR-GEN3 소프트웨어 세션" allowfullscreen hidden></iframe></div>
+      <div class="vendor-footer"><p id="vendor-info">제조사 창의 COM 포트와 연결 상태는 로컬 앱에서 확인합니다.</p><div><button id="check-vendor" hidden>연결 다시 확인</button><a id="vendor-tab" hidden target="_blank" rel="noopener">제조사 창 크게 열기 ↗</a></div></div>
+      <p class="clock-note">실물 센서 시각과 MuJoCo 시각은 독립적입니다. 두 창의 하중과 타임스탬프는 각각의 출처에서 읽습니다.</p>
+    </section>
+  </div>
+
+  <section class="inspect"><div class="inspect-head"><div><span class="eyebrow">TAXEL ALIGNMENT</span><h2>측정점 번호로 대조하기</h2></div><div class="inspect-controls"><label>가상 패드<select id="side"><option value="0">왼쪽</option><option value="1" selected>오른쪽</option></select></label><label>측정점 번호<input type="number" id="taxel" min="1" max="77" step="1" value="21"></label></div></div>
+    <div class="inspect-grid"><div class="pad-preview"><svg id="dots" viewBox="-17 -33 34 38" role="img" aria-label="실측 좌표에 배치한 77개 측정점. 점을 눌러 선택할 수 있습니다."></svg><span id="selected-xyz" class="mono">—</span></div>
+    <div class="codec"><p id="sample-id">가상 패드의 측정점을 선택하세요.</p><table><thead><tr><th>축</th><th>시뮬레이션 (N)</th><th>보드 형식 환산 (N)</th><th>1바이트</th></tr></thead><tbody id="axis-rows"></tbody></table><p>가상 측정값을 0.1 N 간격으로 반올림합니다. Fx·Fy는 부호 있는 바이트, Fz는 압축이 양수인 부호 없는 바이트입니다. 양쪽 패드가 서로 마주 보므로 같은 번호는 각각의 패드 좌표계에서 찾습니다.</p></div></div>
+    <div class="audit"><h3>원본 Hand_UI 복호화 대조</h3><dl><div><dt>대조한 3축 벡터</dt><dd>69,300개</dd></div><div><dt>원본과 다른 복호화 성분</dt><dd>0개</dd></div><div><dt>0.1 N 양자화 최대 오차</dt><dd>0.04999 N</dd></div></dl><p>100 Hz 원본의 점당 최대 압축력은 2.876 N이었고 4 Hz 표시 프레임에서는 1.953 N이었습니다. 위 검사는 이 시뮬레이션 기록과 제공된 원본 Hand_UI의 바이트 해석을 대조한 결과입니다.</p></div>
+    <div class="evidence-links"><a href="media/paxini-alignment.json">좌표·부호 검증 JSON ↗</a><a href="https://github.com/jhyeong687/so101-sensing-cost/blob/main/protocol/PAXINI.ko.md">제조사 규격과 보정 절차 ↗</a><a href="index.html#tactile">3축 촉각 확대 보기 ↗</a></div>
+  </section>
+</main>
+<footer><div class="wrap"><a class="brand" href="index.html">The Cost of Looking Again</a><a href="index.html#skillbook">스킬북으로 돌아가기 ↗</a></div></footer>
+</body></html>

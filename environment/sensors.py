@@ -98,27 +98,41 @@ class ThermalCamera:
         ambient_C = 22.
         self.room = (ambient_C + 273.15) ** 4
         self.radiance = np.empty(model.ngeom)
+        self.surface_K = np.empty(model.ngeom)
+        self.emissivity = np.empty(model.ngeom)
+        cans = mj.mj_name2id(model, mj.mjtObj.mjOBJ_GEOM, "panel_1_00") >= 0
         for geom_id in range(model.ngeom):
             geom = model.geom(geom_id)
-            body = model.body(int(geom.bodyid[0])).name
+            body = model.body(int(model.body_rootid[geom.bodyid[0]])).name
             # Both primary canisters receive the same temperature by default.
             # Signed overrides allow randomly assigned, independent thermal conditions.
             if geom.name.endswith("servo") or geom.name == "servo":
                 temp, emissivity = 30., .85
             elif body.startswith("canister"):
                 temp, emissivity = (surface_overrides or {}).get(body, (31.5, .94))
+                if geom.name.startswith("bare_metal") or (cans and geom.name.startswith(("lid_", "pull_tab_"))):
+                    emissivity = .25  # nominal uncoated aluminium rim in a diffuse ambient room
             else:
                 temp, emissivity = ambient_C, .92
+            self.surface_K[geom_id] = temp + 273.15
+            self.emissivity[geom_id] = emissivity
             self.radiance[geom_id] = emissivity * (temp + 273.15) ** 4 + (1 - emissivity) * self.room
 
-    def capture_subpage(self, data, parity):
+    def capture_subpage(self, data, parity, surface_delta_K=None):
         basis = data.cam_xmat[self.camera].reshape(3, 3)
         directions = np.ascontiguousarray(self.rays @ basis.T).ravel()
         mj.mj_multiRay(self.model, data, data.cam_xpos[self.camera], directions, self.mask,
                        True, -1, self.ids, self.dist, None, len(self.ids), 3.)
-        radiance = np.where(self.ids < 0, self.room, self.radiance[self.ids])
+        radiance_table = self.radiance
+        if surface_delta_K:
+            radiance_table = self.radiance.copy()
+            for geom_id, rise in surface_delta_K.items():
+                kelvin = self.surface_K[geom_id]
+                radiance_table[geom_id] += self.emissivity[geom_id] * ((kelvin + rise)**4 - kelvin**4)
+        radiance = np.where(self.ids < 0, self.room, radiance_table[self.ids])
         s = self.subsample
         mixed = radiance.reshape(24, s, 32, s).mean(axis=(1, 3)) ** .25 - 273.15
+        self.ideal_apparent_C = mixed  # auditor only, prior to simulated pixel offset, noise and quantization
         apparent = mixed + self.fixed_offset + self.rng.normal(0., .24, self.frame.shape)
         selected = self.checker == parity
         self.frame[selected] = np.round(apparent[selected], 1)
@@ -136,6 +150,8 @@ class AudioMic:
         self.rng = np.random.default_rng(seed)
         self.phase = 0.
         self.impact_env = 0.
+        self.shell_env = 0.
+        self.shell_age_s = 0.
         self.prev_forces = {}
         self.count = int(round(model.opt.timestep * AUDIO_HZ))
         if abs(self.count - model.opt.timestep * AUDIO_HZ) > 1e-6:
@@ -144,7 +160,7 @@ class AudioMic:
         self.decay = np.exp(-self.u / .012)
         self.offset = 0
 
-    def sample_step(self, data):
+    def sample_step(self, data, shell_events=()):
         mic = data.site("mic_capsule").xpos
         current = {}
         locations = {}
@@ -170,6 +186,15 @@ class AudioMic:
         time = self.u + self.offset / AUDIO_HZ
         ring = .67 * np.sin(2 * np.pi * 862 * time) + .33 * np.sin(2 * np.pi * 1680 * time)
         output = hum + min(self.impact_env, .7) * self.decay * ring + self.rng.normal(0., .0008, self.count)
+        if len(shell_events):
+            self.shell_env = min(.55, self.shell_env + sum(.13*.34/max(.08, np.linalg.norm(p-mic)) for p in shell_events))
+            self.shell_age_s = 0.
+        if self.shell_env > 1e-8:
+            age = self.shell_age_s + self.u
+            click = .65*np.sin(2*np.pi*1410*age) + .35*np.sin(2*np.pi*2670*age)
+            output += self.shell_env*np.exp(-self.u/.018)*click
+            self.shell_age_s += self.count / AUDIO_HZ
+            self.shell_env *= np.exp(-self.count/AUDIO_HZ/.018)
         self.impact_env *= np.exp(-self.count / AUDIO_HZ / .012)
         self.offset += self.count
         return np.clip(output, -1., 1.).astype(np.float32)

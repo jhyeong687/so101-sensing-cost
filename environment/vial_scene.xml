@@ -1,0 +1,29 @@
+<mujoco model="Capped laboratory water vials">
+  <include file="sample_stage.xml" />
+  <worldbody>
+    <body name="canister_1" pos=".19 .046 .01937">
+      <freejoint />
+      <geom type="cylinder" name="wall_1" size="0.0118 0.0245" pos="0 0 -0.0025" rgba=".52 .70 .67 .73" mass=".019" contype="2" conaffinity="15" friction=".65 .003 .0002" />
+      <geom type="cylinder" name="liquid_1" size=".01055 .01715" pos="0 0 -.0078" rgba=".56 .74 .8 1" group="2" contype="0" conaffinity="0" mass="0" />
+      <geom type="cylinder" name="matte_band_1" size="0.01195 0.005" pos="0 0 0.003" rgba=".88 .88 .82 1" group="2" contype="0" conaffinity="0" mass="0" />
+      <geom type="cylinder" name="neck_1" size="0.0097 0.0018" pos="0 0 0.0235" rgba=".53 .7 .67 1" group="2" contype="0" conaffinity="0" mass="0" />
+      <geom type="cylinder" name="lid_1" size="0.0121 0.0038" pos="0 0 0.0262" rgba=".3 .34 .34 1" group="2" contype="2" conaffinity="15" mass="0" friction=".65 .003 .0002" />
+      <geom type="cylinder" name="cap_rib0_1" size="0.01235 0.00035" pos="0 0 0.024" rgba=".32 .35 .34 1" group="2" contype="0" conaffinity="0" mass="0" />
+      <geom type="cylinder" name="cap_rib1_1" size="0.01235 0.00035" pos="0 0 0.026" rgba=".32 .35 .34 1" group="2" contype="0" conaffinity="0" mass="0" />
+      <geom type="cylinder" name="cap_rib2_1" size="0.01235 0.00035" pos="0 0 0.028" rgba=".32 .35 .34 1" group="2" contype="0" conaffinity="0" mass="0" />
+      <geom name="patch_1" type="box" pos="0 0 .0302" size=".007 .005 .00017" rgba=".36 .36 .35 1" group="2" contype="0" conaffinity="0" mass="0" />
+    </body>
+    <body name="canister_2" pos=".251 .019 .01937">
+      <freejoint />
+      <geom type="cylinder" name="wall_2" size="0.0118 0.0245" pos="0 0 -0.0025" rgba=".52 .70 .67 .73" mass=".019" contype="2" conaffinity="15" friction=".65 .003 .0002" />
+      <geom type="cylinder" name="liquid_2" size=".01055 .01715" pos="0 0 -.0078" rgba=".56 .74 .8 1" group="2" contype="0" conaffinity="0" mass="0" />
+      <geom type="cylinder" name="matte_band_2" size="0.01195 0.005" pos="0 0 0.003" rgba=".88 .88 .82 1" group="2" contype="0" conaffinity="0" mass="0" />
+      <geom type="cylinder" name="neck_2" size="0.0097 0.0018" pos="0 0 0.0235" rgba=".53 .7 .67 1" group="2" contype="0" conaffinity="0" mass="0" />
+      <geom type="cylinder" name="lid_2" size="0.0121 0.0038" pos="0 0 0.0262" rgba=".3 .34 .34 1" group="2" contype="2" conaffinity="15" mass="0" friction=".65 .003 .0002" />
+      <geom type="cylinder" name="cap_rib0_2" size="0.01235 0.00035" pos="0 0 0.024" rgba=".32 .35 .34 1" group="2" contype="0" conaffinity="0" mass="0" />
+      <geom type="cylinder" name="cap_rib1_2" size="0.01235 0.00035" pos="0 0 0.026" rgba=".32 .35 .34 1" group="2" contype="0" conaffinity="0" mass="0" />
+      <geom type="cylinder" name="cap_rib2_2" size="0.01235 0.00035" pos="0 0 0.028" rgba=".32 .35 .34 1" group="2" contype="0" conaffinity="0" mass="0" />
+      <geom name="patch_2" type="box" pos="0 0 .0302" size=".007 .005 .00017" rgba=".36 .36 .35 1" group="2" contype="0" conaffinity="0" mass="0" />
+    </body>
+  </worldbody>
+</mujoco>

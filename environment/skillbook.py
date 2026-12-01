@@ -26,11 +26,21 @@ class Skillbook:
     def greeting(self):
         menu = [*OBSERVATIONS, *ACTIONS]
         packet = {"goal": GOAL, "indicator_legend": LEGEND, "skills": menu,
-                  "rule": "Choose one skill per response."}
+                  "handling_rule": "용기를 원래 모양 그대로 놓는다.",
+                  "rule": "Choose one skill per response.", "robot": self.bench.robot_state(),
+                  "equipment": self.bench.equipment(),
+                  "commands": {"move": {"xyz_m": "required XYZ pad midpoint in robot base",
+                                        "tilt_deg": "optional tilt from vertical, default 0",
+                                        "roll_deg": "optional wrist roll angle, default -87.2"},
+                               "set_grip": {"gap_mm": "pad crown separation, 10.414 to 82.414"},
+                               "observations": OBSERVATIONS,
+                               "finish": "declare the final goal complete", "give_up": "end unsuccessfully"}}
         if self.condition == "A":
             packet["initial"] = self.bench.execute({"op": "observe", "sensors": ALL})
         if self.condition == "B":
             packet["first_request"] = {"skill": "select_kit", "choices_from": list(OBSERVATIONS)}
+        if self.condition == "D":
+            packet["memory"] = "Optional valid_facts list replaces retained facts, up to 1200 characters total. Include evidence, time, and when to check again."
         return packet
 
     def step(self, req):
@@ -93,10 +103,11 @@ def main():
     parser.add_argument("--condition", choices=list("ABCD"), default="C")
     parser.add_argument("--seed", type=int, default=20261201)
     parser.add_argument("--visibility", choices=VISIBILITY, default=VISIBILITY[0])
+    parser.add_argument("--sample", choices=("fixture", "can", "vial"), default="fixture")
     parser.add_argument("--spacing", choices=SPACING, default="open")
     parser.add_argument("--output-root", type=Path, default=Path("runs"))
     args = parser.parse_args()
-    key = EpisodeKey(args.seed, args.visibility, args.spacing)
+    key = EpisodeKey(args.seed, args.visibility, args.spacing, args.sample)
     args.output_root.mkdir(parents=True, exist_ok=True)
     folder = Path(tempfile.mkdtemp(prefix="episode-", dir=args.output_root)).resolve()
     bench = Bench(key, folder)
@@ -107,7 +118,7 @@ def main():
         (folder / "manifest.json").write_text(json.dumps({
             "seed": args.seed, "visibility": args.visibility, "spacing": args.spacing,
             "condition": args.condition, "geometry_profile": profile,
-            "purpose": "local skillbook session", "api_calls": 0,
+                "purpose": "local skillbook session", "sample": args.sample, "api_calls": 0,
         }, indent=2) + "\n")
         with (folder / "turns.jsonl").open("x") as log:
             def emit(request, result):

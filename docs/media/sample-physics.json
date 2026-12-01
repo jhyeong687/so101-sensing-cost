@@ -1,0 +1,128 @@
+{
+  "kind": "MuJoCo commissioning control; no agent or hardware runs",
+  "optics": {
+    "can": {
+      "layouts": 12,
+      "min_pixels_at_least_75pct_covered": 6,
+      "min_warm_minus_ambient_median_C": 8.9,
+      "counterfactual_visual_leak_checks": "passed"
+    },
+    "vial": {
+      "layouts": 12,
+      "min_pixels_at_least_75pct_covered": 3,
+      "min_warm_minus_ambient_median_C": 11.5,
+      "counterfactual_visual_leak_checks": "passed"
+    }
+  },
+  "physics": {
+    "shell_sectors": 12,
+    "stiffness_N_per_m": 800,
+    "damping_Ns_per_m": 0.8,
+    "nominal_slide_travel_mm": 3.0,
+    "latch_threshold_mm": 1.2,
+    "plastic_rest_shift_mm": 0.8,
+    "vented_model": true,
+    "snap_mode_Hz": [
+      1410,
+      2670
+    ],
+    "snap_decay_s": 0.018,
+    "heat_fraction": 0.8,
+    "sector_mass_g": 0.55,
+    "heat_capacity_J_per_kg_K": 900.0,
+    "cooling_tau_s": 4.0,
+    "hardware_calibrated": false
+  },
+  "can": {
+    "runs_by_gap_mm": {
+      "26": {
+        "gap_command_mm": 26,
+        "peak_indentation_mm": 0.8928,
+        "peak_pad_normal_N_at_100Hz": 1.4315,
+        "yield_ticks_s": [],
+        "final_residual_mm": [
+          0.0,
+          0.0
+        ],
+        "latched_sector_count": [
+          0,
+          0
+        ],
+        "pcm_sha256": "a7b08e729386b8027f2cd674e9b1abdeb91d65cd5bd9ca3bfbb18d4f7bc61591",
+        "peak_local_rise_mK": 0.0,
+        "last_local_rise_mK": [
+          0.0,
+          0.0
+        ],
+        "plastic_heat_mJ": [
+          0.0,
+          0.0
+        ],
+        "elastic_release_mJ": [
+          0.0,
+          0.0
+        ],
+        "peak_ideal_visible_pixel_rise_mK": 0.0,
+        "changed_quantized_subpage_pixels_with_identical_noise": 0
+      },
+      "22": {
+        "gap_command_mm": 22,
+        "peak_indentation_mm": 2.1572,
+        "peak_pad_normal_N_at_100Hz": 2.1656,
+        "yield_ticks_s": [
+          1.752,
+          1.758,
+          1.762,
+          1.764
+        ],
+        "final_residual_mm": [
+          0.8,
+          0.0
+        ],
+        "latched_sector_count": [
+          4,
+          0
+        ],
+        "pcm_sha256": "536262ceb6ad699d605c7e9fa7e7a4c7a551844ae9285b4fd45253fd13e887e6",
+        "peak_local_rise_mK": 0.844796,
+        "last_local_rise_mK": [
+          0.547354,
+          0.0
+        ],
+        "plastic_heat_mJ": [
+          1.655108,
+          0.0
+        ],
+        "elastic_release_mJ": [
+          2.068885,
+          0.0
+        ],
+        "peak_ideal_visible_pixel_rise_mK": 0.229923,
+        "changed_quantized_subpage_pixels_with_identical_noise": 0
+      }
+    },
+    "warm_swap_pcm_identical": true,
+    "terminal_checks": "passed"
+  },
+  "vial": {
+    "runs_by_gap_mm": {
+      "19": {
+        "gap_command_mm": 19,
+        "peak_indentation_mm": 0.0,
+        "peak_pad_normal_N_at_100Hz": 1.721,
+        "yield_ticks_s": [],
+        "final_residual_mm": [],
+        "latched_sector_count": [],
+        "pcm_sha256": "3eddf654bddb7ea7b78e6623c72df31cc341a042818858fedef2fb021dfe053c",
+        "peak_local_rise_mK": 0.0,
+        "last_local_rise_mK": [],
+        "plastic_heat_mJ": [],
+        "elastic_release_mJ": [],
+        "peak_ideal_visible_pixel_rise_mK": 0.0,
+        "changed_quantized_subpage_pixels_with_identical_noise": 0
+      }
+    },
+    "warm_swap_pcm_identical": true,
+    "terminal_checks": "passed"
+  }
+}

@@ -10,17 +10,21 @@ import numpy as np
 from PIL import Image
 
 from bench_capture import colorize, DEPTH_RAMP, THERMAL_RAMP
+from can_shell import CanShell
 from kinematics import solve_ik, set_jaw_gap, tcp_pose
-from pilot import EpisodeKey, GOAL, SPACING, VISIBILITY, mission, reset, terminal_grade
-from sensors import AUDIO_HZ, SUBPAGE_HZ, AudioMic, CameraRig, ThermalCamera, read_taxels
+from pilot import EpisodeKey, GOAL, HANDLING_RULE, SAMPLES, SPACING, VISIBILITY, mission, reset, terminal_grade
+from sensors import AUDIO_HZ, CALIBRATION, POINTS_M, SUBPAGE_HZ, AudioMic, CameraRig, ThermalCamera, read_taxels
 
 CHANNELS = ("rgb_left", "rgb_right", "wrist_rgb", "depth", "touch_left", "touch_right", "thermal", "audio")
+CAMERAS = {"rgb_left": "rgb_scene_left", "rgb_right": "rgb_scene_right", "wrist_rgb": "wrist_rgb",
+           "depth": "wrist_depth", "thermal": "mlx90640"}
 
 
 class Bench:
     def __init__(self, key, folder):
         self.model, self.data = reset(key)
         self.mission = mission(key)
+        self.shell = CanShell(self.model)
         self.folder = folder
         self.camera = CameraRig(self.model)
         seeds = np.random.SeedSequence(key.seed).generate_state(2)
@@ -33,16 +37,40 @@ class Bench:
         self.thermal_t = None
         self.advance(len(self.ring))
 
+    def equipment(self):
+        cameras = {}
+        for channel, name in CAMERAS.items():
+            cam = self.model.camera(name).id
+            resolution = self.model.cam_resolution[cam]
+            focal = self.model.cam_intrinsic[cam, :2] * resolution / self.model.cam_sensorsize[cam]
+            cameras[channel] = {"width_height_px": resolution.tolist(),
+                                "nominal_focal_xy_px": focal.round(3).tolist(),
+                                "principal_point": "image centre"}
+        return {"base_axes": "+X forward, +Y left, +Z up", "table_z_m": CALIBRATION["floor_m"],
+                "cameras": cameras, "camera_basis": "columns are image right, up, backward in base frame",
+                "taxel_xyz_mm_in_force_array_order": (POINTS_M * 1000).round(3).tolist(),
+                "taxel_force_axes": "pad-local X/Y shear, positive Z compression, newtons",
+                "depth_scale_m": [CALIBRATION["depth_min_m"], CALIBRATION["depth_max_m"]],
+                "depth_low_to_high_rgb": DEPTH_RAMP, "thermal_scale_C": [18, 38],
+                "thermal_low_to_high_rgb": THERMAL_RAMP}
+
+    def robot_state(self):
+        mid, tilt = tcp_pose(self.data)
+        return {"sim_t_s": round(self.data.time, 5), "ee_m": mid.round(5).tolist(),
+                "tilt_deg": round(float(np.degrees(tilt)), 2),
+                "roll_deg": round(float(np.degrees(self.data.joint("wrist_roll").qpos[0])), 2),
+                "gripper_gap_mm": round(float(82.414 - 1000 * self.data.qpos[5:7].sum()), 2)}
+
     def advance(self, steps):
         for _ in range(steps):
             mj.mj_step(self.model, self.data)
             mj.mj_forward(self.model, self.data)
-            self.ring[self.steps % len(self.ring)] = self.mic.sample_step(self.data)
+            self.ring[self.steps % len(self.ring)] = self.mic.sample_step(self.data, self.shell.update(self.data))
             self.steps += 1
             page = int(np.floor(self.steps * SUBPAGE_HZ / self.hz + .5))
             deadline = int(np.floor(page * self.hz / SUBPAGE_HZ + .5))
             if page and self.steps == deadline:
-                self.heat.capture_subpage(self.data, (page - 1) % 2)
+                self.heat.capture_subpage(self.data, (page - 1) % 2, self.shell.temperature_offsets())
                 if page % 2 == 0:
                     self.last_thermal = self.heat.frame.copy()
                     self.thermal_t = self.data.time
@@ -70,6 +98,10 @@ class Bench:
                 raise ValueError("Use act to move")
             if not sensors:
                 raise ValueError("Choose at least one sensor")
+            # The ring already contains the first acquisition. A new look waits for
+            # one more common acquisition interval, including two thermal subpages.
+            if self.seq:
+                self.advance(len(self.ring))
         else:
             xyz = request.get("xyz_m")
             gap = request.get("gap_mm")
@@ -96,10 +128,7 @@ class Bench:
             if xyz is not None:
                 feedback["tcp_error_m"] = round(float(np.linalg.norm(tcp_pose(self.data)[0] - xyz)), 5)
         self.seq += 1
-        mid, tilt = tcp_pose(self.data)
-        feedback.update(sim_t_s=round(self.data.time, 5), ee_m=mid.round(5).tolist(),
-                        tilt_deg=round(float(np.degrees(tilt)), 2),
-                        gripper_gap_mm=round(float(82.414 - 1000 * self.data.qpos[5:7].sum()), 2))
+        feedback.update(self.robot_state())
         feedback["sensors"] = self.packet(sensors)
         return feedback
 
@@ -109,6 +138,10 @@ class Bench:
             rgb, depth = self.camera.read(self.data)
         for s in dict.fromkeys(channels):
             sample = {"t_s": round(self.data.time, 5)}
+            if s in CAMERAS:
+                cam = self.data.camera(CAMERAS[s])
+                sample.update(origin_base_m=cam.xpos.round(6).tolist(),
+                              axes_in_base=cam.xmat.reshape(3, 3).round(6).tolist())
             if s.startswith("touch_"):
                 slot = int(s == "touch_right")
                 sample["xyz_N"] = read_taxels(self.model, self.data)[slot].round(4).tolist()
@@ -141,13 +174,14 @@ def main():
     parser.add_argument("--seed", type=int, default=20261201)
     parser.add_argument("--visibility", choices=VISIBILITY, default=VISIBILITY[0])
     parser.add_argument("--spacing", choices=SPACING, default="open")
+    parser.add_argument("--sample", choices=SAMPLES, default="fixture")
     parser.add_argument("--output-root", type=Path, default=Path("runs"))
     args = parser.parse_args()
     args.output_root.mkdir(parents=True, exist_ok=True)
     folder = Path(tempfile.mkdtemp(prefix="episode-", dir=args.output_root)).resolve()
-    bench = Bench(EpisodeKey(args.seed, args.visibility, args.spacing), folder)
+    bench = Bench(EpisodeKey(args.seed, args.visibility, args.spacing, args.sample), folder)
     try:
-        print(json.dumps({"goal": GOAL, "channels": CHANNELS}, ensure_ascii=False), flush=True)
+        print(json.dumps({"goal": GOAL, "handling_rule": HANDLING_RULE, "channels": CHANNELS}, ensure_ascii=False), flush=True)
         with (folder / "actions.jsonl").open("x") as log:
             for line in sys.stdin:
                 request = None

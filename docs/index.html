@@ -10,16 +10,18 @@
   <meta property="og:description" content="A Sensor Skillbook for Robot Manipulation · SO-ARM101 연구와 센서별 스킬 탐색과 동기화 기록">
   <meta property="og:image" content="https://jhyeong687.github.io/so101-sensing-cost/media/robot.webp">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="materials.css">
   <script src="tactile.js" defer></script>
   <script src="replay-plots.js" defer></script>
   <script src="skillbook.js" defer></script>
+  <script src="materials.js" defer></script>
   <script src="app.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">본문으로 이동</a>
 <header class="mast"><div class="wrap mast-in">
   <a class="brand" href="#top" aria-label="Sensing Cost 처음으로"><span class="brand-icon" aria-hidden="true"><i></i><i></i><i></i></span>Sensing Cost<span class="brand-lab"> / Robotics</span></a>
-  <nav aria-label="주요 메뉴"><a href="#skillbook" aria-label="센서 스킬북"><span class="full-nav">센서 스킬북</span><span class="short-nav">스킬북</span></a><a href="#rig" aria-label="하드웨어"><span class="full-nav">하드웨어</span><span class="short-nav">장치</span></a><a href="#protocol" aria-label="실험 설계"><span class="full-nav">실험 설계</span><span class="short-nav">설계</span></a><a class="github" href="https://github.com/jhyeong687/so101-sensing-cost">GitHub <span aria-hidden="true">↗</span></a></nav>
+  <nav aria-label="주요 메뉴"><a href="#skillbook" aria-label="센서 스킬북"><span class="full-nav">센서 스킬북</span><span class="short-nav">스킬북</span></a><a href="#materials" aria-label="시료 비교"><span class="full-nav">시료 비교</span><span class="short-nav">시료</span></a><a href="#rig" aria-label="하드웨어"><span class="full-nav">하드웨어</span><span class="short-nav">장치</span></a><a href="#protocol" aria-label="실험 설계"><span class="full-nav">실험 설계</span><span class="short-nav">설계</span></a><a class="github" href="https://github.com/jhyeong687/so101-sensing-cost">GitHub <span aria-hidden="true">↗</span></a></nav>
 </div></header>
 <main id="main">
 <section class="hero wrap" id="top">
@@ -27,7 +29,7 @@
     <h1 lang="en">The Cost of<br><em>Looking Again</em></h1>
     <p class="research-subtitle" lang="en">A Sensor Skillbook for Robot Manipulation</p>
     <p class="lead">모든 센서를 매번 보내는 로봇의 작업 성공률을 유지하면서, 한 작업에 쓰는 총 API 비용을 얼마나 줄일 수 있을까?</p>
-    <div class="hero-actions"><a class="button lime" href="#skillbook">스킬북 열기 <span aria-hidden="true">↓</span></a><a class="button quiet" href="#protocol">실험 설계 <span aria-hidden="true">↘</span></a></div>
+    <div class="hero-actions"><a class="button lime" href="#skillbook">스킬북 열기 <span aria-hidden="true">↓</span></a><a class="button quiet" href="bench.html">MuJoCo × PaXini 실험대 <span aria-hidden="true">↗</span></a></div>
   </div>
   <figure class="hero-art"><img src="media/robot.webp" alt="고정 카메라 두 대 사이에서 무광 블랙 SO-ARM101과 평행 그리퍼가 작업대를 바라보는 MuJoCo 조립 형상의 스튜디오 렌더" fetchpriority="high"><figcaption><span>SO-ARM101</span><span>MuJoCo 조립 형상 · 스튜디오 렌더</span></figcaption></figure>
 </section>
@@ -108,6 +110,24 @@
   <p class="diagnostic-note">손목을 통에 가깝게 댈수록 깊이 카메라의 유효 픽셀이 줄 수 있습니다. <b>최대 접촉 시점</b>에서 손목 깊이와 두 패드의 압축력을 함께 보세요.</p><div class="downloads"><span>점검 기록 내려받기</span><a href="media/trace.json" download>측정 JSON ↓</a><a href="media/bench-raw.npz" download>원본 배열 NPZ ↓</a><a href="media/bench.wav" download>오디오 WAV ↓</a></div>
 </section>
 
+<section class="section wrap materials" id="materials" aria-labelledby="mat-title">
+  <div class="section-head"><div><p class="eyebrow"><span class="rule"></span> MATERIAL RESPONSE</p><h2 id="mat-title">시료를 잡는 순간</h2></div><p>연구자용 동기화 기록입니다. 캔이나 물이 든 밀폐 바이알을 선택하고, 같은 시점의 접촉력·외피 변형·열 분포·소리를 함께 확인하세요.</p></div>
+  <div class="materials-console"><header class="mat-top"><div id="mat-trials" class="mat-tabs" role="group" aria-label="시료와 파지 조건"></div><span class="mono" id="mat-source">MuJoCo 계측</span></header>
+    <p id="mat-loading" role="status">시료 기록을 읽는 중입니다.</p>
+    <div id="mat-body" hidden>
+      <div class="mat-images"><figure><figcaption><div><b>그리퍼와 시료</b><small>연구자 근접 카메라</small></div><span id="mat-image-time"></span></figcaption><img id="mat-rgb" alt="선택한 시료와 그리퍼의 근접 관측"></figure><figure><figcaption><div><b>표면 열 분포</b><small>MLX90640 · 32 × 24</small></div><span>18–38 °C</span></figcaption><img id="mat-heat" alt="같은 시점의 가상 열화상"><div class="mat-thermal-scale"><i></i><span id="mat-temp"></span></div></figure></div>
+      <div class="mat-play"><button id="mat-play" class="play" type="button">재생</button><label for="mat-time" class="sr">모든 측정의 시점</label><input id="mat-time" type="range" min="0" max="0" value="0" step="1"><output id="mat-clock"></output><button id="mat-sound" type="button" aria-pressed="false">소리 듣기</button></div>
+      <dl class="mat-meters"><div><dt>왼쪽 법선력</dt><dd id="mat-l">—</dd></div><div><dt>오른쪽 법선력</dt><dd id="mat-r">—</dd></div><div><dt>외피 변형 깊이</dt><dd id="mat-dent">—</dd></div><div><dt>잔류 변형</dt><dd id="mat-residual">—</dd></div><div><dt>마이크 RMS</dt><dd id="mat-db">—</dd></div></dl>
+      <div class="plastic-heat"><div><b>소성 변형 발열</b><p>모델 추정 · 1 mK = 0.001 °C</p></div><dl><div><dt>눌린 구간의 최대 온도 상승</dt><dd id="mat-rise">—</dd></div><div><dt>누적 발생 열량</dt><dd id="mat-heat-work">—</dd></div></dl><small>위 열화상은 적외선 카메라의 겉보기 온도(°C)입니다.</small></div>
+      <div id="mat-sectors" class="mat-sectors" hidden><header><b>캔 둘레의 변형 분포</b><span>원주 12구간을 펼친 순서 · mm</span></header><div id="mat-sector-list"></div></div>
+      <div class="mat-plots"><article><header><h3>두 손가락의 압축력</h3><span><i class="mat-left"></i>왼쪽 <i class="mat-right"></i>오른쪽</span></header><svg id="mat-force-plot" viewBox="0 0 440 84" preserveAspectRatio="none" role="img" aria-label="시간별 왼쪽 및 오른쪽 법선 압축력"></svg><p id="mat-force-axis"></p></article>
+      <article><header><h3>시료의 변형</h3><span><i class="mat-dent-key"></i>순간 <i class="mat-rest-key"></i>잔류</span></header><div class="mat-plot-well"><svg id="mat-dent-plot" viewBox="0 0 440 84" preserveAspectRatio="none" role="img" aria-label="시간별 순간·잔류 외피 변형"></svg><span id="mat-na" hidden>바이알 외피 변형 모델 해당 없음</span></div><p id="mat-dent-axis"></p></article>
+      <article><header><h3>소리의 파형</h3><span id="mat-rate">—</span></header><svg id="mat-wave-plot" viewBox="0 0 440 84" preserveAspectRatio="none" role="img" aria-label="기록된 WAV의 피크 파형"></svg><p id="mat-wave-axis"></p></article></div>
+      <div class="mat-files"><span id="mat-detail"></span><a id="mat-raw-file" download>시료 원본 NPZ ↓</a><a id="mat-wave-file" download>이 시료의 WAV ↓</a><a href="media/materials/index.json" download>측정 기록 JSON ↓</a></div>
+    </div>
+  </div>
+</section>
+
 <section class="section hardware" id="rig"><div class="wrap">
   <div class="section-head"><div><p class="eyebrow"><span class="rule"></span> SIM TO REAL</p><h2>측정 장치와 배치</h2></div><p>실물로 옮길 때 같은 단위와 좌표계를 사용할 수 있도록, 부품 사양과 시뮬레이터에서 만들어지는 신호를 함께 기록합니다.</p></div>
   <div class="rig-grid"><div class="rig-visuals"><figure class="gripper-art"><img loading="lazy" src="media/gripper.webp" alt="교체형 평행 그리퍼의 양쪽 랙, 레일과 안쪽 촉각 패드를 보여 주는 CAD 기반 렌더"><figcaption><span>평행 그리퍼</span><span>CAD 조립 형상 · 스튜디오 렌더</span></figcaption></figure>
@@ -136,6 +156,7 @@
   <div class="warm-controls"><div class="view-toggle" aria-label="온도 표시 조건"><button data-warm="labelled" aria-pressed="true">온도 색 표시 사용</button><button data-warm="thermal_only" aria-pressed="false">온도 색 표시 없음</button></div><label>RGB 시점 <select id="warm-rgb"><option value="left">왼쪽</option><option value="right">오른쪽</option></select></label></div>
   <div class="warm-pair"><figure><img id="warm-camera" loading="lazy" src="media/warm/labelled-left.jpg" alt="온도 색 표시를 사용한 초기 장면의 왼쪽 RGB 관측"><figcaption><b>고정 RGB</b><span id="warm-cam-text">왼쪽</span></figcaption></figure><figure><img id="warm-thermal" loading="lazy" src="media/warm/labelled-thermal.png" alt="같은 초기 장면에서 측정한 32×24 가상 열화상"><figcaption><b>열화상</b><span>32 × 24 · 색 범위 18–38 °C</span></figcaption></figure></div>
   <p class="warm-explain" id="warm-explain">온도 반응 패치가 주황색과 회색으로 보이면 RGB로 온도 단서를 얻을 수 있습니다.</p><p class="warm-sample" id="warm-sample"></p><a class="warm-data" href="media/warm/pair.json" download>온도 픽셀 원본과 메타데이터 ↓</a>
+  <figure style="margin-top:18px;border-top:1px solid var(--line);padding-top:16px"><figcaption style="margin-bottom:8px"><strong>통을 옮기는 MuJoCo 기구 점검</strong><p class="read-note">좁은 간격의 개발 시드 2026120101에서 계측한 좌표를 IK에 주고 통을 들어 트레이에 놓았습니다. Astra 호출 없이 물리 동작을 확인한 영상입니다.</p></figcaption><video controls preload="none" playsinline poster="media/warm/transport.webp" style="display:block;width:100%;max-height:480px;background:#0d130f;border:1px solid var(--line);border-radius:4px"><source src="media/warm/transport.mp4" type="video/mp4"><a href="media/warm/transport.mp4">기구 점검 영상 열기</a></video></figure>
   </section>
   <div class="method-head"><h3>네 가지 전송 방식</h3><span>같은 장면 시드 · 같은 센서 표현 · 같은 성공 판정</span></div>
   <div class="method-table" role="table" aria-label="네 실험 조건"><div class="method-row head-row" role="row"><span role="columnheader">비교 조건</span><span role="columnheader">Astra가 받는 관측</span></div>
@@ -146,6 +167,7 @@
   </div>
   <div class="evaluation"><article><h3>언제 성공인가</h3><p>모델이 완료를 선언하면 독립 평가기가 따뜻한 통의 식별, 트레이 내부 배치, 기립 안정성, 그리퍼 분리와 다른 통의 위치를 확인합니다.</p></article><article><h3>비용은 어떻게 비교하나</h3><p>첫 지시부터 종료까지 전체 호출의 비캐시 입력·캐시 입력·출력 비용을 더합니다. 포기·실패 비용도 포함합니다. 본실험 전에 성공률의 허용 차이를 정하고 같은 시드에서 비용 절감률을 비교합니다.</p></article><article><h3>현재 연구 단계</h3><p>공개된 수치는 환경 점검 기록입니다. Astra의 작업 성공률, 에피소드당 비용과 절감률은 독립 시드로 실행한 뒤 보고합니다.</p></article></div>
 <p class="bundle-note">관측과 다음 동작을 한 호출에 묶는 방식은 후속 비교 조건으로 둡니다.</p>
+<p class="bundle-note">원본 PaXini Hand_UI로 가상 보드 데이터의 3축 벡터 69,300개를 대조했습니다. 복호화가 다른 성분은 0개였습니다. <a href="bench.html">실험대에서 측정점과 양자화 오차 보기 ↗</a></p>
 <div class="archive"><h3>설계 기록과 재현 자료</h3><p>과제와 성공 판정, 센서 선택 근거, 측정 규칙의 변경 이력을 저장소에 남깁니다.</p><div><a href="https://github.com/jhyeong687/so101-sensing-cost#readme">환경 실행 방법 ↗</a><a href="https://github.com/jhyeong687/so101-sensing-cost/blob/main/environment/skillbook.py">로컬 스킬북 ↗</a><a href="https://github.com/jhyeong687/so101-sensing-cost/blob/main/protocol/STUDY.ko.md">실험 계획서 ↗</a><a href="https://github.com/jhyeong687/so101-sensing-cost/blob/main/protocol/HARDWARE.ko.md">하드웨어 설정 ↗</a><a href="https://github.com/jhyeong687/so101-sensing-cost/blob/main/protocol/DESIGN-LOG.ko.md">설계 결정 이력 ↗</a></div></div>
 </section>
 <section class="sources"><div class="wrap"><p class="eyebrow"><span class="rule"></span> READING</p><h2>설계에 참고한 연구</h2><div class="reading-list"><a href="https://arxiv.org/abs/2610.28259"><b>GPT-GEAR</b><span>깊이 관측과 반복 호출</span><i>↗</i></a><a href="https://arxiv.org/abs/2611.29377"><b>Contact Harness</b><span>접촉 피드백과 대화 이력</span><i>↗</i></a><a href="https://arxiv.org/abs/2610.27613"><b>Tactile-ETA</b><span>시연의 촉각 변화 시점 선택</span><i>↗</i></a><a href="https://gewu-lab.github.io/ROMA/"><b>ROMA</b><span>관측을 위한 능동적 상호작용</span><i>↗</i></a></div></div></section>
