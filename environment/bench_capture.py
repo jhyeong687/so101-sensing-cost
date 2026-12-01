@@ -180,6 +180,7 @@ def run(output, scene):
     bundle = {"dt_s": DT, "duration_s": duration, "audio": "media/bench.wav", "raw": "media/bench-raw.npz",
               "thermal_Cscale": THERMAL_SCALE, "depth_mscale": DEPTH_SCALE,
               "tactile_Nscale": TACTILE_SCALE, "taxel_xy_mm": (POINTS_M[:, :2]*1000).round(3).tolist(),
+              "taxel_xyz_mm": (POINTS_M*1000).tolist(),
               "tactile_hz": 100, "thermal_pair_hz": SUBPAGE_HZ/2, "audio_hz": AUDIO_HZ,
               "thermal_palette": THERMAL_RAMP, "depth_palette": DEPTH_RAMP, "tactile_palette": TACTILE_RAMP,
               "min_diagnostic_mount_clearance_m": round(float(clear_min), 5), "clearance_sample_hz": physics_hz, "mujoco_version": mj.__version__,

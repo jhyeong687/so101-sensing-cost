@@ -7,14 +7,28 @@ function setupForceTimeline(frames, duration, interval) {
     for(const [attr,value] of Object.entries(attrs)) node.setAttribute(attr,value);
     plot.append(node); return node;
   };
-  const max = Math.max(1,Math.ceil(Math.max(...frames.flatMap(f=>f.normal_N))));
-  [3,39,76].forEach(y=>el("line",{x1:0,x2:640,y1:y,y2:y,stroke:"#2d382f","vector-effect":"non-scaling-stroke"}));
-  ["#b6ed59","#80bcc7"].forEach((stroke,side)=>{
-    const points = frames.map(f=>[640*f.t/duration,76-72*f.normal_N[side]/max].join(",")).join(" ");
-    el("polyline",{points,fill:"none",stroke,"stroke-width":2,"stroke-linejoin":"round","vector-effect":"non-scaling-stroke"});
-  });
-  const cursor = el("line",{y1:0,y2:80,x1:0,x2:0,stroke:"#d6dfd4","stroke-width":1,"vector-effect":"non-scaling-stroke"});
-  document.getElementById("force-range").textContent = "0–"+max+" N / 0–"+duration.toFixed(2)+" s · "+(1/interval).toFixed(0)+" Hz 표시 프레임";
+  const selector=document.getElementById("force-axis"),legend=document.getElementById("curve-legend");
+  const cursor=el("line",{y1:0,y2:80,x1:0,x2:0,stroke:"#d6dfd4","stroke-width":1,"vector-effect":"non-scaling-stroke"});
+  function paint() {
+    plot.replaceChildren(); legend.replaceChildren();
+    const side=selector.value==="left"?0:1;
+    const series=selector.value==="both"
+      ? ["왼쪽 법선력","오른쪽 법선력"].map((name,i)=>({name,color:["#b6ed59","#80bcc7"][i],values:frames.map(f=>f.normal_N[i])}))
+      : ["Fx","Fy","Fz"].map((name,i)=>({name,color:["#79b8c9","#cda3e3","#b6ed59"][i],values:frames.map(f=>f.taxels_xyz_N[side].reduce((sum,xyz)=>sum+xyz[i],0))}));
+    const values=series.flatMap(line=>line.values);
+    const hi=Math.max(1,Math.ceil(Math.max(...values))),lo=Math.min(0,Math.floor(Math.min(...values)));
+    const y=value=>76-72*(value-lo)/(hi-lo);
+    [hi,lo,0].filter((v,i,arr)=>arr.indexOf(v)===i).forEach(v=>el("line",{x1:0,x2:640,y1:y(v),y2:y(v),stroke:v===0?"#627569":"#2d382f","vector-effect":"non-scaling-stroke"}));
+    for(const line of series){
+      const label=document.createElement("span"),mark=document.createElement("i");
+      mark.style.background=line.color; label.append(mark,document.createTextNode(line.name));legend.append(label);
+      const points=frames.map((f,i)=>[640*f.t/duration,y(line.values[i])].join(",")).join(" ");
+      el("polyline",{points,fill:"none",stroke:line.color,"stroke-width":2,"stroke-linejoin":"round","vector-effect":"non-scaling-stroke"});
+    }
+    plot.append(cursor);
+    document.getElementById("force-range").textContent=lo+"…"+hi+" N / 0–"+duration.toFixed(2)+" s · "+(1/interval).toFixed(0)+" Hz 표시 프레임";
+  }
+  selector.addEventListener("change",paint); paint();
   return (t) => {
     const x = Math.max(1, Math.min(639,640*t/duration));
     cursor.setAttribute("x1",x); cursor.setAttribute("x2",x);

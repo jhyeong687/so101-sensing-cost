@@ -51,8 +51,8 @@
         <p class="read-note">현재 픽셀 범위 <strong id="therm-range">—</strong></p>
       </article>
       <article class="readout tactile-card" id="tactile">
-        <div class="card-heading"><h3>손끝 촉각</h3><span class="mono">PAXINI / 77 × 2</span></div>
-        <div class="pad-controls"><div class="view-toggle" aria-label="촉각 시점"><button data-pad-mode="front" aria-pressed="true">정면</button><button data-pad-mode="oblique" aria-pressed="false">3D</button></div><button id="vectors" class="listen" aria-pressed="false">힘 벡터</button><label class="rotate-pad" id="rotate-pad" hidden>회전 <input type="range" id="yaw" min="-65" max="65" step="1" value="32"><output for="yaw" id="yaw-angle">32°</output></label></div>
+        <div class="card-heading"><h3>손끝 촉각 <small id="pad-t"></small></h3><span class="mono">CP-M3025-CORE / 77 × 2</span></div>
+        <div class="pad-controls"><div class="view-toggle" aria-label="촉각 시점"><button data-pad-mode="front" aria-pressed="true">정면</button><button data-pad-mode="oblique" aria-pressed="false">3D</button></div><button id="vectors" class="listen" aria-pressed="false">힘 벡터</button><button id="pad-peak-jump" class="listen" disabled>최대 접촉 보기</button><label class="rotate-pad" id="rotate-pad" hidden>회전 <input type="range" id="yaw" min="-65" max="65" step="1" value="32"><output for="yaw" id="yaw-angle">32°</output></label></div>
         <div class="pads">
           <figure>
             <figcaption><span class="pad-side"><i>L</i> 왼쪽 패드</span><strong id="force-l">— N</strong></figcaption>
@@ -67,7 +67,7 @@
         </div>
         <div class="pad-scale"><span>점당 압축력</span><div class="pad-gradient" id="pad-gradient"></div><span id="pad-ends">—</span></div>
         <div class="pad-inspector" aria-label="선택된 측정점의 힘"><header><span id="pad-inspect-label">측정점 선택</span><span id="pad-pos">패드를 탭하거나 방향키로 점을 고르세요.</span></header><div><span>F<sub>x</sub><b id="pad-fx">—</b><i>N</i></span><span>F<sub>y</sub><b id="pad-fy">—</b><i>N</i></span><span>F<sub>z</sub><b id="pad-fz">—</b><i>N</i></span></div></div>
-        <p class="read-note" id="pad-note">각 패드 위의 숫자는 77점의 총 법선 압축력(N)입니다.</p><p class="ref-note">PaXini GEN3 매뉴얼 §4.1의 점 크기·힘 방향·합력 추이를 참고한 시뮬레이션 뷰어입니다. <a href="https://paxini.com/cn/itpu">제조사 시각화 안내 ↗</a> <a href="https://www.roboticgizmos.com/paxini-px-6ax-gen3/">제품 시연 ↗</a></p>
+        <p class="read-note" id="pad-note">각 패드 위의 숫자는 77점의 총 법선 압축력(N)입니다.</p><p class="ref-note">PaXini GEN3 매뉴얼 §4.1의 점 크기·힘 방향·합력 추이를 참고한 시뮬레이션 뷰어입니다. <a href="https://www.youtube.com/watch?v=RznWRIl19aQ">UNO LAB · 같은 모델의 소프트웨어 시연 ↗</a> <a href="https://paxini.com/cn/itpu">제조사 시각화 안내 ↗</a> <a href="https://www.roboticgizmos.com/paxini-px-6ax-gen3/">GEN3 제품 시연 ↗</a></p>
       </article>
       <article class="readout audio-card">
         <div class="card-heading"><h3>마이크</h3><span class="mono">MONO / 48 kHz</span></div>

@@ -15,7 +15,17 @@ function setupTactilePanel(trace) {
   const [low,high]=trace.tactile_Nscale;
   let mode="front", yaw=32, vectors=false, current, manual=null;
   let projected=[];
-  const padFrames=[], arrays=[], needles=[], rings=[];
+  const padFrames=[], arrays=[], needles=[], rings=[], surface=[];
+  // Connect neighboring measured positions to make the pad curvature legible in projection.
+  const links=[];
+  for(let i=0;i<points.length;i++) {
+    for(let j=i+1;j<points.length;j++) {
+      const dx=Math.abs(points[i][0]-points[j][0]),dy=Math.abs(points[i][1]-points[j][1]);
+      const across=dx>2.8 && dx<3.4 && dy<1.8;
+      const along=dx<.1 && dy>1.7 && dy<5.2 && !points.some((k,idx)=>idx!==i && idx!==j && Math.abs(k[0]-points[i][0])<.1 && (k[1]-points[i][1])*(k[1]-points[j][1])<0);
+      if(across||along)links.push([i,j]);
+    }
+  }
   const names=["왼쪽","오른쪽"];
   const ids=["l","r"];
   function projection(x,y,z) {
@@ -54,6 +64,7 @@ function setupTactilePanel(trace) {
     const rim=node(shell,"path",{fill:"#18201b",stroke:"#647859","stroke-width":3.4,"stroke-linejoin":"round"});
     const inner=node(shell,"path",{fill:"url(#shell-"+side+")",stroke:"#151c17","stroke-width":2.6,"stroke-linejoin":"round"});
     padFrames[side]=[rim,inner];
+    surface[side]=node(shell,"path",{fill:"none",stroke:"#445249","stroke-width":.085,"stroke-opacity":.7});
     arrays[side]=points.map((pt,i)=>{
       const dot=node(pane,"circle",{class:"taxel",r:.5,"data-taxel":i+1});
       const title=node(dot,"title"); return {dot,title};
@@ -83,6 +94,7 @@ function setupTactilePanel(trace) {
     const shape="M"+hull(projected).map(p=>p.map(n=>n.toFixed(3)).join(" ")).join("L")+"Z";
     for (const [s,sensors] of arrays.entries()){
       for(const path of padFrames[s]) path.setAttribute("d",shape);
+      surface[s].setAttribute("d",links.map(([a,b])=>"M"+projected[a].join(" ")+"L"+projected[b].join(" ")).join(""));
       sensors.forEach(({dot},i)=>{dot.setAttribute("cx",projected[i][0]);dot.setAttribute("cy",projected[i][1]);});
     }
   }
@@ -100,7 +112,7 @@ function setupTactilePanel(trace) {
   }
   const signed=n=>(n>0?"+":"")+n.toFixed(3);
   function render(frame) {
-    current=frame;
+    current=frame; get("pad-t").textContent=frame.t.toFixed(2)+" s";
     let strongest=0, peakSelection=null;
     for(const [side,values] of frame.taxels_N.entries()) {
       let peak=0,peakIndex=-1;

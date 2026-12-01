@@ -20,3 +20,7 @@
 * 77점 좌표는 [PaXini SDK 좌표 파일](https://github.com/Jingyi-Z/paxini-sdk/blob/79c82145f88e158dd7706736e8c07f14f11cbd7a/paxini_sdk/data/pxsr_stdcp03b_points.json)에서 유래한다. [MIT 고지](../environment/licenses/SDK-LICENSE.txt)
 
 바뀐 장비·펌웨어·카메라 자세·물체 재질·요금표·모델 ID는 변경 날짜와 함께 이 표에 추가한다. 소스, 계산 설정, 새 센서 기록은 Git 버전으로 함께 추적한다.
+
+## 촉각 화면의 설계 근거
+
+[UNO LAB의 동일 CP-M3025-Core 시연](https://www.youtube.com/watch?v=RznWRIl19aQ), [GEN3 제품 시연의 접촉 확대 장면](https://www.roboticgizmos.com/paxini-px-6ax-gen3/), [제조사의 다차원 시각화 안내](https://paxini.com/cn/itpu)와 GEN3 매뉴얼 §4.1을 대조했다. 접촉 위치·힘 방향·3축 시간곡선을 한 화면에서 연결하고, 원본 측정점 77개의 XYZ 위치와 벡터를 사용한다. 양쪽 패드는 시점을 바꿔도 같은 0–2 N/점 눈금을 쓴다. 정면·회전 보기, 선택점의 축별 수치, 법선 합력과 축별 이력의 근거는 [원시 데이터](../docs/media/bench-raw.npz)다. 이번 페이지는 독립적인 시뮬레이션 리플레이 구현이며, 제조사 영상은 원문으로 연결한다.

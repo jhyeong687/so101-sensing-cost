@@ -197,7 +197,16 @@ async function load() {
     },{force:0,index:0});
     const jump = byId("jump");
     jump.disabled = peakFrame.force===0;
-    jump.addEventListener("click",()=>{ pause(); draw(peakFrame.index); });
+    const padJump = byId("pad-peak-jump");
+    padJump.disabled = jump.disabled;
+    function showPeak() { pause(); draw(peakFrame.index); }
+    jump.addEventListener("click",showPeak);
+    padJump.addEventListener("click",showPeak);
+    if (location.hash==="#tactile" && !jump.disabled) {
+      showPeak();
+      document.querySelector('[data-pad-mode="oblique"]').click();
+      byId("vectors").click();
+    }
     ui.play.disabled = ui.listen.disabled = ui.seek.disabled = false;
   } catch (error) {
     byId("run-meta").textContent = "기록 연결 오류";
