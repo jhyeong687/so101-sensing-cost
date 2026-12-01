@@ -23,7 +23,7 @@ from pilot import EpisodeKey
 from pilot_console import Bench
 from sensors import read_taxels
 from skillbook import Skillbook
-from bench_capture import colorize, THERMAL_SCALE, THERMAL_RAMP
+from bench_capture import colorize, DEPTH_RAMP, THERMAL_SCALE, THERMAL_RAMP
 
 VENDOR_PORT = 18767
 VENDOR_URL = f"http://127.0.0.1:{VENDOR_PORT}/vnc.html?autoconnect=1&resize=scale&view_only=0&path=websockify"
@@ -130,12 +130,13 @@ class Experiment:
 
     def snapshot(self, feedback):
         robot = self.bench.robot_state()
-        rgb, _ = self.bench.camera.read(self.bench.data)
+        rgb, depth = self.bench.camera.read(self.bench.data)
         forces = read_taxels(self.bench.model, self.bench.data)
         at = self.bench.steps % len(self.bench.ring)
         audio = np.concatenate((self.bench.ring[at:], self.bench.ring[:at])).ravel()
         heat = self.bench.last_thermal
         operator = {"sample": self.sample, "thermal_t_s": float(self.bench.thermal_t),
+                    "depth_scale_m": [.195, 2.], "depth_valid_pct": round(float(np.isfinite(depth).mean()*100.), 2),
                     "thermal_image": image_url(colorize(heat, THERMAL_SCALE, THERMAL_RAMP), "PNG"),
                     "thermal_range_C": [float(np.min(heat)), float(np.max(heat))],
                     "audio_rms_dbfs": round(float(20 * np.log10(max(float(np.sqrt(np.mean(audio**2))), 1e-8))), 3),
@@ -146,6 +147,7 @@ class Experiment:
                      "sensors": {cam: image_url(im) for cam, im in rgb.items()},
                      "taxels_xyz_N": forces.round(5).tolist(), "taxels_N": forces[:, :, 2].round(5).tolist(),
                      "normal_N": forces[:, :, 2].sum(axis=1).round(5).tolist()}
+        self.last["sensors"]["depth"] = image_url(colorize(depth, [.195, 2.], DEPTH_RAMP, invalid=(0, 0, 0)), "PNG")
         self.publish("live", self.sequence, robot["sim_t_s"], self.last["taxels_xyz_N"])
         return self.last
 

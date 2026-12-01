@@ -104,6 +104,8 @@ function inspect(){
 function draw(snapshot){
   current=snapshot;const live=mode==="live",img=snapshot.sensors?.[camera]||snapshot[camera];
   if(img)id("sim-image").src=img;
+  setHidden("depth-key",camera!=="depth");
+  if(camera==="depth")id("depth-key").textContent=live?"손목 깊이 · 표시 범위 0.195–2.000 m · 검은색은 무효 픽셀":"손목 깊이 · 표시 범위 0.195–0.700 m · 짙은 회색은 무효 픽셀";
   setHidden("sim-image",!img);setHidden("sim-image-note",Boolean(img));
   if(!img)id("sim-image-note").textContent="이 프레임에 해당 카메라 영상이 없습니다.";
   id("sim-clock").textContent=num(snapshot.t,2)+" s";
@@ -225,7 +227,7 @@ id("live-button").addEventListener("click",async()=>{
   else send("/api/start",{sample:id("sample").value});
 });
 id("commands").addEventListener("submit",e=>{
-  e.preventDefault();if(mode!=="live"||liveSnapshot?.terminal)return;
+  e.preventDefault();if(mode!=="live"||liveSnapshot?.terminal||currentSample!==id("sample").value)return;
   const skill=id("skill").value, cmd={skill};
   if(skill==="move")cmd.xyz_m=["mx","my","mz"].map(key=>id(key).valueAsNumber);
   if(skill==="set_grip")cmd.gap_mm=id("gap").valueAsNumber;
@@ -244,7 +246,7 @@ function mountVendor(url) {
   }
   setHidden("vendor-empty",Boolean(url));setHidden("vendor-frame",!url);setHidden("vendor-tab",!url);
   id("vendor-status").textContent=url?"제조사 창 연결":"연결 대기";
-  id("vendor-info").textContent=url?"로컬 응용 프로그램 화면입니다. 센서 연결 여부와 실물값은 이 창의 장치 상태를 확인하세요.":"로컬 세션이 준비되면 아래 버튼으로 상태를 다시 읽을 수 있습니다.";
+  id("vendor-info").textContent=url?"로컬 응용 프로그램 화면입니다. 제조사 창에서 포트, 장치 종류와 입력 출처를 확인하세요.":"로컬 세션이 준비되면 아래 버튼으로 상태를 다시 읽을 수 있습니다.";
 }
 async function checkStatus(){
   if(!isLocal||checkingStatus)return;

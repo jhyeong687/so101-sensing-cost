@@ -141,13 +141,17 @@
 <circle cx="252" cy="262" r="6" fill="#e1e9df"/><g stroke="#80957e" fill="none"><path d="M52 78V45m0 0-4 7m4-7 4 7m-4 26H23m0 0 7-4m-7 4 7 4"/></g><g font-family="monospace" font-size="10" fill="#b0beb0"><text x="43" y="39">+X</text><text x="15" y="97">+Y</text><text x="391" y="37">100 mm</text></g><path d="M389 46h45m0-3v6m-45-6v6" stroke="#b0beb0"/>
 </svg></figure></div><div class="rig-list">
     <article><div><span class="mono">RGB / DEPTH</span><h3>고정 시야 두 개와 손목 시야</h3></div><p>좌우 고정 RGB는 같은 작업대를 반대편에서 봅니다. 손목 RGB와 깊이 카메라는 그리퍼와 함께 움직이며, 깊이는 광축 방향 거리(m)로 표시합니다. 센서 범위를 벗어난 픽셀은 무효입니다.</p></article>
-    <article><div><span class="mono">TACTILE</span><h3>양쪽 77점 가상 PaXini 패드</h3></div><p>손가락 안쪽에 작용하는 접촉력을 패드 좌표계의 세 축으로 투영합니다. 위 패널은 각 점의 법선 압축력(N)을 보여 줍니다. 전단 방향과 오프셋은 실물 하중 시험에서 맞춰야 합니다.</p></article>
+    <article><div><span class="mono">TACTILE</span><h3>양쪽 77점 가상 PaXini 패드</h3></div><p>기준 센서는 PX6AX-GEN3-CP-M3025-Core(품번 PXSR-STDCP03B)입니다. 손가락 안쪽에 작용하는 접촉력을 패드 좌표계의 세 축으로 투영합니다. 위 패널은 각 점의 법선 압축력(N)을 보여 줍니다. 전단 방향과 오프셋은 실물 하중 시험에서 맞춰야 합니다.</p></article>
     <article><div><span class="mono">THERMAL</span><h3>Melexis MLX90640 · 55° 모델</h3></div><p>작업대 위 고정 시점에서 32×24 적외선 픽셀을 모사합니다. 표면 방사율, 가림과 픽셀 혼합이 온도 추정에 영향을 줍니다. 실물은 I²C로 연결하고 기준 표면으로 온도를 보정합니다. <a href="https://www.adafruit.com/product/4407">브레이크아웃 사양 ↗</a></p></article>
     <article><div><span class="mono">AUDIO</span><h3>miniDSP UMIK-1</h3></div><p>작업대 옆 고정 마이크에서 모터 움직임과 물체 접촉으로 발생하는 소리를 합성합니다. 현재 값은 디지털 레벨(dBFS)입니다. 실물의 음압과 비교하려면 마이크별 보정 파일과 현장 소음 측정이 필요합니다. <a href="https://www.minidsp.com/products/acoustic-measurement/umik-1/">마이크 사양 ↗</a></p></article>
     </div>
   </div>
 </div></section>
 
+<section class="wrap native-report" aria-labelledby="native-title">
+  <div class="native-copy"><p class="eyebrow"><span class="rule"></span> MANUFACTURER SOFTWARE</p><h2 id="native-title">제조사 창에서 보는 촉각</h2><p>설치한 PaXini PXSR-GEN3의 실제 화면입니다. Core 계열 CP-M3025를 선택하고 시뮬레이터의 가상 직렬 포트를 연결 대상으로 지정했습니다.</p><p class="native-context">이 캡처에서 제조사 앱의 힘 표시는 0입니다. 실물 센서는 연결하지 않았습니다.</p><a class="button quiet" href="bench.html">MuJoCo와 나란히 열기 <span aria-hidden="true">↗</span></a></div>
+  <figure><a href="media/paxini-application.webp" aria-label="제조사 소프트웨어 원본 캡처 크게 열기"><img src="media/paxini-application.webp" alt="실제 PXSR-GEN3에서 Core 계열 CP-M3025를 선택한 촉각 소프트웨어 화면" loading="lazy"></a><figcaption><b>PXSR-GEN3</b><span>v1.0.7 · 로컬 실행 화면 캡처</span><a href="media/paxini-application.webp" aria-label="원본 캡처 열기">원본 ↗</a></figcaption></figure>
+</section>
 <section class="section wrap" id="protocol">
   <div class="section-head"><div><p class="eyebrow"><span class="rule"></span> PILOT PROTOCOL</p><h2>한 지시, 다른 관측</h2></div><p>사람은 최종 목표 하나를 줍니다. Astra가 추가 관측, 엔드이펙터 목표, 재계획과 완료 시점을 결정하고 로컬 제어기는 목표를 IK로 실행합니다.</p></div>
   <div class="task-card"><span class="eyebrow">사용자 지시</span><blockquote>“따뜻한 통 하나만 트레이 안에 똑바로 세워 줘.”</blockquote><p>온도가 다른 같은 모양의 통 두 개를 둡니다. 일부 장면에서는 온도 반응 패치의 주황·회색이 따뜻함과 차가움을 나타내고, 다른 장면에서는 표면이 같은 회색으로 보입니다. 통 사이 간격도 바뀝니다.</p><div class="branches"><div><h3>온도 패치가 보이고 공간이 넓을 때</h3><p>고정 RGB에서 주황 패치를 식별하면 곧바로 접근할 수 있습니다. 들어 옮긴 뒤 트레이와 통의 자세를 보고 완료를 선언할 수 있습니다.</p></div><div><h3>온도 색 표시가 없고 두 통이 붙어 있을 때</h3><p>열화상으로 따뜻한 통을 찾고, 손목 시야나 깊이로 접근 경로를 살핍니다. 턱을 닫으며 옆 통을 건드리면 촉각을 확인하고 파지 위치를 바꿀 수 있습니다.</p></div></div></div>
