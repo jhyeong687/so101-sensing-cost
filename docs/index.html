@@ -10,7 +10,7 @@
   <meta property="og:description" content="Selective Sensing and API Cost in Robot Manipulation · SO-ARM101 연구와 센서별 스킬 탐색과 동기화 기록">
   <meta property="og:image" content="https://jhyeong687.github.io/so101-sensing-cost/media/grasp/film-poster.webp">
   <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="materials.css?v=force-vectors">
+  <link rel="stylesheet" href="materials.css?v=contact-comparison">
   <script src="tactile.js" defer></script>
   <script src="replay-plots.js" defer></script>
   <script src="skillbook.js" defer></script>
@@ -41,6 +41,15 @@
   <div class="section-head"><div><h2 id="native-title">그리퍼 촉각 모니터</h2></div><p>재생 막대 하나로 두 기록을 움직입니다. PaXini 화살표는 양쪽 패드의 접촉 방향을, 아래 그래프는 왼쪽 패드의 합력을 보여줍니다.</p></div>
   <iframe id="paired-monitor" src="bench.html?embedded=1&amp;v=force-vectors" title="그리퍼와 PaXini 원본 앱의 동기화 기록" loading="lazy"></iframe>
   <a class="button quiet" href="bench.html">전체 화면에서 측정점 보기</a>
+  <details class="contact-compare" id="contact-comparison">
+    <summary>패드 가운데에도 힘이 걸릴까?</summary>
+    <p>사각 통과 원통형 물 바이알의 별도 MuJoCo 시연에서 각각 3.00초를 골랐습니다. 밝게 표시한 가운데 구간은 패드 좌표의 Y 9–20 mm입니다.</p>
+    <div class="contact-examples">
+      <figure><figcaption><strong>사각 통</strong><span>가운데 Fz · 좌 0.000 N / 우 0.000 N</span></figcaption><img loading="lazy" src="media/contact-comparison/box.webp" width="720" height="450" alt="사각 통을 잡으면 양쪽 패드의 위아래에 접촉 화살표가 나타난다"></figure>
+      <figure><figcaption><strong>물 바이알</strong><span>가운데 Fz · 좌 0.755 N / 우 0.731 N</span></figcaption><img loading="lazy" src="media/contact-comparison/vial.webp" width="720" height="450" alt="물 바이알을 잡으면 양쪽 패드의 가운데에도 접촉 화살표가 나타난다"></figure>
+    </div>
+    <p>사각 통의 접촉은 위아래 경계에 놓인 몇 개의 점으로 계산되고, 센서 모델은 점의 힘을 가장 가까운 세 측정점에 배분합니다. 두 그림의 화살표는 같은 18 mm/N 기준으로 그렸습니다. <a href="media/contact-comparison/data.json">가운데 구간 계산값</a></p>
+  </details>
 </section>
 
 <section class="section wrap" id="observatory">

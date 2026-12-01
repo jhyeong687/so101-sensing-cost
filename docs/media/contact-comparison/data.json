@@ -1,0 +1,36 @@
+{
+  "box": {
+    "sample_t_s": 3.0,
+    "source": "grasp/trace.json",
+    "middle_band_pad_y_mm": [
+      9,
+      20
+    ],
+    "middle_band_taxel_count": 27,
+    "middle_band_left_right_Fz_N": [
+      0.0,
+      0.0
+    ],
+    "total_left_right_Fz_N": [
+      1.820909,
+      1.820907
+    ]
+  },
+  "vial": {
+    "sample_t_s": 3.0,
+    "source": "materials/water-vial/sensors.npz",
+    "middle_band_pad_y_mm": [
+      9,
+      20
+    ],
+    "middle_band_taxel_count": 27,
+    "middle_band_left_right_Fz_N": [
+      0.755037,
+      0.73108
+    ],
+    "total_left_right_Fz_N": [
+      2.168952,
+      2.173226
+    ]
+  }
+}

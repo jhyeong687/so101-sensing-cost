@@ -1,6 +1,8 @@
 """Render the two CP-M3025 pads from the independently decoded board recordings."""
 import json
 import math
+
+import numpy as np
 from pathlib import Path
 
 from PIL import Image, ImageDraw
@@ -51,7 +53,7 @@ def arrow(draw, start, end, color, width):
                        (ex-head*ux-head*.55*uy,ey-head*uy+head*.55*ux)), fill=color)
 
 
-def draw_distribution(coordinates, forces, millimeters_per_newton=MM_PER_NEWTON):
+def draw_distribution(coordinates, forces, millimeters_per_newton=MM_PER_NEWTON, middle=None):
     image = Image.new("RGB", VIEW, "#101614")
     draw = ImageDraw.Draw(image)
     draw.line((360,30,360,414), fill="#35423a", width=2)
@@ -60,6 +62,9 @@ def draw_distribution(coordinates, forces, millimeters_per_newton=MM_PER_NEWTON)
                   for px,py in (project(x,y-14.19,z-4.4) for x,y,z in coordinates)]
         hull = outline(points)
         draw.polygon(hull, fill="#1b2620", outline="#506257", width=3)
+        if middle is not None:
+            band = outline([point for i,point in enumerate(points) if middle[i]])
+            draw.polygon(band,fill="#2b3a31")
         for (x,y),(fx,fy,fz) in zip(points,pad,strict=True):
             active = any((fx,fy,fz))
             radius = 4 if active else 3
@@ -86,5 +91,33 @@ def main():
             draw_distribution(trace["taxel_xyz_mm"],data,scale).save(output/Path(capture["image"]).name,lossless=True)
 
 
+def compare_middle_band():
+    trace_path = MEDIA/"grasp/trace.json"
+    vial_path = MEDIA/"materials/water-vial/sensors.npz"
+    trace = json.loads(trace_path.read_text())
+    coordinates = np.asarray(trace["taxel_xyz_mm"])
+    middle = (coordinates[:,1] >= 9) & (coordinates[:,1] < 20)
+    time = 3.
+    box = next(frame["taxels_xyz_N"] for frame in trace["frames"] if frame["t"] == time)
+    with np.load(vial_path) as data:
+        vial = data["taxels_xyz_N"][np.flatnonzero(data["tactile_t_s"] == time).item()]
+    output = MEDIA/"contact-comparison"
+    output.mkdir(exist_ok=True)
+    summary = {}
+    for name,values,source in (("box",box,trace_path),("vial",vial,vial_path)):
+        forces = np.asarray(values,dtype=float)
+        draw_distribution(coordinates,forces,middle=middle).save(output/f"{name}.webp",lossless=True)
+        summary[name] = {
+            "sample_t_s":time,
+            "source":source.relative_to(MEDIA).as_posix(),
+            "middle_band_pad_y_mm":[9,20],
+            "middle_band_taxel_count":int(sum(middle)),
+            "middle_band_left_right_Fz_N":forces[:,middle,2].sum(axis=1).round(6).tolist(),
+            "total_left_right_Fz_N":forces[:,:,2].sum(axis=1).round(6).tolist(),
+        }
+    (output/"data.json").write_text(json.dumps(summary,indent=2)+"\n")
+
+
 if __name__ == "__main__":
     main()
+    compare_middle_band()

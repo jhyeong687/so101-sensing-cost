@@ -17,3 +17,13 @@
   .hero h1 { font-size:clamp(37px,10vw,58px); }
   .hero h1 br { display:none; }
 }
+
+.contact-compare { border-block:1px solid var(--line); }
+.contact-compare summary { padding:12px 0; cursor:pointer; font-weight:600; }
+.contact-compare p { margin:5px 0 14px; color:var(--muted); font-size:14px; line-height:1.6; }
+.contact-compare p a { color:var(--lime); text-decoration:underline; }
+.contact-examples { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin:0 0 12px; }
+.contact-examples figure { margin:0; border-top:1px solid var(--line); }
+.contact-examples figcaption { display:grid; gap:3px; padding:7px 0; }
+.contact-examples span { color:var(--muted); font-size:12px; }
+.contact-examples img { display:block; width:100%; height:auto; }
