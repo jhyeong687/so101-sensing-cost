@@ -106,12 +106,18 @@ def main():
     parser.add_argument("--sample", choices=("fixture", "can", "vial"), default="fixture")
     parser.add_argument("--spacing", choices=SPACING, default="open")
     parser.add_argument("--output-root", type=Path, default=Path("runs"))
+    parser.add_argument("--paxini-monitor",action="store_true",help="Publish synchronized researcher-only frames and drive the local virtual board")
     args = parser.parse_args()
     key = EpisodeKey(args.seed, args.visibility, args.spacing, args.sample)
     args.output_root.mkdir(parents=True, exist_ok=True)
     folder = Path(tempfile.mkdtemp(prefix="episode-", dir=args.output_root)).resolve()
     bench = Bench(key, folder)
+    writer = None
     try:
+        if args.paxini_monitor:
+            from experiment_trace import FEED, acquire_writer, atomic_json, capture, log_alignment, publish_pad
+            writer=acquire_writer()
+            print("Operator monitor: http://127.0.0.1:18766/bench.html?follow=1",file=sys.stderr,flush=True)
         book = Skillbook(bench, args.condition)
         # Stored for the researcher; never sent in the greeting or a sensor packet.
         profile = (Path(__file__).resolve().parent / "gripper" / "profile.txt").read_text().strip()
@@ -121,7 +127,16 @@ def main():
                 "purpose": "local skillbook session", "sample": args.sample, "api_calls": 0,
         }, indent=2) + "\n")
         with (folder / "turns.jsonl").open("x") as log:
+            turn=0
             def emit(request, result):
+                nonlocal turn
+                if writer and "error" not in result:
+                    frame=capture(bench,args.sample,turn,bool(result.get("terminal")),{"skill":request.get("skill") if request else None})
+                    log_alignment(bench,frame)
+                    atomic_json(folder/"operator"/f"{turn:05d}.json",frame)
+                    publish_pad("live",turn,frame["t"],frame["taxels_xyz_N"],frame["episode"])
+                    atomic_json(FEED/"observer.json",frame)
+                    turn+=1
                 log.write(json.dumps({"request": request, "result": result}, ensure_ascii=False, allow_nan=False) + "\n")
                 log.flush()
                 print(json.dumps(result, ensure_ascii=False, allow_nan=False), flush=True)
@@ -137,6 +152,8 @@ def main():
                 if result.get("terminal"):
                     break
     finally:
+        if writer:
+            writer.close()
         bench.camera.close()
 
 

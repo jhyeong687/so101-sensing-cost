@@ -31,7 +31,7 @@ tools/vendor-viewer/prepare-guest.sh local/vendor-software/staged-linux
 
 가상 보드는 `environment/paxini_virtual_board.py`가 생성한 PTY를 사용한다. 제조사에 포함된 Linux serialport 라이브러리는 PTY를 목록에 표시하지 않아, `sim-bin/udevadm`이 해당 뷰어 프로세스에서만 이 PTY 한 개를 `MuJoCo simulation`으로 등록한다. 원본 GUI 자체가 이 포트에 실제 직렬 요청을 쓴다. `sync_feed.py`는 실험대가 선택한 MuJoCo 프레임을 게스트에 보내고 게스트가 기록한 요청 수, 스트리밍 여부, 마지막 요청을 `local/vendor-software/viewer-status/virtual-board.json`에 돌려준다.
 
-제조사 원본의 실제 HAND 접속에서 주소 0x0000, 길이 16의 읽기 요청과 뒤이은 펌웨어 업데이트 요청 0x15를 관측했다. 현재 가상 보드의 식별값은 `MUJOCO-SIM-1.0`이며 펌웨어 업데이트 기능은 없다. 이 경로에서 제조사 그래프의 힘 값 변화는 미확인이다. 별도의 제조사 Hand_UI 예제와 선택 프레임의 수치 대조는 실험대 문서에 기록한다. [실험대 검증](../../protocol/WORKBENCH.ko.md)
+원본 HAND 앱은 시뮬레이터의 16바이트 식별자 `MUJOCO-SIM02.12`를 읽고, 점 수와 연결 슬롯을 조회한 뒤 스트리밍을 시작한다. 마지막 다섯 자리는 제조사 HAND 인터페이스 호환 버전이다. 가상 포트에 실제 펌웨어를 기록하지 않는다. PTY에 이전 프레임이 남아 있으면 비워질 때까지 추가 전송을 보류한다. 원본 앱에서 왼쪽 합력 3축을 읽고, SDK 보드 예제로 복호화한 값과 대조해 공개 시연을 만들었다. [제조사 HAND 버전 목록](https://paixni-update.oss-cn-shenzhen.aliyuncs.com/pxsr-gen3/release/board/update.json) · [깊은 파지 원본 앱 기록](../../docs/media/grasp/pxsr/index.json)
 
 ```sh
 curl -fsS -o /dev/null http://127.0.0.1:18767/vnc.html

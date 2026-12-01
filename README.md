@@ -1,6 +1,6 @@
-# The Cost of Looking Again
+# Sensor Skillbook
 
-*A Sensor Skillbook for Robot Manipulation* · SO-ARM101
+*Selective Sensing and API Cost in Robot Manipulation* · SO-ARM101
 
 **모든 센서를 매번 전달하는 Astra의 성공률을 유지하면서, 한 작업의 총 API 비용을 얼마나 줄일 수 있을까?**
 
@@ -26,7 +26,9 @@
 
 [얇은 캔과 물 시료병 계측](https://jhyeong687.github.io/so101-sensing-cost/#materials)에서 100 Hz 하중·변형, 4 Hz 열영상, 48 kHz 소리를 같은 시각에 조회한다. 강한 그립에서 캔 벽에 남은 변형과 국소 발열 추정치를 보여준다. 연구자는 모든 채널을 보고 에이전트는 선택한 스킬의 결과를 받는다. 같은 스킬북에서 `--sample can` 또는 `--sample vial`로 시료를 바꾼다. [시료 구조·물리 가정·시운전 결과](protocol/MATERIALS.ko.md)
 
-[MuJoCo × PaXini 실험대](https://jhyeong687.github.io/so101-sensing-cost/bench.html)에서 양쪽 패드의 점 하나를 골라 시뮬레이션 힘과 보드의 0.1 N 표현을 비교할 수 있다. 100 Hz 원본의 69,300개 3축 벡터를 제조사 예제로 대조했다. 좁은 배치에서 따뜻한 통을 들어 트레이에 놓는 [기구 점검 영상](docs/media/warm/transport.mp4)도 공개했다. 연구실 Mac에서는 [Open Workbench.command](Open%20Workbench.command)를 더블클릭하면 같은 창에 로컬 MuJoCo와 제조사 프로그램을 열 수 있다. [실험대 사용법과 검증 범위](protocol/WORKBENCH.ko.md) · [측정점 정렬 검증 JSON](docs/media/paxini-alignment.json)
+[그리퍼 촉각 모니터](https://jhyeong687.github.io/so101-sensing-cost/bench.html)에서 양쪽 패드의 점 하나를 골라 시뮬레이션 힘과 보드의 0.1 N 표현을 비교할 수 있다. 100 Hz 원본의 69,300개 3축 벡터를 제조사 예제로 대조했다. 좁은 배치에서 따뜻한 통을 들어 트레이에 놓는 [기구 점검 영상](docs/media/warm/transport.mp4)도 공개했다. 연구실 Mac에서는 [Open Workbench.command](Open%20Workbench.command)를 더블클릭하면 같은 창에 로컬 MuJoCo와 제조사 프로그램을 열 수 있다. [촉각 모니터 사용법과 검증 범위](protocol/WORKBENCH.ko.md) · [측정점 정렬 검증 JSON](docs/media/paxini-alignment.json)
+
+프로젝트 첫 화면에서 [깊은 파지 근접 시연](docs/media/grasp/contact.mp4)과 [얇은 캔의 두 파지 비교](docs/media/materials/grip-comparison.mp4)를 볼 수 있다. 브라우저에서 MuJoCo와 원본 PaXini 그래프를 함께 재생하거나 시점을 직접 선택할 수 있다. [설치 없이 촉각 보기](https://jhyeong687.github.io/so101-sensing-cost/#native-title) · [실험 중 계측 사용법](protocol/WORKBENCH.ko.md)
 
 ## 실행
 

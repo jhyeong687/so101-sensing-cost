@@ -6,7 +6,6 @@ from functools import partial
 from hashlib import sha256
 from http.client import HTTPConnection
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
-from io import BytesIO
 import json
 from pathlib import Path
 from queue import Empty, Queue
@@ -16,16 +15,13 @@ import time
 from threading import Thread
 from urllib.parse import urlsplit
 
-import numpy as np
-from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "environment"))
 from pilot import EpisodeKey
 from pilot_console import Bench
-from sensors import read_taxels
+from experiment_trace import FEED, acquire_writer, capture, log_alignment, publish_pad
 from skillbook import Skillbook
-from bench_capture import colorize, DEPTH_RAMP, THERMAL_SCALE, THERMAL_RAMP
 
 VENDOR_PORT = 18767
 VENDOR_URL = f"http://127.0.0.1:{VENDOR_PORT}/vnc.html?autoconnect=1&resize=scale&view_only=0&path=websockify"
@@ -55,35 +51,27 @@ def virtual_board_status():
                                       "auto_frames_sent", "reads", "control_requests")}
 
 
-def image_url(values, fmt="JPEG"):
-    encoded = BytesIO()
-    Image.fromarray(values).save(encoded, format=fmt, quality=85)
-    return "data:image/" + fmt.lower() + ";base64," + base64.b64encode(encoded.getvalue()).decode("ascii")
-
-
 class Experiment:
     def __init__(self):
         self.bench = self.book = None
         self.last = None
         self.sequence = 0
         self.terminal = False
-        self.replay = json.loads((ROOT / "docs/media/trace.json").read_text())["frames"]
-        self.feed = ROOT / "local/vendor-software/sim-feed"
-        self.feed.mkdir(parents=True, exist_ok=True)
-
-    def publish(self, mode, sequence, t, forces):
-        packet = {"source": "simulation", "mode": mode, "sequence": sequence,
-                  "t": t, "taxels_xyz_N": forces}
-        temporary = self.feed / "selected.tmp"
-        temporary.write_text(json.dumps(packet, allow_nan=False, separators=(",", ":")))
-        temporary.replace(self.feed / "selected.json")
-
+        self.replays = {}
     def replay_frame(self, request):
         i = request.get("index")
-        if type(i) is not int or not 0 <= i < len(self.replay):
+        trial = request.get("trial", "check")
+        files = {"check": "trace.json", "deep": "grasp/trace.json"}
+        if trial not in files:
+            raise ValueError("Unknown replay")
+        if trial not in self.replays:
+            self.replays[trial] = json.loads((ROOT / "docs/media" / files[trial]).read_text())["frames"]
+        frames = self.replays[trial]
+        if type(i) is not int or not 0 <= i < len(frames):
             raise ValueError("Unknown replay frame")
-        frame = self.replay[i]
-        self.publish("replay", i, frame["t"], frame["taxels_xyz_N"])
+        frame = frames[i]
+        with acquire_writer():
+            publish_pad("replay", i, frame["t"], frame["taxels_xyz_N"], trial)
         return {"index": i, "t": frame["t"], "source": "simulation"}
 
     def start(self, request):
@@ -131,26 +119,9 @@ class Experiment:
         return self.snapshot(display)
 
     def snapshot(self, feedback):
-        robot = self.bench.robot_state()
-        rgb, depth = self.bench.camera.read(self.bench.data)
-        forces = read_taxels(self.bench.model, self.bench.data)
-        at = self.bench.steps % len(self.bench.ring)
-        audio = np.concatenate((self.bench.ring[at:], self.bench.ring[:at])).ravel()
-        heat = self.bench.last_thermal
-        operator = {"sample": self.sample, "thermal_t_s": float(self.bench.thermal_t),
-                    "depth_scale_m": [.195, 2.], "depth_valid_pct": round(float(np.isfinite(depth).mean()*100.), 2),
-                    "thermal_image": image_url(colorize(heat, THERMAL_SCALE, THERMAL_RAMP), "PNG"),
-                    "thermal_range_C": [float(np.min(heat)), float(np.max(heat))],
-                    "audio_rms_dbfs": round(float(20 * np.log10(max(float(np.sqrt(np.mean(audio**2))), 1e-8))), 3),
-                    "waveform": [round(float(np.max(abs(block))), 5) for block in np.array_split(audio, 64)],
-                    "shell": self.bench.shell.telemetry(self.bench.data) if self.sample == "can" else None}
-        self.last = {"source": "mujoco-local", "sequence": self.sequence, "terminal": self.terminal,
-                     "robot": robot, "t": robot["sim_t_s"], "feedback": feedback, "operator": operator,
-                     "sensors": {cam: image_url(im) for cam, im in rgb.items()},
-                     "taxels_xyz_N": forces.round(5).tolist(), "taxels_N": forces[:, :, 2].round(5).tolist(),
-                     "normal_N": forces[:, :, 2].sum(axis=1).round(5).tolist()}
-        self.last["sensors"]["depth"] = image_url(colorize(depth, [.195, 2.], DEPTH_RAMP, invalid=(0, 0, 0)), "PNG")
-        self.publish("live", self.sequence, robot["sim_t_s"], self.last["taxels_xyz_N"])
+        self.last=capture(self.bench,self.sample,self.sequence,self.terminal,feedback)
+        publish_pad("live",self.sequence,self.last["t"],self.last["taxels_xyz_N"],self.last["episode"])
+        log_alignment(self.bench,self.last)
         return self.last
 
     def close(self):
@@ -179,6 +150,12 @@ class OperatorHandler(SimpleHTTPRequestHandler):
         if self.path == "/api/status":
             self.send_json({"vendor": {"available": vendor_available(), "url": VENDOR_URL,
                                        "virtual_board": virtual_board_status()}, "live": True})
+        elif self.path == "/api/experiment":
+            try:
+                snapshot = json.loads((FEED / "observer.json").read_bytes())
+            except (OSError,ValueError):
+                snapshot = None
+            self.send_json(snapshot)
         elif self.path == "/api/reference":
             path = ROOT / "local/vendor-software/viewer-status/reference.json"
             try:
@@ -186,8 +163,10 @@ class OperatorHandler(SimpleHTTPRequestHandler):
                 if time.time() - reference.get("service_seen_unix_s", 0) > 8:
                     reference = None
                 elif reference.get("source_match"):
-                    feed = ROOT / "local/vendor-software/sim-feed/selected.json"
-                    reference["source_match"] = sha256(feed.read_bytes()).hexdigest() == reference.get("source_sha256")
+                    feed = (ROOT / "local/vendor-software/sim-feed/selected.json").read_bytes()
+                    reference["source_match"] = sha256(feed).hexdigest() == reference.get("source_sha256")
+                    if reference["source_match"]:
+                        reference["episode"] = json.loads(feed).get("episode", "check")
             except (OSError, ValueError):
                 reference = None
             self.send_json(reference)
@@ -210,8 +189,13 @@ class OperatorHandler(SimpleHTTPRequestHandler):
             if not isinstance(request, dict):
                 raise ValueError("Expected a JSON object")
             future = Future()
-            self.server.commands.put((endpoint, request, future))
-            result = future.result()
+            if endpoint == "/api/frame":
+                self.server.commands.put((endpoint,request,future))
+                result=future.result()
+            else:
+                with acquire_writer():
+                    self.server.commands.put((endpoint,request,future))
+                    result=future.result()
         except (ValueError, KeyError, TypeError, IndexError, OverflowError) as error:
             return self.send_json({"error": str(error)}, 400)
         except Exception as error:

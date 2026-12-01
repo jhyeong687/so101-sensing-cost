@@ -2,23 +2,25 @@
 <html lang="ko">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#101411">
-  <title>MuJoCo × PaXini 실험대 · The Cost of Looking Again</title>
+  <meta name="theme-color" content="#101212">
+  <title>그리퍼 촉각 모니터 · Sensor Skillbook</title>
   <meta name="description" content="SO-ARM101 MuJoCo와 PaXini 제조사 소프트웨어를 나란히 보고, 같은 번호인 측정점의 시뮬레이션 힘과 보드 표기 단위를 대조합니다.">
   <link rel="stylesheet" href="style.css"><link rel="stylesheet" href="bench.css"><script src="bench.js" defer></script>
 </head>
 <body>
-<header class="mast"><div class="wrap mast-in"><a class="brand" href="index.html"><span class="brand-icon" aria-hidden="true"><i></i><i></i><i></i></span>Sensing Cost<span class="brand-lab"> / Robotics</span></a><nav aria-label="실험대 메뉴"><a href="index.html#skillbook">센서 스킬북</a><a class="github" href="https://github.com/jhyeong687/so101-sensing-cost">GitHub ↗</a></nav></div></header>
+<header class="mast"><div class="wrap mast-in"><a class="brand" href="index.html" aria-label="SO-ARM101 프로젝트 홈">SO-ARM101</a><nav aria-label="촉각 모니터 메뉴"><a href="index.html#skillbook">센서 스킬북</a><a class="github" href="https://github.com/jhyeong687/so101-sensing-cost">GitHub ↗</a></nav></div></header>
 <main class="wrap bench">
-  <header class="intro"><div><p class="eyebrow"><span class="rule"></span> INSTRUMENT WORKBENCH</p><h1>MuJoCo <span>×</span> PaXini 실험대</h1></div><p>로봇의 움직임과 제조사 창을 한 작업대에서 확인합니다. 아래의 측정점 검사로 가상 패드의 힘과 보드가 표현할 0.1 N 단위 값을 대조하세요.</p></header>
+  <header class="intro"><h1>그리퍼 촉각 모니터</h1><p>MuJoCo에서 접촉 순간을 고르면 양쪽 손끝에 걸린 힘을 볼 수 있습니다. PaXini 패드의 측정점을 눌러 세 축의 힘을 확인하세요.</p></header>
+  <div class="trial-select"><label for="trial">시연 선택</label><select id="trial"><option value="deep">깊게 잡아 들어 올리기</option><option value="check">잡았다 놓기 · 센서 점검</option></select><a id="follow-experiment" hidden href="?follow=1">진행 중인 실험 보기</a></div>
+  <div class="playback" id="playback"><button id="play" class="play" disabled>재생</button><label class="sr" for="scrub">두 화면의 재생 시점</label><input id="scrub" type="range" min="0" max="0" value="0" disabled><output class="mono" id="pair-time">— s</output><button id="peak" disabled>최대 접촉</button></div>
   <div class="bench-grid">
     <section class="station sim-station"><header class="station-head"><div><small>ROBOT SIMULATOR</small><h2>SO-ARM101 · MuJoCo</h2></div><span class="flag" id="sim-source">시뮬레이션 기록</span></header>
-      <div class="station-tools"><div class="camera-tabs" aria-label="시뮬레이터 카메라"><button data-cam="rgb_left" aria-pressed="true">좌 RGB</button><button data-cam="rgb_right" aria-pressed="false">우 RGB</button><button data-cam="wrist_rgb" aria-pressed="false">손목 RGB</button><button data-cam="depth" aria-pressed="false">손목 깊이</button></div><output id="sim-clock" class="mono">— s</output></div>
+      <div class="station-tools"><div class="camera-tabs" aria-label="시뮬레이터 카메라"><button data-cam="close" aria-pressed="true">접촉 확대</button><button data-cam="rgb_left" aria-pressed="false">좌 RGB</button><button data-cam="rgb_right" aria-pressed="false">우 RGB</button><button data-cam="wrist_rgb" aria-pressed="false">손목 RGB</button><button data-cam="depth" aria-pressed="false">손목 깊이</button></div><output id="sim-clock" class="mono">— s</output></div>
       <figure class="sim-photo"><img id="sim-image" alt="MuJoCo 카메라의 선택 시점" hidden><span id="sim-image-note">시뮬레이션 기록을 읽고 있습니다.</span></figure>
       <p id="depth-key" class="clock-note" hidden></p>
       <div class="mode-bar"><button data-source="replay" aria-pressed="true">점검 기록</button><label id="sample-control" hidden>시료 <select id="sample"><option value="fixture">센서 점검 장면</option><option value="can">변형 캔</option><option value="vial">밀폐 물 바이알</option></select></label><button id="live-button" data-source="live" aria-pressed="false" hidden>로컬 MuJoCo 시작</button></div>
       <p id="sample-note" class="clock-note" hidden></p>
-      <div class="playback" id="playback"><button id="play" class="play" disabled>재생</button><label class="sr" for="scrub">센서 점검 기록의 시점</label><input id="scrub" type="range" min="0" max="0" value="0" disabled><button id="peak" disabled>최대 접촉</button></div>
+
       <dl class="state"><div><dt>왼쪽 패드</dt><dd id="sum-left">— N</dd></div><div><dt>오른쪽 패드</dt><dd id="sum-right">— N</dd></div><div><dt id="step-label">점검 동작</dt><dd id="step-number">—</dd></div></dl>
       <p class="clock-note" id="sim-note">가상 카메라와 촉각은 시뮬레이션 시각을 공유합니다.</p>
       <form id="commands" class="commands" hidden><label for="skill">로컬에서 실행할 스킬</label><div class="command-line"><select id="skill">
@@ -32,11 +34,24 @@
       </section><p id="sim-error" class="notice" role="status" hidden></p><p id="frame-note" class="clock-note" role="status" hidden></p>
     </section>
 
-    <section class="station vendor-station"><header class="station-head"><div><small>MANUFACTURER SOFTWARE</small><h2>PaXini · PXSR-GEN3</h2></div><span class="flag neutral" id="vendor-status">공식 화면 캡처</span></header>
-      <div class="vendor-stage"><div id="vendor-empty"><figure class="native-screen"><a href="media/paxini-application.webp" aria-label="공식 소프트웨어 캡처 확대"><img src="media/paxini-application.webp" alt="로컬 PXSR-GEN3 v1.0.7에서 선택한 CP-M3025 Core 설정과 힘 표시"></a><figcaption>설치한 PXSR-GEN3 v1.0.7 · CP-M3025 · 정지 화면</figcaption></figure><h3 id="vendor-title">실시간 제조사 창 열기</h3><p id="vendor-desc">위 캡처는 가상 직렬 포트를 선택한 상태로 하중 표시는 0입니다. 실험대 서버가 실행 중인 컴퓨터에서 제조사 창을 조작할 수 있습니다.</p><a id="local-open" class="button lime" href="http://127.0.0.1:18766/bench.html">로컬 실험대 열기 ↗</a><a class="vendor-demo" href="https://www.youtube.com/watch?v=RznWRIl19aQ">CP-M3025-Core 소프트웨어 시연 ↗</a></div>
-      <iframe id="vendor-frame" title="이 컴퓨터에서 실행 중인 실제 PaXini PXSR-GEN3 소프트웨어 세션" allowfullscreen hidden></iframe></div>
-      <div class="vendor-footer"><p id="vendor-info">제조사 창의 COM 포트와 연결 상태는 로컬 앱에서 확인합니다.</p><div><button id="check-vendor" hidden>연결 다시 확인</button><a id="vendor-tab" hidden target="_blank" rel="noopener">제조사 창 크게 열기 ↗</a></div></div>
-      <p class="clock-note">실물 센서 시각과 MuJoCo 시각은 독립적입니다. 두 창의 하중과 타임스탬프는 각각의 출처에서 읽습니다.</p>
+    <section class="station vendor-station"><header class="station-head"><div><small>CP-M3025 CORE</small><h2>PaXini · PXSR-GEN3</h2></div><span class="flag" id="vendor-status">원본 앱 기록</span></header>
+      <div class="station-tools">
+        <span id="native-label">왼쪽 패드 · 원본 앱 기록</span>
+        <button id="vendor-switch" type="button" hidden>실시간 원본 앱 보기</button>
+        <button type="button" id="enlarge-native" hidden>원본 화면 확대</button><output class="mono" id="native-clock">— s</output>
+      </div>
+      <div class="vendor-stage">
+        <figure id="paired-view"><img id="paired-image" alt="선택한 MuJoCo 시점에 대응하는 실제 PaXini 앱의 접촉 분포와 세 축의 힘"><figcaption id="paired-caption"></figcaption></figure>
+        <div id="vendor-empty" hidden><h3 id="vendor-title">제조사 세션 연결 대기</h3><p id="vendor-desc"></p></div>
+        <iframe id="vendor-frame" title="로컬에서 실행 중인 실제 PaXini PXSR-GEN3" allowfullscreen hidden></iframe>
+      </div>
+      <dl class="state native-state"><div><dt>Fx</dt><dd id="native-fx">—</dd></div><div><dt>Fy</dt><dd id="native-fy">—</dd></div><div><dt>Fz</dt><dd id="native-fz">—</dd></div></dl>
+      <figure class="native-history" id="native-history" hidden>
+        <figcaption><strong>시뮬레이션 시각</strong><span><i class="axis-x"></i>Fx <i class="axis-y"></i>Fy <i class="axis-z"></i>Fz</span></figcaption>
+        <svg viewBox="0 0 500 66" preserveAspectRatio="none" role="img" aria-label="시뮬레이션 초 기준 왼쪽 패드 3축 합력 기록"><g id="history-lines"></g><line id="history-cursor" y1="0" y2="66" stroke="#fff"/></svg>
+        <small id="history-scale"></small>
+      </figure>
+      <div class="vendor-footer"><p id="vendor-info">제조사 앱에 표시된 왼쪽 패드의 합력입니다.</p><div><button id="check-vendor" hidden>연결 다시 확인</button><a id="vendor-tab" hidden target="_blank" rel="noopener">실시간 원본 앱 크게 열기 ↗</a></div></div>
       <div class="wire-receipt" id="wire-receipt" hidden>
         <h3>제조사 보드 예제 수신값</h3>
         <p id="wire-state" role="status">가상 직렬 포트의 프레임을 기다립니다.</p>
@@ -49,9 +64,14 @@
   <section class="inspect"><div class="inspect-head"><div><span class="eyebrow">TAXEL ALIGNMENT</span><h2>측정점 번호로 대조하기</h2></div><div class="inspect-controls"><label>가상 패드<select id="side"><option value="0">왼쪽</option><option value="1" selected>오른쪽</option></select></label><label>측정점 번호<input type="number" id="taxel" min="1" max="77" step="1" value="21"></label></div></div>
     <div class="inspect-grid"><div class="pad-preview"><svg id="dots" viewBox="-17 -33 34 38" role="img" aria-label="실측 좌표에 배치한 77개 측정점. 점을 눌러 선택할 수 있습니다."></svg><span id="selected-xyz" class="mono">—</span></div>
     <div class="codec"><p id="sample-id">가상 패드의 측정점을 선택하세요.</p><table><thead><tr><th>축</th><th>시뮬레이션 (N)</th><th>보드 형식 환산 (N)</th><th>1바이트</th></tr></thead><tbody id="axis-rows"></tbody></table><p>양쪽 가상 패드의 기준 모델은 PX6AX-GEN3-CP-M3025-Core(품번 PXSR-STDCP03B)입니다. 가상 측정값을 0.1 N 간격으로 반올림합니다. Fx·Fy는 부호 있는 바이트, Fz는 압축이 양수인 부호 없는 바이트입니다. 양쪽 패드가 서로 마주 보므로 같은 번호는 각각의 패드 좌표계에서 찾습니다.</p></div></div>
-    <div class="audit"><h3>원본 Hand_UI 복호화 대조</h3><dl><div><dt>대조한 3축 벡터</dt><dd>69,300개</dd></div><div><dt>원본과 다른 복호화 성분</dt><dd>0개</dd></div><div><dt>0.1 N 양자화 최대 오차</dt><dd>0.04999 N</dd></div></dl><p>100 Hz 원본의 점당 최대 압축력은 2.876 N이었고 4 Hz 표시 프레임에서는 1.953 N이었습니다. 위 검사는 이 시뮬레이션 기록과 제공된 원본 Hand_UI의 바이트 해석을 대조한 결과입니다.</p></div>
+    <div class="audit"><h3>센서 점검 기록 · 원본 Hand_UI 복호화 대조</h3><dl><div><dt>대조한 3축 벡터</dt><dd>69,300개</dd></div><div><dt>원본과 다른 복호화 성분</dt><dd>0개</dd></div><div><dt>0.1 N 양자화 최대 오차</dt><dd>0.04999 N</dd></div></dl><p>100 Hz 원본의 점당 최대 압축력은 2.876 N이었고 4 Hz 표시 프레임에서는 1.953 N이었습니다. 위 검사는 이 시뮬레이션 기록과 제공된 원본 Hand_UI의 바이트 해석을 대조한 결과입니다.</p></div>
     <div class="evidence-links"><a href="media/paxini-alignment.json">좌표·부호 검증 JSON ↗</a><a href="media/paxini-readback.json">2.00초·4.50초 제조사 예제 수신값 ↗</a><a href="https://github.com/jhyeong687/so101-sensing-cost/blob/main/protocol/PAXINI.ko.md">제조사 규격과 보정 절차 ↗</a><a href="index.html#tactile">3축 촉각 확대 보기 ↗</a></div>
   </section>
+  <dialog id="native-modal" aria-labelledby="native-modal-title">
+    <header><h2 id="native-modal-title">PaXini 원본 앱 · 왼쪽 패드</h2><button id="close-native">닫기</button></header>
+    <img id="native-large-image" alt="현재 시각의 원본 PaXini 점 분포와 세 축 그래프 확대">
+    <div class="modal-transport"><button id="modal-play">재생</button><label class="sr" for="modal-seek">확대 화면의 시점</label><input type="range" id="modal-seek" min="0" max="0" value="0"><output id="modal-time" class="mono"></output></div>
+  </dialog>
 </main>
-<footer><div class="wrap"><a class="brand" href="index.html">The Cost of Looking Again</a><a href="index.html#skillbook">스킬북으로 돌아가기 ↗</a></div></footer>
+<footer><div class="wrap"><a class="brand" href="index.html">Sensor Skillbook</a><a href="index.html#skillbook">스킬북으로 돌아가기 ↗</a></div></footer>
 </body></html>

@@ -6,6 +6,8 @@ Protocol: V1.0.6 §4, register/auto-push subset. No calibration, persistence or
 actuator operations. Firmware text explicitly identifies the virtual fixture.
 """
 import argparse
+import array
+import fcntl
 import json
 import math
 import os
@@ -14,8 +16,10 @@ import pty
 import select
 import struct
 import time
+import termios
 import tty
 
+GUI_VERSION = b"MUJOCO-SIM02.12".ljust(16, b"\0")
 SLOTS = (0, 4)  # left/right simulated jaws -> thumb/index proximal for HAND-mode transports
 
 
@@ -103,7 +107,7 @@ class Board:
         return b"".join(part for pair in blocks for bit, part in enumerate(pair) if self.mask & (1 << bit))
 
     def read(self, address, size):
-        regions = [(0, b"MUJOCO-SIM-1.0 \x00"), (0x10, bytes([0x11,0,0,0])),
+        regions = [(0, GUI_VERSION), (0x10, bytes([0x11,0,0,0])),
                    (0x16, bytes([self.mask, int(self.streaming)])), (0x23, b"\x00")]
         # CP count region also includes the optional palm slots at 0x0066–0x0073.
         counts = bytearray(68)
@@ -127,6 +131,12 @@ class Board:
         if op == 3:
             self.reads += 1
             payload = self.read(addr,size)
+        elif op == 0x17:
+            # HAND requests the selected module's ASCII product identification.
+            # Only the simulation's two populated slots answer this read command.
+            valid = (addr == 0 and len(value) == 7 and value[0] * 4 + value[1] in SLOTS
+                     and value[2:] == bytes.fromhex("fb 84 17 aa 00"))
+            payload = b"SIM PXSR-STDCP03B\0" if valid else b""
         else:
             self.writes += 1
             status = 1
@@ -157,10 +167,10 @@ def consume(rx, board):
         if len(rx) < 8:
             break
         op, addr, size = struct.unpack_from("<BHH", rx, 3)
-        if rx[2] != 0 or op not in (3,16) or size > 8192:
+        if rx[2] != 0 or op not in (3,16,0x17) or size > 8192:
             del rx[:1]
             continue
-        length = 9 + (size if op == 16 else 0)
+        length = 9 + (size if op in (16,0x17) else 0)
         if len(rx) < length:
             break
         if sum(rx[:length]) & 255:
@@ -200,7 +210,12 @@ def run(args):
             if args.seconds is not None and now-start >= args.seconds:
                 break
             if board.streaming and now >= board.push_after and not tx:
-                tx.extend(board.push())
+                # The native viewer can render slower than the incoming PTY. Do not
+                # stack historical force frames behind the one it is about to read.
+                unread = array.array("i", [0])
+                fcntl.ioctl(slave, termios.FIONREAD, unread)
+                if not unread[0]:
+                    tx.extend(board.push())
                 board.push_after = now + 1/args.hz
             read, write, _ = select.select([master], [master] if tx else [], [], .010)
             if read:

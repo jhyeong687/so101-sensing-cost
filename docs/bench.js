@@ -2,25 +2,101 @@
 
 const id = name => document.getElementById(name);
 const localNames = new Set(["localhost", "127.0.0.1", "[::1]","::1"]);
-const isLocal = localNames.has(location.hostname);
-const phaseNames = {ready:"준비",approach:"접근",close:"턱 닫기",hold:"파지 유지",release:"턱 열기",retract:"후퇴"};
+const trial=new URLSearchParams(location.search).get("trial")==="check"?"check":"deep";
+const embedded = new URLSearchParams(location.search).has("embedded");
+const isLocal = localNames.has(location.hostname) && !embedded;
+const following=isLocal && new URLSearchParams(location.search).get("follow")==="1";
+document.body.classList.toggle("embedded",embedded);
+document.body.classList.toggle("following",following);
+id("follow-experiment").hidden=!isLocal||following;
+if(following)id("sim-image-note").textContent="계측을 켠 실험의 첫 프레임을 기다립니다.";
+if(embedded && parent!==window){
+  new ResizeObserver(()=>parent.postMessage({type:"monitor-height",height:document.body.scrollHeight},location.origin)).observe(document.body);
+}
+const phaseNames = {ready:"준비",approach:"접근",close:"턱 닫기",hold:"파지 유지",release:"턱 열기",retract:"후퇴",lift:"들어 올리기",hold_lift:"공중 파지",lower:"내려놓기"};
 const axisNames = ["Fx","Fy","Fz"];
 let trace, points = [], charts=[], frameIndex=0, peakIndex=0;
-let mode="replay", camera="rgb_left", liveSnapshot, current, vendorURL="";
+let mode=following?"live":"replay", camera="close", liveSnapshot, current, vendorURL="";
 let clockId=0, playing=false, startedAt=0, playbackOrigin=0;
 let liveReady=false, busy=false, statusOnline=false, currentSample=null;
 let cursorTask=Promise.resolve(), cursorTimer, pendingCursor=null;
 let cursorWritten=null, retryStatusTimer, checkingStatus=false;
-let referencePacket=null;
+id("trial").value=trial;
+id("trial").addEventListener("change",()=>{
+  const dest=new URL(location.href);dest.searchParams.set("trial",id("trial").value);location.assign(dest);
+});
+let referencePacket=null, nativeFrames=[], showLiveVendor=false, pendingImages=0;
+const pairedCache=new Map();
+function picture(url){
+  if(!pairedCache.has(url)){
+    const img=new Image();img.src=url;
+    pairedCache.set(url,img.decode().catch(error=>{pairedCache.delete(url);throw error;}));
+  }
+  return pairedCache.get(url);
+}
+function nativeValues(values){
+  ["native-fx","native-fy","native-fz"].forEach((key,axis)=>{
+    id(key).textContent=Number.isFinite(values?.[axis])?signed(values[axis],1)+" N":"—";
+  });
+}
+function renderPair(snapshot, cameraURL){
+  const ticket=++pendingImages;
+  const capture=mode==="replay"?nativeFrames[frameIndex]:null;
+  const live=mode==="live"||showLiveVendor;
+  id("paired-view").hidden=live;
+  id("enlarge-native").hidden=live||!capture;
+  id("native-history").hidden=live||!capture;
+  id("pair-time").textContent=num(snapshot.t)+" s";
+  if(capture)id("history-cursor").setAttribute("x1",500*(capture.t-nativeFrames[0].t)/(nativeFrames.at(-1).t-nativeFrames[0].t));
+  id("history-cursor").setAttribute("x2",id("history-cursor").getAttribute("x1")||"0");
+  id("vendor-frame").hidden=!live||!vendorURL;
+  id("vendor-empty").hidden=!live||Boolean(vendorURL);
+  id("vendor-switch").hidden=!isLocal||!vendorURL||mode==="live";
+  id("vendor-switch").textContent=live?"동기화 기록 보기":"실시간 원본 앱 보기";
+  if(live){
+    id("native-label").textContent="가상 보드 · 원본 앱 세션";
+    id("native-clock").textContent="수신 시각";
+    id("vendor-status").textContent=vendorURL?"로컬 앱":"연결 대기";
+    id("vendor-info").textContent="아래 합력은 같은 프레임을 받은 보드 예제의 왼쪽 패드 값입니다. 원본 앱의 그래프는 자체 수신 시계로 그려집니다.";
+    if(cameraURL)id("sim-image").src=cameraURL;
+    showReference();
+    return;
+  }
+  id("native-label").textContent="왼쪽 패드 · 원본 앱 기록";
+  id("vendor-status").textContent="동기화 기록";
+  id("vendor-info").textContent="원본 앱에 표시된 왼쪽 패드의 합력입니다. 점의 위치와 색은 해당 패드의 접촉 분포입니다.";
+  const correct=capture?.index===frameIndex && capture.t===snapshot.t && cameraURL;
+  id("paired-image").hidden=true;id("sim-image").hidden=true;
+  id("native-clock").textContent="— s";nativeValues(null);
+  id("paired-caption").textContent=correct?"같은 시점의 두 화면을 읽는 중":"이 시점의 원본 앱 기록을 불러올 수 없습니다.";
+  if(!correct)return;
+  Promise.all([picture(cameraURL),picture(capture.image)]).then(()=>{
+    if(ticket!==pendingImages)return;
+    id("sim-image").src=cameraURL;id("paired-image").src=capture.image;
+    id("sim-image").hidden=false;id("paired-image").hidden=false;
+    id("native-clock").textContent=num(capture.t)+" s";nativeValues(capture.display_xyz_N);
+    id("paired-caption").textContent="";
+    if(id("native-modal").open)updateLarge(capture);
+  }).catch(()=>{if(ticket===pendingImages)id("paired-caption").textContent="동기화 영상을 읽지 못했습니다. 연결을 확인하고 시점을 다시 선택하세요.";});
+}
+id("vendor-switch").addEventListener("click",()=>{
+  showLiveVendor=!showLiveVendor;
+  if(current)draw(current);
+});
 function showReference(){
-  if(!isLocal||!current)return;
+  if(!current)return;
   id("wire-receipt").hidden=false;
-  const packet=referencePacket;
+  const liveWire=isLocal && referencePacket?.source_match===true && referencePacket.mode===mode && referencePacket.episode===(mode==="live"?liveSnapshot?.episode:trial) &&
+    referencePacket.sequence===(mode==="live"?liveSnapshot?.sequence:frameIndex) && Math.abs(referencePacket.t-current.t)<.0001;
+  const capture=mode==="replay"?nativeFrames[frameIndex]:null;
+  const archived=capture?.t===current.t && capture.index===frameIndex;
+  const packet=liveWire?referencePacket:archived?{...capture,mode:"replay",sequence:frameIndex,source_match:true}:null;
   const same=packet?.source_match===true && packet.mode===mode && Number.isFinite(packet.t)
     && Math.abs(packet.t-current.t)<.0001 && packet.sequence===(mode==="live"?liveSnapshot?.sequence:frameIndex);
   const side=Number(id("side").value),idx=Number(id("taxel").value)-1;
   const xyz=same?packet.forces_N?.[side]?.[idx]:null;
-  id("wire-state").textContent=same?"가상 보드 수신 확인 · "+num(packet.t,2)+" s":"선택한 시점의 수신을 기다립니다.";
+  if(showLiveVendor || mode==="live")nativeValues(liveWire?referencePacket.totals_N?.[0]:null);
+  id("wire-state").textContent=same?(liveWire?"가상 보드 수신 확인 · ":"제조사 복호화 기록 · ")+num(packet.t,2)+" s":"선택한 시점의 수신을 기다립니다.";
   id("wire-point").textContent=xyz?(side===0?"왼쪽":"오른쪽")+" #"+(idx+1):"";
   id("wire-forces").textContent=xyz?xyz.map(n=>signed(n,1)).join(" / ")+" N":"";
 }
@@ -44,7 +120,7 @@ function queueCursor(i){
       const next=pendingCursor;pendingCursor=null;
       if(next===cursorWritten)return;
       try{
-        await request("/api/frame",{index:next});cursorWritten=next;
+        await request("/api/frame",{index:next,trial});cursorWritten=next;
         setHidden("frame-note",true);
       }catch(e){
         id("frame-note").textContent="기록 시점의 로컬 브리지 전달 대기 · "+e.message;
@@ -126,22 +202,27 @@ function inspect(){
   });
 }
 function draw(snapshot){
-  current=snapshot;const live=mode==="live",img=snapshot.sensors?.[camera]||snapshot[camera];
-  if(img)id("sim-image").src=img;
+  current=snapshot;const live=mode==="live";
+  const img=snapshot.sensors?.[camera]||snapshot[camera];
+  if(camera==="close"&&!img){
+    camera="rgb_left";document.querySelectorAll("[data-cam]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.cam===camera)));
+    draw(snapshot);return;
+  }
+  document.querySelector('[data-cam="close"]').hidden=!(snapshot.close||snapshot.sensors?.close);
   setHidden("depth-key",camera!=="depth");
   if(camera==="depth")id("depth-key").textContent=live?"손목 깊이 · 표시 범위 0.195–2.000 m · 검은색은 무효 픽셀":"손목 깊이 · 표시 범위 0.195–0.700 m · 짙은 회색은 무효 픽셀";
   setHidden("sim-image",!img);setHidden("sim-image-note",Boolean(img));
   if(!img)id("sim-image-note").textContent="이 프레임에 해당 카메라 영상이 없습니다.";
   id("sim-clock").textContent=num(snapshot.t,2)+" s";
-  id("sim-source").textContent=live?"로컬 MuJoCo":"시뮬레이션 기록";
+  id("sim-source").textContent=live?(following?"실험 관측":"로컬 MuJoCo"):"시뮬레이션 기록";
   id("sum-left").textContent=num(snapshot.normal_N?.[0])+" N";id("sum-right").textContent=num(snapshot.normal_N?.[1])+" N";
   id("step-label").textContent=live?"로컬 명령":"점검 동작";
   id("step-number").textContent=live?(snapshot.terminal?"종료":"#"+String(snapshot.sequence??0)):(phaseNames[snapshot.phase]||snapshot.phase||"—");
-  id("sim-note").textContent=live?"수동 스킬 실행 · 시뮬레이션 시각 "+num(snapshot.t,3)+" s. 실제 로봇 구동과 API 호출은 이 패널의 기능 범위 밖입니다.":"4.50초 센서 점검 기록 · 카메라와 촉각은 같은 시뮬레이션 시각을 공유합니다.";
+  id("sim-note").textContent=live?"수동 스킬 실행 · 시뮬레이션 시각 "+num(snapshot.t,3)+" s. 실제 로봇 구동과 API 호출은 이 패널의 기능 범위 밖입니다.":num(trace.duration_s)+"초 기록 · 두 화면은 같은 시뮬레이션 프레임에 대응합니다.";
   if(live){
     id("feedback").textContent=JSON.stringify({source:snapshot.source,ee_m:snapshot.robot?.ee_m,gripper_gap_mm:snapshot.robot?.gripper_gap_mm,feedback:snapshot.feedback??{},terminal:snapshot.terminal},null,2);
   }else id("scrub").value=String(frameIndex);
-  operatorDraw(live?snapshot.operator:null);setHidden("playback",live);setHidden("commands",!live);inspect();updateButtons();
+  renderPair(snapshot,img);operatorDraw(live?snapshot.operator:null);setHidden("playback",live);setHidden("commands",!live||following);inspect();updateButtons();
 }
 function operatorDraw(data){
   setHidden("operator",!data);
@@ -226,7 +307,7 @@ id("skill").addEventListener("change",()=>skillFields(true));
 id("sample").addEventListener("change",updateButtons);
 async function request(path,body) {
   const r=await fetch(path,{method:body?"POST":"GET",cache:"no-store",headers:body?{"Content-Type":"application/json"}:{},body:body?JSON.stringify(body):undefined});
-  let result;try{result=await r.json();}catch{throw new Error("실험대 서버의 응답 형식을 확인해주세요.");}
+  let result;try{result=await r.json();}catch{throw new Error("촉각 모니터 서버의 응답 형식을 확인해주세요.");}
   if(!r.ok||result.error)throw new Error(typeof result.error==="string"?result.error:"요청 실패 ("+r.status+")");
   return result;
 }
@@ -268,9 +349,8 @@ function mountVendor(url) {
     if(url){iframe.src=url;id("vendor-tab").href=url;}
     else {iframe.removeAttribute("src");id("vendor-tab").removeAttribute("href");}
   }
-  setHidden("vendor-empty",Boolean(url));setHidden("vendor-frame",!url);setHidden("vendor-tab",!url);
-  id("vendor-status").textContent=url?"제조사 창 연결":"연결 대기";
-  id("vendor-info").textContent=url?"로컬 응용 프로그램 화면입니다. 제조사 창에서 포트, 장치 종류와 입력 출처를 확인하세요.":"로컬 세션이 준비되면 아래 버튼으로 상태를 다시 읽을 수 있습니다.";
+  setHidden("vendor-tab",!url);
+  if(current)draw(current);
 }
 async function checkStatus(){
   if(!isLocal||checkingStatus)return;
@@ -287,8 +367,8 @@ async function checkStatus(){
       id("vendor-desc").textContent="PXSR-GEN3를 제공하는 로컬 세션을 시작한 뒤 연결을 다시 확인하세요. MuJoCo 기록은 왼쪽에서 볼 수 있습니다.";
     }
   }catch(e){
-    statusOnline=false;liveReady=false;mountVendor("");id("vendor-title").textContent="로컬 실험대 서버 연결 대기";
-    id("vendor-desc").textContent="실험대 서버를 시작하고 연결을 다시 확인하세요. "+e.message;
+    statusOnline=false;liveReady=false;mountVendor("");id("vendor-title").textContent="로컬 촉각 모니터 서버 연결 대기";
+    id("vendor-desc").textContent="촉각 모니터 서버를 시작하고 연결을 다시 확인하세요. "+e.message;
   }finally{
     setHidden("live-button",!liveReady);setHidden("sample-control",!liveReady);id("check-vendor").disabled=false;checkingStatus=false;updateButtons();
     if(!vendorURL && !document.hidden)retryStatusTimer=setTimeout(checkStatus,5000);
@@ -300,19 +380,75 @@ document.addEventListener("visibilitychange",()=>{
   else if(isLocal&&!vendorURL)checkStatus();
 });
 if(isLocal){
-  setHidden("check-vendor",false);setHidden("local-open",true);
+  setHidden("check-vendor",false);
   id("vendor-title").textContent="로컬 제조사 세션을 확인합니다";checkStatus();
 }
 async function loadReplay() {
   try{
-    const response=await fetch("media/trace.json");
+    const response=await fetch(trial==="deep"?"media/grasp/trace.json":"media/trace.json");
     if(!response.ok)throw new Error(String(response.status));
     trace=await response.json();points=trace.taxel_xyz_mm;
+    const native=await fetch(trial==="deep"?"media/grasp/pxsr/index.json":"media/pxsr-replay/index.json");
+    if(!native.ok)throw new Error("원본 앱 기록 "+native.status);
+    nativeFrames=(await native.json()).frames;
+    if(nativeFrames.length!==trace.frames.length||nativeFrames.some((f,i)=>i!==f.index||f.t!==trace.frames[i].t))
+      throw new Error("시뮬레이터와 원본 앱의 시점이 다릅니다.");
     if(!trace.frames?.length||points?.length!==77)throw new Error("측정 기록 구조");
+    buildHistory(nativeFrames);
     peakIndex=trace.frames.reduce((best,f,i,fs)=>f.normal_N.reduce((a,b)=>a+b,0)>fs[best].normal_N.reduce((a,b)=>a+b,0)?i:best,0);
     makeDots();id("scrub").max=String(trace.frames.length-1);
-    if(mode==="replay")showReplay(peakIndex);else if(current)inspect();
+    if(mode==="replay"){
+      const query=new URLSearchParams(location.search), initial=query.get("frame");
+      showReplay(initial!==null && /^\d+$/.test(initial)?Number(initial):peakIndex);
+      if(!embedded && query.get("zoom")==="1")id("enlarge-native").click();
+    }else if(current)inspect();
+    nativeFrames.forEach(f=>{picture(f.image).catch(()=>{});});
   }catch(e){message("기록을 불러올 수 없습니다 · "+e.message);}
 }
 loadReplay();
 if(isLocal)pollReference();
+
+async function followExperiment(){
+  try {
+    if(!document.hidden){
+      const response=await fetch("/api/experiment",{cache:"no-store"});
+      if(!response.ok)throw new Error(String(response.status));
+      const frame=await response.json();
+      if(frame && (frame.episode!==liveSnapshot?.episode || frame.sequence!==liveSnapshot?.sequence)){
+        liveSnapshot=frame;mode="live";draw(frame);message("");
+        id("sim-note").textContent=(frame.terminal?"종료한 실험 · ":"")+frame.episode+" · 의사결정 "+frame.sequence+" · MuJoCo "+num(frame.t,3)+" s";
+      }
+    }
+  }catch(e){message("실험 관측 연결 대기 · "+e.message);}
+  setTimeout(followExperiment,350);
+}
+if(following)followExperiment();
+
+function buildHistory(frames){
+  const svg=id("history-lines"), ns="http://www.w3.org/2000/svg";
+  const values=frames.flatMap(f=>f.display_xyz_N);
+  const low=Math.min(0,Math.floor(Math.min(...values))),high=Math.max(1,Math.ceil(Math.max(...values)));
+  const start=frames[0].t,span=frames.at(-1).t-start;
+  const px=t=>500*(t-start)/span,py=n=>64-62*(n-low)/(high-low);
+  svg.replaceChildren();
+  for(const [axis,color] of ["#81bed0","#d8ae77","#b3ee66"].entries()){
+    const line=document.createElementNS(ns,"path");
+    const d=frames.map((f,i)=>(i?"H"+px(f.t)+"V":"M"+px(f.t)+" ")+py(f.display_xyz_N[axis])).join(" ");
+    line.setAttribute("d",d);line.setAttribute("fill","none");line.setAttribute("stroke",color);line.setAttribute("stroke-width","1.7");
+    svg.append(line);
+  }
+  id("history-scale").textContent=num(start)+"–"+num(frames.at(-1).t)+" s  ·  "+low+"–"+high+" N  ·  표시 기록 4 Hz";
+}
+function updateLarge(capture){
+  id("native-large-image").src=capture.image;
+  id("modal-time").textContent=num(capture.t)+" s";
+  id("modal-seek").max=nativeFrames.length-1;id("modal-seek").value=capture.index;
+  id("modal-play").textContent=playing?"일시정지":"재생";
+}
+id("enlarge-native").addEventListener("click",()=>{
+  if(embedded){window.open("bench.html?trial="+trial+"&frame="+frameIndex+"&zoom=1","_blank","noopener");return;}
+  id("native-modal").showModal();updateLarge(nativeFrames[frameIndex]);
+});
+id("close-native").addEventListener("click",()=>id("native-modal").close());
+id("modal-seek").addEventListener("input",()=>{pause();showReplay(Number(id("modal-seek").value));});
+id("modal-play").addEventListener("click",()=>{id("play").click();id("modal-play").textContent=id("play").textContent;});

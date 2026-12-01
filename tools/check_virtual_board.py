@@ -47,8 +47,8 @@ def main():
             assert status["kind"] == "simulated-only" and status["pid"] == proc.pid
             fd = os.open(status["pty"], os.O_RDWR | os.O_NOCTTY)
             try:
-                response(fd,"55 AA 00 03 00 00 0F 00 EF", b"MUJOCO-SIM-1.0 ")
-                response(fd,"55 AA 00 03 00 00 10 00 EE", b"MUJOCO-SIM-1.0 \x00")
+                response(fd,"55 AA 00 03 00 00 0F 00 EF", b"MUJOCO-SIM02.12")
+                response(fd,"55 AA 00 03 00 00 10 00 EE", b"MUJOCO-SIM02.12\x00")
                 response(fd,"55 AA 00 03 10 00 04 00 EA", bytes([0x11,0,0,0]))
                 counts = struct.pack("<28H", *[77 if i in (0,4) else 0 for i in range(28)])
                 response(fd,"55 AA 00 03 30 00 38 00 96",counts)

@@ -227,3 +227,11 @@ setupSkillbookUI(
   }
 );
 load();
+
+const monitorFrame = document.getElementById("paired-monitor");
+window.addEventListener("message", event => {
+  if (event.origin !== location.origin || event.source !== monitorFrame.contentWindow) return;
+  if (event.data?.type === "monitor-height" && Number.isFinite(event.data.height)) {
+    monitorFrame.style.height = Math.min(5000, Math.max(300, Math.ceil(event.data.height))) + "px";
+  }
+});
