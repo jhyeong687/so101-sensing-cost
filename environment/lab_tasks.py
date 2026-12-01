@@ -71,6 +71,7 @@ class ThermalStrip:
         self.water = model.site("water_surface").pos[2].item()
 
     def configure_thermal(self, camera):
+        camera.tracked_surface_id = self.pool.id
         camera.emissivity[self.pool.id] = .96
         camera.radiance[self.pool.id] = .96 * camera.surface_K[self.pool.id] ** 4 + .04 * camera.room
 

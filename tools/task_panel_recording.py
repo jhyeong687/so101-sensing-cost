@@ -80,9 +80,9 @@ class TaskPanel:
         self.thermal.append(bench.last_thermal.copy())
         frame=thermal_snapshot(bench.last_thermal,round(bench.thermal_t-self.start_time,6))
         if isinstance(bench.lab,ThermalStrip):
-            n=bench.heat.subsample
-            zones=bench.heat.ids.reshape(24,n,32,n).transpose(0,2,1,3)
-            frame["cup_roi_visible_fraction"]=float(np.mean(zones[THERMAL_ROI]==bench.lab.pool.id))
+            coverage=float(np.mean(bench.heat.surface_visibility[THERMAL_ROI]))
+            frame["cup_roi_visible_fraction"]=coverage
+            frame["cup_apparent_C"]=bench.lab.estimate(bench.last_thermal) if coverage>=.75 else None
         self.frames.append(frame)
 
     def finish(self, series, marks):

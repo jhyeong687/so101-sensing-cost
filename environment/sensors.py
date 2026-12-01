@@ -81,6 +81,8 @@ class ThermalCamera:
         self.model = model
         self.rng = np.random.default_rng(seed)
         self.frame = np.full((24, 32), np.nan)
+        self.tracked_surface_id = None
+        self.surface_visibility = np.zeros_like(self.frame)
         self.checker = np.indices(self.frame.shape).sum(axis=0) % 2
         self.fixed_offset = self.rng.normal(0., .12, self.frame.shape)
         self.camera = model.camera("mlx90640").id
@@ -135,6 +137,10 @@ class ThermalCamera:
         self.ideal_apparent_C = mixed  # auditor only, prior to simulated pixel offset, noise and quantization
         apparent = mixed + self.fixed_offset + self.rng.normal(0., .24, self.frame.shape)
         selected = self.checker == parity
+        if self.tracked_surface_id is not None:
+            hits = self.ids.reshape(24,s,32,s) == self.tracked_surface_id
+            visibility = hits.mean(axis=(1,3))
+            self.surface_visibility[selected] = visibility[selected]
         self.frame[selected] = np.round(apparent[selected], 1)
 
 

@@ -48,9 +48,18 @@
   #mat-heat-empty {height:112px}
 }
 
-.mat-heat-note {position:absolute;left:8px;bottom:7px;max-width:calc(100% - 16px);padding:3px 6px;background:#111813e0;color:#d7e0d3;font-size:11px}
+.mat-heat-view {position:relative}
+#mat-cup-roi {position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+#mat-cup-roi rect {fill:none;stroke:#f1ffd7;stroke-width:2}
+#mat-cup-roi.obscured rect {stroke:#ead3a5;stroke-dasharray:.55 .35}
+.mat-thermal-caption {display:flex;align-items:center;justify-content:space-between;gap:5px 10px;flex-wrap:wrap;padding:6px 10px;color:#bac9bb;font:11px var(--mono);background:#111915;border-top:1px solid #344037}
+.mat-cup-reading {color:#d3efab}
+.mat-cup-reading.obscured {color:#edd2a6}
+.mat-thermal-caption .mat-thermal-scale {position:static;padding:0;gap:4px;color:#d6e3d5}
 .mat-phase {display:flex;align-items:center;justify-content:space-between;gap:7px 12px;flex-wrap:wrap}
-.mat-phase button {padding:4px 7px;border:1px solid var(--line);background:#19221b;color:#d7e7cf;font-size:12px}
+.mat-jumps {display:flex;gap:5px;flex-wrap:wrap}
+.mat-jumps button {padding:4px 7px;border:1px solid var(--line);background:#19221b;color:#d7e7cf;font-size:12px}
 @media(max-width:540px) {
-  .mat-heat-note {left:4px;bottom:auto;top:43px;font-size:9px;padding:2px 4px}
+  .mat-thermal-caption {font-size:9px;padding:5px}
+  .mat-thermal-caption .mat-thermal-scale i {width:26px}
 }

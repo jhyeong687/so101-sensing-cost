@@ -8,7 +8,7 @@ async function loadMaterials(){
   let movie=null,field=null,paintField=null,selection=0;
   const extraTrials=[
     {id:"can-long", label:"금속 캔 · 15초", sample:"can", index:"media/materials/can-long.json", preview:5.5},
-    {id:"warming", label:"시험지 · 34 °C 도달", sample:"strip", preview:9.33},
+    {id:"warming", label:"시험지 · 34 °C 도달", sample:"strip", preview:3.52},
     {id:"below", label:"시험지 · 온도 미도달", sample:"strip", preview:11.77},
     {id:"dropper", label:"스포이드 분주", sample:"dropper", preview:1.86},
     {id:"transport", label:"따뜻한 통 이송", sample:"transport", preview:4.45},
@@ -155,13 +155,19 @@ async function loadMaterials(){
     if(force||frameIndex!==state.index){
       state.index=frameIndex;
       const available=Boolean(frame);
-      const note=get("mat-heat-note");
-      note.hidden=!Number.isFinite(frame?.cup_roi_visible_fraction)||frame.cup_roi_visible_fraction>=.75;
-      note.textContent="용액 판독 영역 가림";
+      const note=get("mat-heat-note"),region=get("mat-cup-roi");
+      const strip=trial.sample==="strip";
+      const clear=Number.isFinite(frame?.cup_apparent_C);
+      note.hidden=!strip||!available;
+      region.toggleAttribute("hidden",!strip||!available);
+      region.classList.toggle("obscured",!clear);
+      note.classList.toggle("obscured",!clear);
+      note.textContent=clear?"현재 용액 표면 "+numTime(frame.cup_apparent_C)+" °C":"컵 가림 · 온도 판독 불가";
       get("mat-heat").hidden=!available;
       get("mat-heat-empty").hidden=available;
       get("mat-heat-time").textContent=available?displayTime(frame.thermal_t_s)+" s":"—";
-      get("mat-temp").textContent=available?frame.thermal_range_C?.map(v=>v.toFixed(1)).join("–")+" °C":"";
+      get("mat-temp").textContent=available&&!strip?
+        "화면 범위 "+frame.thermal_range_C.map(v=>v.toFixed(1)).join("–")+" °C":"";
       if(available)get("mat-heat").src=frame.thermal;
     }
     const series=trial.series||trial.frames;
@@ -274,7 +280,7 @@ async function loadMaterials(){
       ["strip","dropper"].includes(trial.sample)?"media/lab-tasks/"+trial.id+".json":null;
     log.hidden=!decisions;
     if(decisions)log.href=decisions;
-    get("mat-evidence").hidden=!Number.isFinite(trial.marks?.trigger);
+    get("mat-thermal-jumps").hidden=!Number.isFinite(trial.marks?.trigger);
     get("mat-detail").textContent=config?.detail||(isDent?"MuJoCo 시뮬레이션 · 캔 외피 모델에서 계산한 순간 및 잔류 변형":"MuJoCo 시뮬레이션 · 바이알은 강체로 모델링한 기록");
     get("mat-detail").append(" · 오디오는 모터와 접촉의 합성 신호");
     drawTraces();
@@ -317,6 +323,7 @@ async function loadMaterials(){
     get("mat-loading").textContent="시료 계측 데이터를 불러올 수 없습니다. 연결을 확인하고 페이지를 다시 여세요.";return;
   }
   function seek(t) {
+    t=Number((t*(state.trial.tactile_Hz||100)).toFixed(0))/(state.trial.tactile_Hz||100);
     pause();
     movie.currentTime=t;
     drawTime(t);
@@ -324,6 +331,11 @@ async function loadMaterials(){
   }
   get("mat-time").addEventListener("input",()=>seek(Number(get("mat-time").value)));
   get("mat-evidence").addEventListener("click",()=>seek(state.trial.marks.trigger+.02));
+  get("mat-dip").addEventListener("click",()=>seek(state.trial.marks.immersion+.65));
+  get("mat-read-strip").addEventListener("click",()=>{
+    const sample=state.trial.series.find(row=>row.phase==="색 변화 확인");
+    seek(sample.t+.05);
+  });
   get("mat-play").addEventListener("click",()=>state.playing?pause():start());
   get("mat-sound").addEventListener("click",()=>{
     state.sound=!state.sound;get("mat-sound").setAttribute("aria-pressed",String(state.sound));get("mat-sound").textContent=state.sound?"소리 끄기":"소리 듣기";
