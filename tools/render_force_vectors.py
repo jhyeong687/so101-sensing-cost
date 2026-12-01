@@ -1,10 +1,9 @@
 """Render the two CP-M3025 pads from the independently decoded board recordings."""
 import json
 import math
-
-import numpy as np
 from pathlib import Path
 
+import numpy as np
 from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -74,6 +73,10 @@ def draw_distribution(coordinates, forces, millimeters_per_newton=MM_PER_NEWTON,
             dx,dy = project(fx,fy,-fz)
             scale = PLANAR_SCALE * millimeters_per_newton
             arrow(draw,(x,y),(x+scale*dx,y+scale*dy),color,5)
+        # Mark the base separately from the tip so the contact point stays readable.
+        for (x,y),force in zip(points,pad,strict=True):
+            if any(force):
+                draw.ellipse((x-5,y-5,x+5,y+5), fill="#101614",outline="#f1f8f3",width=2)
     return image
 
 
@@ -86,8 +89,13 @@ def main():
         output.mkdir(exist_ok=True)
         for snapshot,capture in zip(trace["frames"],captures,strict=True):
             assert snapshot["t"]==capture["t"]
-            data=capture["forces_N"]
-            assert len(data)==2 and all(len(pad)==77 for pad in data)
+            data = np.asarray(capture["forces_N"])
+            assert data.shape == (2,77,3)
+            raw = np.asarray(snapshot["taxels_xyz_N"])
+            encoded = np.clip(np.rint(raw*10), [-128,-128,0], [127,127,255])/10
+            # An axis or taxel swap must stop the export, even when the sums are equal.
+            if not np.array_equal(data,encoded):
+                raise ValueError(f"Unexpected taxel order or force values at {capture['t']:.2f} s in {replay_dir}")
             draw_distribution(trace["taxel_xyz_mm"],data,scale).save(output/Path(capture["image"]).name,lossless=True)
 
 

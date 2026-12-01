@@ -20,7 +20,9 @@ const phaseNames = {ready:"준비",approach:"접근",close:"턱 닫기",hold:"�
 const axisNames = ["Fx","Fy","Fz"];
 let trace, points = [], charts=[], frameIndex=0, peakIndex=0;
 let mode=following?"live":"replay", camera="close", liveSnapshot, current, vendorURL="";
-let clockId=0, playing=false, nextFrameAt=0;
+let clockId=0, playing=false, nextFrameAt=0, previewStart=false;
+const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+const transitions = new Map();
 let replayRequest=0, requestedFrame=0, replayLoading=false;
 const liveCamera = id("sim-image").cloneNode(false);
 let liveReady=false, busy=false, statusOnline=false, currentSample=null;
@@ -31,17 +33,18 @@ id("vector-scale").textContent="화살표 투영 · "+(trial==="deep"?18:7)+" mm
 id("trial").addEventListener("change",()=>{
   const dest=new URL(location.href);dest.searchParams.set("trial",id("trial").value);location.assign(dest);
 });
-let referencePacket=null, nativeFrames=[], showLiveVendor=false;
+let referencePacket=null, nativeFrames=[], showLiveVendor=false, tactileView="original";
 const pairedCache=new Map();
-function picture(url){
-  if(!pairedCache.has(url)){
+function picture(url, separateView=false){
+  const key = separateView ? "modal:"+url : url;
+  if(!pairedCache.has(key)){
     const img=new Image();img.src=url;
-    pairedCache.set(url, img.decode().then(() => img).catch(error => {
-      pairedCache.delete(url);
+    pairedCache.set(key, img.decode().then(() => img).catch(error => {
+      pairedCache.delete(key);
       throw error;
     }));
   }
-  return pairedCache.get(url);
+  return pairedCache.get(key);
 }
 function nativeValues(values){
   ["native-fx","native-fy","native-fz"].forEach((key,axis)=>{
@@ -52,13 +55,36 @@ function distributionURL(capture) {
   const slash = capture.image.lastIndexOf("/") + 1;
   return capture.image.slice(0,slash) + "vectors/" + capture.image.slice(slash);
 }
-function swapImage(name, image){
+function finishTransition(name) {
+  const transition = transitions.get(name);
+  if (!transition) return;
+  transitions.delete(name);
+  transition.animation.cancel();
+  transition.previous.remove();
+  transition.previous.removeAttribute("aria-hidden");
+}
+
+function swapImage(name, image, duration=0){
   const previous = id(name);
   if (previous === image) return;
+  finishTransition(name);
   image.id = name;
   image.alt = previous.alt;
   image.hidden = false;
-  previous.replaceWith(image);
+  if (!duration || reducedMotion.matches || previous.hidden || !previous.naturalWidth) {
+    previous.replaceWith(image);
+    return;
+  }
+
+  // Keep the previous frame underneath until the decoded frame is fully visible.
+  previous.removeAttribute("id");
+  previous.setAttribute("aria-hidden", "true");
+  previous.after(image);
+  const animation = image.animate([{opacity:0},{opacity:1}], {duration, easing:"linear"});
+  transitions.set(name, {animation, previous});
+  animation.onfinish = () => {
+    if (transitions.get(name)?.animation === animation) finishTransition(name);
+  };
 }
 
 function renderPair(snapshot){
@@ -66,7 +92,9 @@ function renderPair(snapshot){
   const live=mode==="live"||showLiveVendor;
   id("paired-view").hidden=live;
   id("enlarge-native").hidden=live||!capture;
+  id("tactile-view").hidden=live||!capture;
   id("native-history").hidden=live||!capture;
+  id("vector-key").hidden=live||tactileView==="original";
   id("pair-time").textContent=num(snapshot.t)+" s";
   if(capture){
     const cursor = id("history-cursor");
@@ -86,15 +114,22 @@ function renderPair(snapshot){
     showReference();
     return;
   }
-  id("native-label").textContent="양쪽 패드 · 77점씩";
-  id("vendor-status").textContent="보드 수신 기록";
-  id("vendor-info").textContent="화살표는 보드가 받은 점별 힘의 3차원 투영입니다. 합력은 원본 앱이 표시한 왼쪽 패드 값입니다.";
+  const original = tactileView === "original";
+  id("native-label").textContent=original?"왼쪽 패드":"양쪽 패드 · 77점씩";
+  id("vendor-status").textContent=original?"원본 앱 기록":"보드 수신 기록";
+  id("vendor-info").textContent=original
+    ?"PXSR-GEN3가 시뮬레이션 보드에서 받은 왼쪽 패드 화면입니다."
+    :"양쪽 패드의 보드 수신값을 각 패드 좌표에 표시했습니다. 아래 합력은 왼쪽 패드 값입니다.";
   id("native-clock").textContent=num(capture?.t)+" s";
   nativeValues(capture?.display_xyz_N);
   const loaded = capture?.forces_N.flat().filter(force => force.some(value => value !== 0)).length;
   id("vector-count").textContent = Number.isFinite(loaded) ? "힘이 걸린 점 "+loaded+"개" : "";
-  if(capture && id("native-modal").open)updateLarge(capture);
+  if(capture && id("native-modal").open)updateLargeTime(capture);
 }
+id("tactile-view").addEventListener("change",event=>{
+  tactileView = event.target.value;
+  showReplay(requestedFrame);
+});
 id("vendor-switch").addEventListener("click",()=>{
   showLiveVendor=!showLiveVendor;
   if(current)renderPair(current);
@@ -245,7 +280,10 @@ function draw(snapshot){
   id("sim-note").textContent=live?"수동 스킬 실행 · 시뮬레이션 시각 "+num(snapshot.t,3)+" s. 실제 로봇 구동과 API 호출은 이 패널의 기능 범위 밖입니다.":num(trace.duration_s)+"초 기록 · 두 화면은 같은 시뮬레이션 프레임에 대응합니다.";
   if(live){
     id("feedback").textContent=JSON.stringify({source:snapshot.source,ee_m:snapshot.robot?.ee_m,gripper_gap_mm:snapshot.robot?.gripper_gap_mm,feedback:snapshot.feedback??{},terminal:snapshot.terminal},null,2);
-  }else id("scrub").value=String(frameIndex);
+  }else {
+    id("scrub").value=String(frameIndex);
+    id("scrub").setAttribute("aria-valuetext", num(snapshot.t)+"초");
+  }
   renderPair(snapshot);operatorDraw(live?snapshot.operator:null);setHidden("playback",live);setHidden("commands",!live||following);inspect();updateButtons();
 }
 function operatorDraw(data){
@@ -302,25 +340,41 @@ async function showReplay(index) {
   const ticket = ++replayRequest;
   requestedFrame = Math.max(0, Math.min(trace.frames.length - 1, index));
   const next = requestedFrame;
+  const scheduledAt = nextFrameAt;
   const snapshot = trace.frames[next];
   const capture = nativeFrames[next];
+  const originalView = tactileView === "original";
   replayLoading = true;
   try {
     const [cameraImage, sensorImage] = await Promise.all([
-      picture(snapshot[camera] || snapshot.rgb_left), picture(distributionURL(capture))
+      picture(snapshot[camera] || snapshot.rgb_left), picture(originalView ? capture.image : distributionURL(capture))
     ]);
     if (ticket !== replayRequest) return;
 
-    // Commit both decoded images and their readouts in the same render turn.
-    swapImage("sim-image", cameraImage);
-    swapImage("paired-image", sensorImage);
+    const original = id("native-modal").open ? await picture(capture.image,true) : null;
+    if (ticket !== replayRequest) return;
+
+    // Use the same transition for the two decoded views of this recorded instant.
+    const fade = playing && next === frameIndex + 1 ? 150 : 0;
+    swapImage("sim-image", cameraImage, fade);
+    swapImage("paired-image", sensorImage, fade);
+    id("paired-image").alt = originalView
+      ? "선택 시점의 PaXini PXSR-GEN3 원본 소프트웨어 화면"
+      : "양쪽 패드의 점별 3축 힘. 연두색은 왼쪽, 하늘색은 오른쪽 패드";
+    if (original && id("native-modal").open) {
+      swapImage("native-large-image", original, fade);
+      id("modal-note").textContent = "";
+    }
     id("paired-caption").textContent = "";
     mode = "replay";
     frameIndex = next;
     draw(snapshot);
     queueCursor(next);
     const followingFrame = trace.frames[next + 1];
-    nextFrameAt = followingFrame ? performance.now() + (followingFrame.t - snapshot.t) * 1000 : 0;
+    const now = performance.now();
+    const frameStart = fade ? Math.max(now - 20, scheduledAt) : now;
+    nextFrameAt = followingFrame ? frameStart + (followingFrame.t - snapshot.t) * 1000 : 0;
+    movePlayhead(0);
     message("");
   } catch {
     if (ticket !== replayRequest) return;
@@ -339,16 +393,29 @@ function cancelReplayRequest() {
   replayLoading = false;
   requestedFrame = frameIndex;
 }
+function movePlayhead(progress) {
+  const value = (frameIndex + progress) / Math.max(1, trace.frames.length - 1);
+  id("scrub").parentElement.style.setProperty("--replay-progress", value);
+}
+
 function pause() {
   cancelAnimationFrame(clockId);
   if (playing && replayLoading) cancelReplayRequest();
   playing = false;
+  delete id("playback").dataset.playing;
+  for (const name of transitions.keys()) finishTransition(name);
   id("play").textContent = id("modal-play").textContent = "재생";
+  id("play").setAttribute("aria-label", previewStart ? "처음부터 재생" : "재생");
 }
 function tick(now) {
   if (!playing || mode !== "replay") return;
+  const next = trace.frames[frameIndex + 1];
+  if (next && !reducedMotion.matches) {
+    const ms = (next.t - current.t) * 1000;
+    movePlayhead(Math.max(0, Math.min(.99, 1 - (nextFrameAt - now) / ms)));
+  }
   if (!replayLoading && now >= nextFrameAt) {
-    if (frameIndex === trace.frames.length - 1) {
+    if (!next) {
       pause();
       return;
     }
@@ -359,14 +426,25 @@ function tick(now) {
 id("play").addEventListener("click",()=>{
   if (playing) { pause(); return; }
   if (!trace || !current || mode !== "replay") return;
+  const fromBeginning = previewStart || frameIndex === trace.frames.length - 1;
+  previewStart = false;
   playing = true;
+  id("playback").dataset.playing = "";
+  id("play").setAttribute("aria-label","일시정지");
   id("play").textContent = id("modal-play").textContent = "일시정지";
-  if (frameIndex === trace.frames.length - 1 && !replayLoading) showReplay(0);
-  else nextFrameAt = performance.now() + (trace.frames[frameIndex + 1]?.t - current.t || 0) * 1000;
+  if (fromBeginning && !replayLoading) {
+    nextFrameAt = Infinity;
+    showReplay(0);
+  } else nextFrameAt = performance.now() + (trace.frames[frameIndex + 1]?.t - current.t || 0) * 1000;
   clockId = requestAnimationFrame(tick);
 });
-id("peak").addEventListener("click",()=>{pause();showReplay(peakIndex);});
-id("scrub").addEventListener("input",()=>{pause();showReplay(Number(id("scrub").value));});
+function seekReplay(index) {
+  previewStart = false;
+  pause();
+  showReplay(index);
+}
+id("peak").addEventListener("click",()=>seekReplay(peakIndex));
+id("scrub").addEventListener("input",()=>seekReplay(Number(id("scrub").value)));
 id("side").addEventListener("change",inspect);id("taxel").addEventListener("input",inspect);
 function switchCamera(view) {
   camera = view;
@@ -488,16 +566,22 @@ async function loadReplay() {
     nativeFrames=nativeTrace.frames;
     buildHistory(nativeFrames);
     peakIndex=trace.frames.reduce((best,f,i,fs)=>f.normal_N.reduce((a,b)=>a+b,0)>fs[best].normal_N.reduce((a,b)=>a+b,0)?i:best,0);
-    makeDots();id("scrub").max=String(trace.frames.length-1);
+    makeDots();
+    id("scrub").max = id("modal-seek").max = String(trace.frames.length-1);
     if(mode==="replay"){
       const query=new URLSearchParams(location.search), initial=query.get("frame");
+      previewStart = initial === null;
+      if (previewStart) id("play").setAttribute("aria-label","처음부터 재생");
       await showReplay(initial!==null && /^\d+$/.test(initial)?Number(initial):peakIndex);
       updateButtons();
       if(current && !embedded && query.get("zoom")==="1")id("enlarge-native").click();
     }else if(current)inspect();
     if (mode === "replay") {
       prefetchCamera(camera);
-      nativeFrames.forEach(f => { picture(distributionURL(f)).catch(() => {}); });
+      nativeFrames.forEach(capture => {
+        picture(capture.image).catch(() => {});
+        picture(distributionURL(capture)).catch(() => {});
+      });
     }
   }catch(e){message("기록을 불러올 수 없습니다 · "+e.message);}
 }
@@ -535,17 +619,27 @@ function buildHistory(frames){
   }
   id("history-scale").textContent=num(start)+"–"+num(frames.at(-1).t)+" s  ·  "+low+"–"+high+" N  ·  표시 기록 4 Hz";
 }
-function updateLarge(capture){
-  const image = id("native-large-image");
-  if (image.getAttribute("src") !== capture.image) image.src=capture.image;
-  id("modal-time").textContent=num(capture.t)+" s";
-  id("modal-seek").max=nativeFrames.length-1;id("modal-seek").value=capture.index;
-  id("modal-play").textContent=playing?"일시정지":"재생";
+function updateLargeTime(capture){
+  id("modal-time").textContent = num(capture.t) + " s";
+  id("modal-seek").value = capture.index;
+  id("modal-seek").setAttribute("aria-valuetext", num(capture.t)+"초");
+  id("modal-play").textContent = id("play").textContent;
 }
-id("enlarge-native").addEventListener("click",()=>{
+id("enlarge-native").addEventListener("click",async ()=>{
   if(embedded){window.open("bench.html?trial="+trial+"&frame="+frameIndex+"&zoom=1","_blank","noopener");return;}
-  id("native-modal").showModal();updateLarge(nativeFrames[frameIndex]);
+  pause();
+  const capture = nativeFrames[frameIndex];
+  const modal = id("native-modal");
+  modal.showModal();
+  id("modal-note").textContent = "";
+  updateLargeTime(capture);
+  try {
+    const image = await picture(capture.image,true);
+    if (modal.open && capture.index === frameIndex) swapImage("native-large-image",image);
+  } catch {
+    id("modal-note").textContent = "PaXini 원본 화면을 불러오지 못했습니다. 시점을 다시 선택하세요.";
+  }
 });
 id("close-native").addEventListener("click",()=>id("native-modal").close());
-id("modal-seek").addEventListener("input",()=>{pause();showReplay(Number(id("modal-seek").value));});
-id("modal-play").addEventListener("click",()=>{id("play").click();id("modal-play").textContent=id("play").textContent;});
+id("modal-seek").addEventListener("input",()=>seekReplay(Number(id("modal-seek").value)));
+id("modal-play").addEventListener("click",()=>id("play").click());

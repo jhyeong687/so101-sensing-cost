@@ -9,7 +9,7 @@
   <meta property="og:title" content="Sensor Skillbook">
   <meta property="og:description" content="Selective Sensing and API Cost in Robot Manipulation · SO-ARM101 연구와 센서별 스킬 탐색과 동기화 기록">
   <meta property="og:image" content="https://jhyeong687.github.io/so101-sensing-cost/media/grasp/film-poster.webp">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=smooth-replay">
   <link rel="stylesheet" href="materials.css?v=contact-comparison">
   <script src="tactile.js" defer></script>
   <script src="replay-plots.js" defer></script>
@@ -38,8 +38,8 @@
 </dl></div>
 
 <section class="wrap native-report" aria-labelledby="native-title">
-  <div class="section-head"><div><h2 id="native-title">그리퍼 촉각 모니터</h2></div><p>재생 막대 하나로 두 기록을 움직입니다. PaXini 화살표는 양쪽 패드의 접촉 방향을, 아래 그래프는 왼쪽 패드의 합력을 보여줍니다.</p></div>
-  <iframe id="paired-monitor" src="bench.html?embedded=1&amp;v=force-vectors" title="그리퍼와 PaXini 원본 앱의 동기화 기록" loading="lazy"></iframe>
+  <div class="section-head"><div><h2 id="native-title">그리퍼 촉각 모니터</h2></div><p>MuJoCo와 PaXini 원본 앱의 왼쪽 패드 화면을 0.25초 간격으로 함께 재생합니다. PaXini 메뉴에서 양쪽 힘 지도를 선택하면 각 패드의 접촉 위치와 방향을 볼 수 있습니다.</p></div>
+  <iframe id="paired-monitor" src="bench.html?embedded=1&amp;v=smooth-replay" title="그리퍼와 PaXini 원본 앱의 동기화 기록" loading="lazy"></iframe>
   <a class="button quiet" href="bench.html">전체 화면에서 측정점 보기</a>
   <details class="contact-compare" id="contact-comparison">
     <summary>패드 가운데에도 힘이 걸릴까?</summary>
