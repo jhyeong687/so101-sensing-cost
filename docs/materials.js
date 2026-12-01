@@ -288,6 +288,29 @@ async function loadMaterials(){
     const at=Math.min(duration(),trial.preview??(Number.isFinite(previous)?previous:trial.series[peak].t));
     movie.currentTime=at;drawTime(at,true);
   }
+  function seek(t) {
+    if(!movie)return;
+    t=Number((t*(state.trial.tactile_Hz||100)).toFixed(0))/(state.trial.tactile_Hz||100);
+    pause();
+    movie.currentTime=t;
+    drawTime(t);
+    syncSound(t);
+  }
+  get("mat-time").addEventListener("input",()=>seek(Number(get("mat-time").value)));
+  get("mat-evidence").addEventListener("click",()=>seek(state.trial.marks.trigger+.02));
+  get("mat-dip").addEventListener("click",()=>seek(state.trial.marks.immersion+.65));
+  get("mat-read-strip").addEventListener("click",()=>{
+    const sample=state.trial.series.find(row=>row.phase==="색 변화 확인");
+    seek(sample.t+.05);
+  });
+  get("mat-play").addEventListener("click",()=>state.playing?pause():start());
+  get("mat-sound").addEventListener("click",()=>{
+    if(!movie)return;
+    state.sound=!state.sound;get("mat-sound").setAttribute("aria-pressed",String(state.sound));get("mat-sound").textContent=state.sound?"소리 끄기":"소리 듣기";
+    if(state.trial.audio_in_movie)movie.muted=!state.sound;
+    if(!state.sound)audio.pause();else if(!state.playing)start();else syncSound(sampleTime);
+  });
+  document.addEventListener("visibilitychange",()=>{if(document.hidden)pause();});
   try{
     const {trials}=await json("media/materials/index.json");
     if(!Array.isArray(trials)||!trials.length||!trials.every(t=>t.frames?.length))throw Error("No recordings");
@@ -322,26 +345,6 @@ async function loadMaterials(){
   }catch{
     get("mat-loading").textContent="시료 계측 데이터를 불러올 수 없습니다. 연결을 확인하고 페이지를 다시 여세요.";return;
   }
-  function seek(t) {
-    t=Number((t*(state.trial.tactile_Hz||100)).toFixed(0))/(state.trial.tactile_Hz||100);
-    pause();
-    movie.currentTime=t;
-    drawTime(t);
-    syncSound(t);
-  }
-  get("mat-time").addEventListener("input",()=>seek(Number(get("mat-time").value)));
-  get("mat-evidence").addEventListener("click",()=>seek(state.trial.marks.trigger+.02));
-  get("mat-dip").addEventListener("click",()=>seek(state.trial.marks.immersion+.65));
-  get("mat-read-strip").addEventListener("click",()=>{
-    const sample=state.trial.series.find(row=>row.phase==="색 변화 확인");
-    seek(sample.t+.05);
-  });
-  get("mat-play").addEventListener("click",()=>state.playing?pause():start());
-  get("mat-sound").addEventListener("click",()=>{
-    state.sound=!state.sound;get("mat-sound").setAttribute("aria-pressed",String(state.sound));get("mat-sound").textContent=state.sound?"소리 끄기":"소리 듣기";
-    if(state.trial.audio_in_movie)movie.muted=!state.sound;
-    if(!state.sound)audio.pause();else if(!state.playing)start();else syncSound(sampleTime);
-  });
-  document.addEventListener("visibilitychange",()=>{if(document.hidden)pause();});
+
 }
 loadMaterials();
