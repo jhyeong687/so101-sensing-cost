@@ -9,21 +9,21 @@
   <meta property="og:title" content="Sensor Skillbook">
   <meta property="og:description" content="Selective Sensing and API Cost in Robot Manipulation · SO-ARM101 연구와 센서별 스킬 탐색과 동기화 기록">
   <meta property="og:image" content="https://jhyeong687.github.io/so101-sensing-cost/media/lab-tasks/warming.webp">
-  <link rel="stylesheet" href="style.css?v=aligned-heat">
-  <link rel="stylesheet" href="materials.css?v=aligned-heat">
+  <link rel="stylesheet" href="style.css?v=visitor-review">
+  <link rel="stylesheet" href="materials.css?v=visitor-review">
   <script src="tactile.js?v=solver-motion" defer></script>
   <script src="replay-plots.js?v=solver-motion" defer></script>
-  <script src="skillbook.js?v=aligned-heat" defer></script>
-  <script src="force-field.js?v=solver-motion" defer></script><script src="replay-media.js?v=aligned-heat" defer></script><script src="materials.js?v=aligned-heat" defer></script>
-  <script src="app.js?v=aligned-heat" defer></script>
-  <link rel="stylesheet" href="task-demos.css?v=lab">
-  <script src="task-demos.js?v=aligned-heat" defer></script>
+  <script src="skillbook.js?v=visitor-review" defer></script>
+  <script src="force-field.js?v=solver-motion" defer></script><script src="replay-media.js?v=visitor-review" defer></script><script src="materials.js?v=visitor-review" defer></script>
+  <script src="app.js?v=visitor-review" defer></script>
+  <link rel="stylesheet" href="task-demos.css?v=visitor-review">
+  <script src="task-demos.js?v=visitor-review" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">본문으로 이동</a>
 <header class="mast"><div class="wrap mast-in">
   <a class="brand" href="#top" aria-label="SO-ARM101 프로젝트 홈">SO-ARM101</a>
-  <nav aria-label="주요 메뉴"><a href="#all-sensors" aria-label="연구자용 전체 동기화 기록"><span class="full-nav">전체 동기화 기록</span><span class="short-nav">전체 기록</span></a><a href="#demos" aria-label="작업 시연">작업 시연</a><a href="#materials" aria-label="작업별 센서 계측"><span class="full-nav">작업별 계측</span><span class="short-nav">시료</span></a><a href="#protocol" aria-label="실험 설계"><span class="full-nav">실험 설계</span><span class="short-nav">설계</span></a><a class="github" href="https://github.com/jhyeong687/so101-sensing-cost">GitHub <span aria-hidden="true">↗</span></a></nav>
+  <nav aria-label="주요 메뉴"><a href="#observatory" aria-label="연구자용 전체 동기화 기록"><span class="full-nav">전체 동기화 기록</span><span class="short-nav">전체 기록</span></a><a href="#demos" aria-label="작업 시연">작업 시연</a><a href="#materials" aria-label="작업별 센서 계측"><span class="full-nav">작업별 계측</span><span class="short-nav">계측</span></a><a href="#protocol" aria-label="실험 설계"><span class="full-nav">실험 설계</span><span class="short-nav">설계</span></a><a class="github" href="https://github.com/jhyeong687/so101-sensing-cost">GitHub <span aria-hidden="true">↗</span></a></nav>
 </div></header>
 <main id="main">
 <section class="hero wrap" id="top">
@@ -31,7 +31,7 @@
     <h1 lang="en">Sensor <br>Skillbook</h1>
     <p class="research-subtitle" lang="en">Selective Sensing and API Cost in Robot Manipulation</p>
     <p class="lead">모든 센서를 매번 보내는 로봇의 작업 성공률을 유지하면서, 한 작업에 쓰는 총 API 비용을 얼마나 줄일 수 있을까?</p>
-    <div class="hero-actions"><a class="button lime" href="#all-sensors">전체 동기화 기록 보기</a><a class="button quiet" href="#demos">작업 시연 보기</a></div>
+    <div class="hero-actions"><a class="button lime" href="#observatory">전체 동기화 기록 보기</a><a class="button quiet" href="#protocol">실험 설계 보기</a></div>
   </div>
   <section class="task-board" id="demos" aria-label="작업 시연">
     <div class="task-options" role="group" aria-label="로봇 작업">
@@ -47,26 +47,25 @@
       </div>
     </div>
     <div class="task-video"><video id="task-film" controls playsinline preload="none" poster="media/lab-tasks/warming.webp" aria-label="용액이 34 °C에 도달해 시험지를 담그는 MuJoCo 시연"><source src="media/lab-tasks/warming.mp4" type="video/mp4"></video></div>
-    <div class="task-result"><strong id="task-result">4.00초 · 열화상 34.30 °C에서 진행 결정</strong><a id="task-data" href="media/lab-tasks/warming.json" download>계측 JSON</a></div>
+    <div class="task-result"><strong id="task-result" role="status">4.00초 · 열화상 34.30 °C에서 진행 결정</strong><a id="task-data" href="media/lab-tasks/warming.json" download>계측 JSON</a></div>
     <p class="task-now" id="task-now" hidden></p>
     <div class="task-moments" id="task-moments" aria-label="영상 시점 이동"></div>
-    <p class="task-provenance">MuJoCo 예시 실행 · <a href="https://github.com/jhyeong687/so101-sensing-cost/blob/main/protocol/LAB-TASKS.ko.md">작업 설계와 실물 교정</a></p>
+    <div class="task-provenance"><span>MuJoCo · 스킬북 예시 실행</span><a id="task-material" href="?demo=warming&amp;material=warming#materials">이 시연의 센서 기록 보기 ↓</a></div>
   </section>
 </section>
 <div class="wrap"><dl class="spec-strip">
-<div><dt>로봇</dt><dd>SO-ARM101</dd></div><div><dt>계획·관측·완료 판단</dt><dd>GPT-6.2 Astra</dd></div><div><dt>추론 강도</dt><dd>xhigh</dd></div><div><dt>비용 집계</dt><dd>에피소드 전체</dd></div>
+<div><dt>로봇</dt><dd>SO-ARM101</dd></div><div><dt>본실험 모델</dt><dd>GPT-6.2 Astra</dd></div><div><dt>추론 강도</dt><dd>xhigh</dd></div><div><dt>비용 집계</dt><dd>에피소드 전체</dd></div>
 </dl></div>
 
 <section class="section wrap" id="observatory" data-workspace="all">
   <div class="section-head" id="skillbook"><div><h2>센서 동기화 기록</h2></div><p>같은 순간의 카메라, 양쪽 손끝, 열화상과 소리를 함께 살펴보세요. 스킬북에서는 관측 스킬을 하나씩 열어 볼 수 있습니다.</p></div>
-  <div class="book-task"><span>파일럿 목표</span><strong>따뜻한 통 하나만 트레이 안에 똑바로 세워 줘.</strong></div>
   <p class="book-origin">아래 기록은 얇은 금속 캔을 가볍게 들어 올린 뒤 내려놓고 다시 눌러 보는 15초 센서 점검입니다. <a href="#warm-title">따뜻한 통 파일럿의 초기 관측 ↓</a></p>
   <div class="workspace-switch" aria-label="관측 화면"><button data-workspace="all" aria-pressed="true" id="all-sensors">연구자용 전체 동기화 기록</button><button data-workspace="book" aria-pressed="false">스킬북 · 하나씩 보기</button></div>
-  <div class="console" id="console" data-workspace="all" data-kind="tactile" aria-busy="true">
+  <div class="console" id="console" data-workspace="all" data-kind="tactile" data-camera="aligned" aria-busy="true">
     <div class="console-title"><span class="recorded"><i></i>얇은 금속 캔 · 15초 파지</span><span id="run-meta" class="mono">기록 불러오는 중</span></div>
-    <div class="timeline"><button id="play" class="play" aria-label="측정 기록 재생" disabled><span class="play-icon" aria-hidden="true">▶</span><span class="play-text">재생</span></button><label class="sr" for="seek">측정 시점</label><input id="seek" type="range" min="0" max="0" value="0" step="1" disabled><output id="time" class="clock">— s</output></div>
+    <div class="timeline"><button id="play" class="play" aria-label="측정 기록 처음부터 재생" disabled><span class="play-icon" aria-hidden="true">▶</span><span class="play-text">처음부터</span></button><label class="sr" for="seek">측정 시점</label><input id="seek" type="range" min="0" max="0" value="0" step="1" disabled><output id="time" class="clock">— s</output></div>
     <div class="stagebar"><span>점검 동작 <b id="phase">—</b></span><div class="stage-tools"><button id="yield-jump" class="listen" disabled>첫 잔류 변형</button><button id="jump" class="listen" disabled>최대 접촉 시점</button><button id="listen" class="listen" aria-pressed="false" disabled>소리 듣기</button></div></div>
-    <p id="load-error" class="error" role="status" hidden></p>
+    <p id="load-error" class="error" role="status" hidden></p><button id="retry-console" class="listen" type="button" hidden>기록 다시 불러오기</button>
     <div class="book-layout"><aside class="skill-menu" aria-label="스킬 목록"><h3>관측</h3>
       <div class="skill-roster">
         <button data-skill="sense_heat" aria-pressed="false"><b>열화상 보기</b><span>sense_heat</span></button>
@@ -86,16 +85,22 @@
     <div class="evidence-column"><div class="skill-heading"><span id="selected-id">feel_contact</span><h3 id="skill-title">양쪽 손끝 느끼기</h3><p id="skill-desc">양쪽 패드의 접촉 위치와 힘을 확인합니다.</p></div>
     <div class="readouts">
       <article class="readout camera-card">
-        <div class="card-heading"><h3 id="camera-title">열화상과 같은 시야 RGB</h3><span id="view-id" class="mono">—</span></div>
+        <div class="card-heading"><h3 id="camera-title">같은 시야 RGB</h3><span id="view-id" class="mono">—</span></div>
         <figure class="cam-frame"><div class="skill-crop"><video id="skill-camera" preload="metadata" muted playsinline aria-label="선택한 MuJoCo 카메라의 현재 프레임"></video></div><canvas id="aligned-camera" width="384" height="288" role="img" aria-label="열 센서와 같은 고정 시야의 가상 RGB"></canvas><span id="depth-empty" class="depth-empty" hidden>유효한 깊이 픽셀 없음 · 0%</span></figure>
         <div class="view-toggle" aria-label="카메라 선택"><button data-view="thermal_rgb" aria-pressed="true">열화상과 같은 시야</button><button data-view="close" aria-pressed="false">접촉 확대</button><button data-view="rgb_left" aria-pressed="false">좌 RGB</button><button data-view="rgb_right" aria-pressed="false">우 RGB</button><button data-view="wrist_rgb" aria-pressed="false">손목 RGB</button><button data-view="depth" aria-pressed="false">손목 깊이</button></div>
+        <label class="sr" for="sensor-camera-select">카메라 선택</label>
+        <select id="sensor-camera-select">
+          <option value="thermal_rgb">열화상과 같은 시야</option><option value="close">접촉 확대</option>
+          <option value="rgb_left">좌 RGB</option><option value="rgb_right">우 RGB</option>
+          <option value="wrist_rgb">손목 RGB</option><option value="depth">손목 깊이</option>
+        </select>
         <p class="read-note" id="camera-note">양쪽 손끝과 캔의 접촉 확대.</p>
       </article>
       <article class="readout thermo-card">
-        <div class="card-heading"><h3>고정 열화상</h3><span class="mono">MLX90640</span></div>
+        <div class="card-heading"><h3>고정 열화상</h3><span class="mono" id="thermal-time">—</span></div>
         <div class="thermal-body"><canvas id="thermal" width="32" height="24" aria-label="32×24 온도 픽셀 배열의 시간별 시뮬레이션"></canvas></div>
         <div class="color-scale"><span id="temp-lo">—</span><i></i><span id="temp-hi">—</span></div>
-        <p class="read-note"><span id="thermal-time"></span> · 현재 픽셀 범위 <strong id="therm-range">—</strong></p>
+        <p class="read-note">MLX90640 · 현재 픽셀 범위 <strong id="therm-range">—</strong></p>
       </article>
       <article class="readout tactile-card" id="tactile">
         <div class="card-heading"><h3>손끝 촉각 <small id="pad-t"></small></h3><span class="mono">CP-M3025-CORE / 77 × 2</span></div>
@@ -137,7 +142,7 @@
   </div>
   <details class="monitor-disclosure" id="monitor-disclosure">
     <summary>페이지 안에서 촉각 세부 기록 보기</summary>
-    <iframe id="paired-monitor" src="bench.html?embedded=1&amp;v=solver-motion" title="그리퍼와 양쪽 패드의 동기화 기록" loading="lazy"></iframe>
+    <iframe id="paired-monitor" data-src="bench.html?embedded=1&amp;v=solver-motion" title="그리퍼와 양쪽 패드의 동기화 기록" loading="lazy"></iframe>
   </details>
   <details class="contact-compare" id="contact-comparison">
     <summary>패드 가운데에도 힘이 걸릴까?</summary>
@@ -157,13 +162,13 @@
     <p id="mat-loading" role="status">시료 기록을 읽는 중입니다.</p>
     <div id="mat-body" hidden>
       <div class="mat-view-controls"><div class="view-toggle" role="group" aria-label="작업 카메라 선택"><button type="button" data-material-view="thermal" aria-pressed="true">열화상과 같은 시야</button><button type="button" data-material-view="close" aria-pressed="false">작업 근접 영상</button></div><p id="mat-camera-note"></p></div>
+      <div class="mat-play"><button id="mat-play" class="play" type="button">재생</button><label for="mat-time" class="sr">카메라·촉각·열화상 재생 시점</label><input id="mat-time" type="range" min="0" max="0" value="0" step="1"><output id="mat-clock"></output><button id="mat-sound" type="button" aria-pressed="false">소리 듣기</button></div>
       <div class="mat-images"><figure><figcaption><div><b id="mat-camera-title">같은 시야 RGB</b><small id="mat-camera-source">고정 · 4 Hz</small></div><span id="mat-image-time"></span></figcaption><div class="mat-rgb-view"><div id="mat-camera"></div><canvas id="mat-aligned-rgb" width="384" height="288" role="img" aria-label="열 센서와 같은 고정 시야의 가상 RGB"></canvas><svg class="mat-roi" id="mat-rgb-roi" viewBox="0 0 32 24" aria-hidden="true" hidden><rect x="14" y="10" width="4" height="4" vector-effect="non-scaling-stroke"/></svg></div></figure><figure><figcaption><div><b>고정 열화상</b><small>MLX90640 · 32 × 24</small></div><span id="mat-heat-time"></span></figcaption><div class="mat-heat-view">
           <img id="mat-heat" alt="기록된 32×24 가상 열화상">
           <svg class="mat-roi" id="mat-cup-roi" viewBox="0 0 32 24" aria-hidden="true" hidden><rect x="14" y="10" width="4" height="4" vector-effect="non-scaling-stroke"/></svg>
           <p id="mat-heat-empty" hidden>첫 열화상 대기</p>
         </div><div class="mat-thermal-caption"><span class="mat-cup-reading" id="mat-heat-note" hidden></span><span class="mat-thermal-scale" aria-label="열화상의 고정 온도 눈금, 18에서 38도">18 °C <i></i> 38 °C</span><span id="mat-temp"></span></div></figure>
         <figure><figcaption><div><b>양쪽 촉각 패드</b><small>같은 표면 방향 · 77점 × 2 · 6 mm/N</small></div><span id="mat-field-time"></span></figcaption><svg id="mat-field" viewBox="0 0 600 310" role="img" aria-label="현재 시료를 잡는 양쪽 측정점의 힘 벡터"></svg></figure></div>
-      <div class="mat-play"><button id="mat-play" class="play" type="button">재생</button><label for="mat-time" class="sr">모든 측정의 시점</label><input id="mat-time" type="range" min="0" max="0" value="0" step="1"><output id="mat-clock"></output><button id="mat-sound" type="button" aria-pressed="false">소리 듣기</button></div>
       <dl class="mat-meters"><div><dt>왼쪽 법선력</dt><dd id="mat-l">—</dd></div><div><dt>오른쪽 법선력</dt><dd id="mat-r">—</dd></div><div><dt id="mat-label-a">외피 변형 깊이</dt><dd id="mat-dent">—</dd></div><div><dt id="mat-label-b">잔류 변형</dt><dd id="mat-residual">—</dd></div><div><dt>마이크 RMS</dt><dd id="mat-db">—</dd></div></dl>
       <div id="mat-phase-row" class="mat-phase" hidden><span id="mat-phase"></span><div class="mat-jumps" id="mat-thermal-jumps" hidden>
         <button id="mat-evidence" type="button">34 °C 판독</button><button id="mat-dip" type="button">담그는 장면</button><button id="mat-read-strip" type="button">꺼낸 시험지</button></div></div>
@@ -219,7 +224,7 @@
   <div class="evaluation"><article><h3>언제 성공인가</h3><p>모델이 완료를 선언하면 독립 평가기가 따뜻한 통의 식별, 트레이 내부 배치, 기립 안정성, 그리퍼 분리와 다른 통의 위치를 확인합니다.</p></article><article><h3>비용은 어떻게 비교하나</h3><p>첫 지시부터 종료까지 전체 호출의 비캐시 입력·캐시 입력·출력 비용을 더합니다. 포기·실패 비용도 포함합니다. 본실험 전에 성공률의 허용 차이를 정하고 같은 시드에서 비용 절감률을 비교합니다.</p></article><article><h3>현재 연구 단계</h3><p>공개된 수치는 환경 점검 기록입니다. Astra의 작업 성공률, 에피소드당 비용과 절감률은 독립 시드로 실행한 뒤 보고합니다.</p></article></div>
 <p class="bundle-note">관측과 다음 동작을 한 호출에 묶는 방식은 후속 비교 조건으로 둡니다.</p>
 <p class="bundle-note">원본 PaXini Hand_UI로 가상 보드 데이터의 3축 벡터 69,300개를 대조했습니다. 복호화가 다른 성분은 0개였습니다. <a href="bench.html">촉각 모니터에서 측정점과 양자화 오차 보기</a></p>
-<div class="archive"><h3>설계 기록과 재현 자료</h3><p>과제와 성공 판정, 센서 선택 근거, 측정 규칙의 변경 이력을 저장소에 남깁니다.</p><div><a href="https://github.com/jhyeong687/so101-sensing-cost#readme">환경 실행 방법 ↗</a><a href="https://github.com/jhyeong687/so101-sensing-cost/blob/main/environment/skillbook.py">로컬 스킬북 ↗</a><a href="https://github.com/jhyeong687/so101-sensing-cost/blob/main/protocol/STUDY.ko.md">실험 계획서 ↗</a><a href="https://github.com/jhyeong687/so101-sensing-cost/blob/main/protocol/HARDWARE.ko.md">하드웨어 설정 ↗</a><a href="https://github.com/jhyeong687/so101-sensing-cost/blob/main/protocol/DESIGN-LOG.ko.md">설계 결정 이력 ↗</a></div></div>
+<div class="archive"><h3>설계 기록과 재현 자료</h3><p>과제와 성공 판정, 센서 선택 근거, 측정 규칙의 변경 이력을 저장소에 남깁니다.</p><div><a href="https://github.com/jhyeong687/so101-sensing-cost#readme">환경 실행 방법 ↗</a><a href="https://github.com/jhyeong687/so101-sensing-cost/blob/main/environment/skillbook.py">로컬 스킬북 ↗</a><a href="https://github.com/jhyeong687/so101-sensing-cost/blob/main/protocol/STUDY.ko.md">실험 계획서 ↗</a><a href="https://github.com/jhyeong687/so101-sensing-cost/blob/main/protocol/LAB-TASKS.ko.md">작업 시연과 실물 교정 ↗</a><a href="https://github.com/jhyeong687/so101-sensing-cost/blob/main/protocol/HARDWARE.ko.md">하드웨어 설정 ↗</a><a href="https://github.com/jhyeong687/so101-sensing-cost/blob/main/protocol/DESIGN-LOG.ko.md">설계 결정 이력 ↗</a></div></div>
 </section>
 <section class="sources"><div class="wrap"><h2>설계에 참고한 연구</h2><div class="reading-list"><a href="https://arxiv.org/abs/2610.28259"><b>GPT-GEAR</b><span>깊이 관측과 반복 호출</span><i>↗</i></a><a href="https://arxiv.org/abs/2611.29377"><b>Contact Harness</b><span>접촉 피드백과 대화 이력</span><i>↗</i></a><a href="https://arxiv.org/abs/2610.27613"><b>Tactile-ETA</b><span>시연의 촉각 변화 시점 선택</span><i>↗</i></a><a href="https://gewu-lab.github.io/ROMA/"><b>ROMA</b><span>관측을 위한 능동적 상호작용</span><i>↗</i></a></div></div></section>
 </main>

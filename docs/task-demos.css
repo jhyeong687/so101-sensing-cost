@@ -32,3 +32,6 @@
 
 .task-provenance {border-top:1px solid var(--line);padding:9px 15px;color:var(--muted);font-size:12px}
 .task-provenance a {text-decoration:underline;text-underline-offset:3px}
+
+.task-provenance {display:flex;gap:7px 14px;justify-content:space-between;flex-wrap:wrap}
+.task-provenance a {color:#d4edb8}

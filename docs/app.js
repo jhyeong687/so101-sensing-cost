@@ -7,7 +7,7 @@ const ui = {
   thermal: byId("thermal"), wave: byId("wave"), pads: [byId("pad-l"), byId("pad-r")],
 };
 const cameraViews = {
-  thermal_rgb: ["MLX90640 / RGB", "가상 RGB를 고정 열화상과 같은 위치·각도·화각으로 렌더링합니다. 두 영상은 열화상 한 장이 완성되는 0.25초 간격으로 갱신합니다."],
+  thermal_rgb: ["MLX90640 / RGB", "열 센서와 같은 위치·화각의 가상 RGB입니다. 두 화면은 0.25초마다 갱신됩니다."],
   close: ["GRIP / CLOSE", "양쪽 손끝과 금속 캔의 접촉을 확대하는 연구자용 카메라."],
   rgb_left: ["SCENE / L", "로봇 좌측 고정 RGB 카메라."],
   rgb_right: ["SCENE / R", "로봇 우측 고정 RGB 카메라."],
@@ -106,7 +106,7 @@ function draw(frameIndex, clock) {
     const tile=movieChannels.indexOf(view);
     cameraMovie.style.transform="translate("+(-100*(tile%3)/3)+"%,"+(-50*Math.floor(tile/3))+"%)";
   }
-  byId("camera-title").textContent=aligned?"열화상과 같은 시야 RGB":"카메라";
+  byId("camera-title").textContent=aligned?"같은 시야 RGB":"카메라";
   byId("depth-empty").hidden = view !== "depth" || frame?.depth_valid_pct !== 0;
   byId("view-id").textContent=aligned?(frame?frame.t.toFixed(2)+" s":"첫 측정 0.25 s"):cameraViews[view][0];
   byId("camera-note").textContent=cameraViews[view][1]+(view==="depth"?" 색 범위 "+recording.depth_mscale.join("–")+" m.":"");
@@ -127,9 +127,10 @@ function draw(frameIndex, clock) {
 }
 function setPlayState(on) {
   isPlaying = on;
-  ui.play.querySelector(".play-text").textContent = on ? "멈춤" : "재생";
+  const fromStart=initialPreview || tactileIndex===tactileFrames.length-1;
+  ui.play.querySelector(".play-text").textContent = on ? "멈춤" : fromStart ? "처음부터" : "재생";
   ui.play.querySelector(".play-icon").textContent = on ? "Ⅱ" : "▶";
-  ui.play.setAttribute("aria-label",on ? "측정 기록 일시정지" : "측정 기록 재생");
+  ui.play.setAttribute("aria-label",on ? "측정 기록 일시정지" : fromStart ? "측정 기록 처음부터 재생" : "측정 기록 재생");
 }
 function pause() {
   cancelAnimationFrame(rafId);
@@ -144,6 +145,7 @@ function updateListen() {
 function selectCamera(viewName) {
   view=viewName==="thermal_rgb" && paintThermalRgb===null?"close":viewName;
   document.querySelectorAll("[data-view]").forEach(button=>button.setAttribute("aria-pressed",String(button.dataset.view===view)));
+  byId("sensor-camera-select").value=view;
   if(renderPads)displayTime(tactileIndex/100,true);
 }
 function displayTime(t,refresh=false){
@@ -170,6 +172,7 @@ function displayTime(t,refresh=false){
 }
 function goTo(i){
   const t=i/100;cameraMovie.currentTime=t;displayTime(t,true);
+  if(!isPlaying)setPlayState(false);
 }
 function tick(){
   if(!isPlaying)return;
@@ -192,18 +195,24 @@ ui.listen.addEventListener("click",()=>{
 });
 ui.seek.addEventListener("input",()=>{initialPreview=false;pause();goTo(Number(ui.seek.value));});
 document.querySelectorAll("[data-view]").forEach(button=>button.addEventListener("click",()=>selectCamera(button.dataset.view)));
+byId("sensor-camera-select").addEventListener("change",event=>selectCamera(event.target.value));
 document.addEventListener("visibilitychange",()=>{ if(document.hidden && isPlaying) pause(); });
 async function load() {
+  byId("retry-console").hidden=true;
+  ui.error.hidden=true;
+  ui.console.setAttribute("aria-busy","true");
+  byId("run-meta").textContent="기록 불러오는 중";
   try {
-    const response = await fetch("media/monitor/can-sensors/trace.json");
-    if (!response.ok) throw new Error("trace");
-    recording = await response.json();
-    const response100=await fetch("media/monitor/can.json");
-    if(!response100.ok)throw new Error("100 Hz");
-    const high=await response100.json();movieChannels=high.cameras;phases=high.phases;shellRows=high.shell.rows;
-    const yieldSample=Math.ceil(high.shell.yield_s[0]*high.tactile_hz);
-    byId("yield-jump").disabled=false;
-    byId("yield-jump").addEventListener("click",()=>{pause();initialPreview=false;goTo(yieldSample);});
+    const loaded = await Promise.allSettled([
+      replayJson("media/monitor/can-sensors/trace.json"),
+      replayJson("media/monitor/can.json"),
+      loadReplayMovie(cameraMovie,"media/monitor/can.mp4"),
+    ]);
+    const failure=loaded.find(result=>result.status==="rejected");
+    if(failure)throw failure.reason;
+    const [trace, high]=loaded.map(result=>result.value);
+    recording=trace;
+    movieChannels=high.cameras;phases=high.phases;shellRows=high.shell.rows;
     tactileFrames=high.rows.map((pads,i)=>{
       const xyz=pads.map(pad=>{
         const f=Array.from({length:77},()=>[0,0,0]);
@@ -214,14 +223,14 @@ async function load() {
               normal_N:xyz.map(p=>p.reduce((a,v)=>a+v[2],0))};
     });
     frames = recording.frames;
-    await Promise.all([
-      loadReplayMovie(cameraMovie,"media/monitor/can.mp4"),
-      loadThermalRgb("media/monitor/can-sensors/",frames).then(paint=>{paintThermalRgb=paint;}).catch(error=>{
-        paintThermalRgb=null;
-        document.querySelector('[data-view="thermal_rgb"]').disabled=true;
-        console.warn("Thermal RGB unavailable",error);
-      }),
-    ]);
+    try {
+      paintThermalRgb=await loadThermalRgb("media/monitor/can-sensors/",frames);
+    } catch(error) {
+      paintThermalRgb=null;
+      document.querySelector('[data-view="thermal_rgb"]').disabled=true;
+      byId("sensor-camera-select").options[0].disabled=true;
+      console.warn("Thermal RGB unavailable",error);
+    }
     if (!frames?.length || !recording.taxel_xy_mm?.length) throw new Error("samples");
     clipEnd = recording.duration_s;
     palette = recording.thermal_palette.map(hex => [1,3,5].map(start=>parseInt(hex.slice(start,start+2),16)));
@@ -243,14 +252,20 @@ async function load() {
     jump.disabled = peakFrame.force===0;
     const padJump = byId("pad-peak-jump");
     padJump.disabled = jump.disabled;
-    function showPeak() { pause(); initialPreview=false;goTo(peakFrame.index); }
+    function showPeak() { initialPreview=false;pause();goTo(peakFrame.index); }
+    const yieldJump=byId("yield-jump");
+    yieldJump.disabled=false;
+    yieldJump.addEventListener("click",()=>{
+      initialPreview=false;pause();goTo(Math.ceil(high.shell.yield_s[0]*high.tactile_hz));
+    });
     jump.addEventListener("click",showPeak);
     padJump.addEventListener("click",showPeak);
     goTo(550);
     ui.play.disabled = ui.listen.disabled = ui.seek.disabled = false;
   } catch (error) {
     byId("run-meta").textContent = "기록 연결 오류";
-    ui.error.textContent = "측정 기록을 열 수 없습니다. 네트워크 연결을 확인하거나 아래 JSON 파일을 내려받으세요.";
+    ui.error.textContent = "동기화 기록을 열지 못했습니다.";
+    byId("retry-console").hidden=false;
     ui.error.hidden = false;
     console.error("Sensor replay failed to load", error);
   } finally { ui.console.setAttribute("aria-busy","false"); }
@@ -261,9 +276,14 @@ setupSkillbookUI(
     soundOn=false; updateListen();
   }
 );
-load();
+byId("retry-console").addEventListener("click",load);
+if(["#observatory","#all-sensors","#skillbook","#tactile"].includes(location.hash))load();
+else loadReplayNear(ui.console,load);
 
 const monitorFrame = document.getElementById("paired-monitor");
+byId("monitor-disclosure").addEventListener("toggle",event=>{
+  if(event.currentTarget.open && !monitorFrame.hasAttribute("src"))monitorFrame.src=monitorFrame.dataset.src;
+});
 window.addEventListener("message", event => {
   if (event.origin !== location.origin || event.source !== monitorFrame.contentWindow) return;
   if (event.data?.type === "monitor-height" && Number.isFinite(event.data.height)) {

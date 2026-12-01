@@ -13,20 +13,15 @@ async function loadMaterials(){
     {id:"dropper", label:"스포이드 분주", sample:"dropper", preview:1.86},
     {id:"transport", label:"따뜻한 통 이송", sample:"transport", preview:4.45},
   ];
-  async function json(url) {
-    const response=await fetch(url);
-    if(!response.ok)throw new Error("Recording unavailable");
-    return response.json();
-  }
   async function recording(entry){
     const base="media/materials/"+entry.id+"/";
     const trial=entry.index||entry.preview!==undefined?
-      {...await json(entry.index||base+"panel.json"),...entry}:entry;
+      {...await replayJson(entry.index||base+"panel.json"),...entry}:entry;
     const video=document.createElement("video");
     video.muted=true;
     video.playsInline=true;
     video.setAttribute("aria-label",trial.label+" 근접 영상");
-    const fieldData=trial.rows?trial:json(trial.field_file||base+"field.json");
+    const fieldData=trial.rows?trial:replayJson(trial.field_file||base+"field.json");
     const rgbFolder=trial.camera_atlas?"media/monitor/can-sensors/":base;
     const [data,paintRgb]=await Promise.all([
       fieldData,
@@ -269,7 +264,7 @@ async function loadMaterials(){
     try {await movie.play();if(state.playing){syncSound(movie.currentTime);state.raf=requestAnimationFrame(tick);}}
     catch {pause();}
   }
-  async function choose(entry){
+  async function choose(entry,remember=false){
     const ticket=++selection;
     const previous=state.trial?sampleTime:null;
     pause();
@@ -281,6 +276,7 @@ async function loadMaterials(){
     catch {recordings.delete(entry.id);if(ticket===selection)get("mat-loading").textContent="시료 기록을 열 수 없습니다. 시료 이름을 눌러 다시 여세요.";return;}
     if(ticket!==selection)return;
     const {trial}=source;
+    if(remember)rememberReplay("material",trial.id);
     movie=source.video;field=source.data;state.trial=trial;paintThermal=source.paintRgb;
     if(!trial.audio_in_movie)audio.src=trial.wav;
     const camera=get("mat-camera");
@@ -342,7 +338,7 @@ async function loadMaterials(){
   });
   document.addEventListener("visibilitychange",()=>{if(document.hidden)pause();});
   try{
-    const {trials}=await json("media/materials/index.json");
+    const {trials}=await replayJson("media/materials/index.json");
     if(!Array.isArray(trials)||!trials.length||!trials.every(t=>t.frames?.length))throw Error("No recordings");
     for(const trial of trials){
       const scale=trialScale(trial);
@@ -358,14 +354,13 @@ async function loadMaterials(){
         const tab=document.createElement("button");
         tab.type="button";tab.dataset.material=entry.id;tab.textContent=entry.label;
         tab.setAttribute("aria-pressed","false");
-        tab.addEventListener("click",()=>choose(entry));
+        tab.addEventListener("click",()=>choose(entry,true));
         group.append(tab);
       }
       get("mat-trials").append(group);
     }
     addTabs("시료 파지",[...trials,extraTrials[0]]);
     addTabs("작업 시연",extraTrials.slice(1));
-    get("mat-body").hidden=false;get("mat-loading").hidden=true;
     for(let i=0;i<12;i++){
       const cell=document.createElement("div"),idx=document.createElement("small"),val=document.createElement("b");
       idx.textContent="#"+String(i+1);cell.append(idx,val);get("mat-sector-list").append(cell);sectorCells.push(cell);
@@ -377,4 +372,5 @@ async function loadMaterials(){
   }
 
 }
-loadMaterials();
+if(location.hash==="#materials" || new URLSearchParams(location.search).has("material"))loadMaterials();
+else loadReplayNear(document.getElementById("materials"),loadMaterials);

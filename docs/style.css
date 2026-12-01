@@ -93,3 +93,34 @@ input[type="range"]::-moz-range-thumb {
   .console[data-workspace="all"] .thermo-card {order:1}
   .console[data-workspace="all"] .tactile-card {order:2}
 }
+
+#retry-console {margin:0 16px 12px}
+#retry-console[hidden] {display:none}
+@media(max-width:650px) {
+  .console[data-camera="aligned"][data-workspace="all"] .readouts {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+  .console[data-camera="aligned"][data-workspace="all"] :is(.camera-card,.thermo-card) {
+    grid-column:auto;order:0;padding-inline:8px;
+  }
+  .console[data-camera="aligned"][data-workspace="all"] .thermo-card {border-left:1px solid var(--line)}
+  .console[data-camera="aligned"][data-workspace="all"] :is(.camera-card,.thermo-card) .card-heading {
+    display:block;min-height:40px;
+  }
+
+}
+
+.thermo-card .read-note strong {display:inline-block;white-space:nowrap}
+#sensor-camera-select {display:none}
+@media(max-width:650px) {
+  .console[data-workspace="all"] .camera-card .view-toggle {display:none}
+  .console[data-workspace="all"] #sensor-camera-select {
+    display:block;width:100%;max-width:250px;min-height:34px;margin-top:8px;
+    padding:4px 5px;border:1px solid var(--line);border-radius:0;
+    background:var(--well);color:var(--ink);font:12px var(--sans);
+  }
+}
+@media(max-width:540px) {
+  .console-title {flex-wrap:wrap;gap:5px 10px}
+  .console .timeline .play {min-width:78px;padding-inline:6px;white-space:nowrap}
+}

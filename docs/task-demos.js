@@ -69,12 +69,18 @@ function demoMarkers(key, recording) {
   }
 }
 
-async function showDemo(key) {
+async function showDemo(key,remember=false) {
   if (key === demoKey) return;
   const item = demoCatalog[key];
   demoVideo.pause();
   const initial = demoKey === undefined && key === "warming";
   demoKey = key;
+  if(remember)rememberReplay("demo",key);
+  const materialLink=new URL(location.href);
+  materialLink.searchParams.set("demo",key);
+  materialLink.searchParams.set("material",key==="can"?"can-long":key);
+  materialLink.hash="materials";
+  document.getElementById("task-material").href=materialLink.href;
   seekTicket++;
   demoMoments.replaceChildren();
   demoRecording = undefined;
@@ -134,9 +140,9 @@ function showDemoTime() {
 for (const event of ["timeupdate","seeked"]) demoVideo.addEventListener(event,showDemoTime);
 
 for (const button of demoButtons) {
-  button.addEventListener("click",()=>showDemo(button.dataset.task === "thermal_strip" ? "warming" : button.dataset.task));
+  button.addEventListener("click",()=>showDemo(button.dataset.task === "thermal_strip" ? "warming" : button.dataset.task,true));
 }
-for (const button of caseButtons) button.addEventListener("click",()=>showDemo(button.dataset.case));
+for (const button of caseButtons) button.addEventListener("click",()=>showDemo(button.dataset.case,true));
 
 const requestedDemo = new URLSearchParams(location.search).get("demo");
 showDemo(Object.hasOwn(demoCatalog,requestedDemo) ? requestedDemo : "warming");

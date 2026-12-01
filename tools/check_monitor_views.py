@@ -6,12 +6,24 @@ from playwright.async_api import async_playwright
 
 
 async def check_skillbook(page, base):
-    await page.goto(base + "/")
+    await page.goto(base + "/", wait_until="networkidle")
+    assert not await page.evaluate("""performance.getEntriesByType('resource').some(
+        entry => entry.name.endsWith('/media/monitor/can.mp4')
+    )""")
+    await page.locator('.hero-actions a[href="#observatory"]').click()
+    await page.wait_for_function("""() => {
+        const heading = document.querySelector("#observatory h2").getBoundingClientRect();
+        return heading.top >= 0 && heading.bottom <= innerHeight;
+    }""")
     await page.wait_for_selector("#play:enabled")
     assert await page.locator("#console").get_attribute("data-workspace") == "all"
     assert await page.locator("#aligned-camera").is_visible()
     assert await page.locator("#view-id").inner_text() == await page.locator("#thermal-time").inner_text() == "5.50 s"
-    await page.locator('[data-view="close"]').click()
+    camera_menu = page.locator("#sensor-camera-select")
+    if await camera_menu.is_visible():
+        await camera_menu.select_option("close")
+    else:
+        await page.locator('[data-view="close"]').click()
     assert await page.locator("#view-id").inner_text() == "GRIP / CLOSE"
     assert not await page.locator("#aligned-camera").is_visible()
     await page.locator('button[data-workspace="book"]').click()

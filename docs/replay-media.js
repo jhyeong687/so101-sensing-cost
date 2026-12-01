@@ -46,3 +46,24 @@ async function loadThermalRgb(folder, frames) {
     else ctx.drawImage(atlas,i%columns*w,Math.floor(i/columns)*h,w,h,0,0,w,h);
   };
 }
+
+async function replayJson(url) {
+  const response=await fetch(url);
+  if(!response.ok)throw new Error("Recording unavailable: "+url);
+  return response.json();
+}
+
+function loadReplayNear(element,load) {
+  if(!("IntersectionObserver" in window)){load();return;}
+  const observer=new IntersectionObserver(entries=>{
+    if(entries.some(entry=>entry.isIntersecting)){observer.disconnect();load();}
+  },{rootMargin:"64px 0px"});
+  observer.observe(element);
+}
+
+function rememberReplay(parameter,value) {
+  const url=new URL(location.href);
+  if(url.searchParams.get(parameter)===value)return;
+  url.searchParams.set(parameter,value);
+  history.replaceState(history.state,"",url);
+}

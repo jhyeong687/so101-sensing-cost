@@ -43,7 +43,7 @@ function setupSkillbookUI(selectCamera, stopSound) {
   modes.forEach(button=>button.addEventListener("click",()=>{mode=button.dataset.workspace;update();}));
   window.addEventListener("hashchange",()=>{
     if(location.hash==="#tactile"){skill="feel_contact";mode="book";update();}
-    else if(location.hash==="#all-sensors"){mode="all";update();}
+    else if(["#all-sensors","#observatory"].includes(location.hash)){mode="all";update();}
     else if(location.hash==="#skillbook"){mode="book";update();}
   });
   update();
