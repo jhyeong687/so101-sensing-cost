@@ -3,32 +3,32 @@
 const byId = (id) => document.getElementById(id);
 const ui = {
   console: byId("console"), error: byId("load-error"), play: byId("play"), listen: byId("listen"),
-  seek: byId("seek"), time: byId("time"), phase: byId("phase"), camera: byId("camera"),
+  seek: byId("seek"), time: byId("time"), phase: byId("phase"),
   thermal: byId("thermal"), wave: byId("wave"), pads: [byId("pad-l"), byId("pad-r")],
 };
 const cameraViews = {
+  close: ["GRIP / CLOSE", "양쪽 손끝과 금속 캔의 접촉을 확대하는 연구자용 카메라."],
   rgb_left: ["SCENE / L", "로봇 좌측 고정 RGB 카메라."],
   rgb_right: ["SCENE / R", "로봇 우측 고정 RGB 카메라."],
   wrist_rgb: ["WRIST / RGB", "그리퍼와 함께 움직이는 손목 RGB 카메라."],
   depth: ["WRIST / Z", "손목 깊이 카메라의 광축 방향 거리."],
 };
 let palette;
-const phaseNames = {ready:"준비",approach:"접근",close:"턱 닫기",hold:"파지 유지",release:"턱 열기",retract:"후퇴"};
+const phaseNames = {ready:"준비",approach:"접근",close:"턱 닫기",hold:"파지 유지",lift:"들어 올리기",hold_lift:"공중 파지",lower:"내려놓기",gentle_close:"가볍게 잡기",strong_close:"더 단단히 잡기",ease:"힘 풀기",release:"턱 열기",retract:"후퇴"};
 const svgNs = "http://www.w3.org/2000/svg";
 let recording;
 let frames = [];
 let index = 0;
-let view = "rgb_left";
+let view = "close";
 let isPlaying = false;
 let soundOn = false;
-let startWall = 0;
-let startTime = 0;
+const cameraMovie=byId("skill-camera");
+let shellRows=[], phases=[], tactileFrames=[], movieChannels=[], tactileIndex=0, initialPreview=true;
 let rafId = 0;
 let clipEnd = 0;
 let waveCursor;
 let moveForceCursor;
 let moveSpectrumCursor;
-let audio;
 let renderPads;
 let currentThermalPixel;
 const tempContext = ui.thermal.getContext("2d");
@@ -65,7 +65,7 @@ function updatePixelTitle() {
   ui.thermal.title = "픽셀 (" + x + ", " + y + ") · " + fmt(frames[index].thermal_C[y][x],2) + " °C";
 }
 ui.thermal.addEventListener("pointermove", (event) => {
-  if (!frames.length) return;
+  if(!frames.length || index<0)return;
   const area = ui.thermal.getBoundingClientRect();
   const scale = Math.min(area.width / 32, area.height / 24);
   const x = Math.floor((event.clientX - area.left - (area.width-scale*32)/2)/scale);
@@ -94,19 +94,25 @@ function setupWave() {
 function draw(frameIndex, clock) {
   const frame = frames[frameIndex];
   index = frameIndex;
-  ui.seek.value = frameIndex;
-  ui.seek.setAttribute("aria-valuetext",fmt(frame.t,2)+"초");
+  ui.seek.value = tactileIndex;
+  ui.seek.setAttribute("aria-valuetext",fmt(clock??frame.t,2)+"초");
   ui.time.textContent = fmt(clock ?? frame.t,2)+" / "+fmt(clipEnd,2)+" s";
-  ui.phase.textContent = phaseNames[frame.phase] || frame.phase;
-  ui.camera.src = frame[view];
-  byId("depth-empty").hidden = view !== "depth" || frame.depth_valid_pct !== 0;
-  ui.camera.alt = cameraViews[view][1]+" "+fmt(frame.t,2)+"초 화면.";
-  byId("view-id").textContent = cameraViews[view][0];
-  byId("camera-note").textContent = cameraViews[view][1] + (view === "depth" ? " 색 범위 "+recording.depth_mscale.join("–")+" m." : "");
-  updateThermal(frame); renderPads(frame);
-  byId("rms").textContent = fmt(frame.audio_dbfs,1)+" dBFS";
-  byId("ee").textContent = frame.ee_m.map(v=>fmt(v,3)).join(" / ")+" m";
-  byId("valid").textContent = fmt(frame.depth_valid_pct,1)+" %";
+  const tile=movieChannels.indexOf(view);
+  cameraMovie.style.transform="translate("+(-100*(tile%3)/3)+"%,"+(-50*Math.floor(tile/3))+"%)";
+  byId("depth-empty").hidden = view !== "depth" || frame?.depth_valid_pct !== 0;
+  byId("view-id").textContent=cameraViews[view][0];
+  byId("camera-note").textContent=cameraViews[view][1]+(view==="depth"?" 색 범위 "+recording.depth_mscale.join("–")+" m.":"");
+  byId("thermal-time").textContent=frame?frame.t.toFixed(2)+" s":"첫 측정 0.25 s";
+  byId("rms-time").textContent=frame?(frame.t-recording.dt_s).toFixed(2)+"–"+frame.t.toFixed(2)+" s":"첫 구간 대기";
+  if(frame)updateThermal(frame);
+  else{
+    tempContext.clearRect(0,0,32,24);ui.thermal.removeAttribute("title");
+    byId("therm-range").textContent="—";
+  }
+  renderPads(tactileFrames[tactileIndex]);
+  byId("rms").textContent=frame?fmt(frame.audio_dbfs,1)+" dBFS":"—";
+  byId("ee").textContent=frame?frame.ee_m.map(v=>fmt(v,3)).join(" / ")+" m":"—";
+  byId("valid").textContent=frame?fmt(frame.depth_valid_pct,1)+" %":"—";
   moveForceCursor(clock??frame.t); moveSpectrumCursor((clock??frame.t)/clipEnd);
   const pos = clamp((clock??frame.t)/clipEnd*500,1,499);
   waveCursor.setAttribute("x1",pos); waveCursor.setAttribute("x2",pos);
@@ -119,79 +125,99 @@ function setPlayState(on) {
 }
 function pause() {
   cancelAnimationFrame(rafId);
-  if (audio) audio.pause();
+  cameraMovie.pause();
   setPlayState(false);
 }
-function syncAudio(t) {
-  if (!audio || !soundOn) return;
-  audio.currentTime = Math.max(0,t);
-  if (isPlaying) audio.play().catch(() => {
-    soundOn = false;
-    updateListen();
-  });
-}
 function updateListen() {
+  cameraMovie.muted=!soundOn;
   ui.listen.setAttribute("aria-pressed",String(soundOn));
   ui.listen.textContent = soundOn ? "소리 끄기" : "소리 듣기";
 }
-function tick(now) {
-  if (!isPlaying) return;
-  const t = startTime + (now-startWall)/1000;
-  if (t >= clipEnd) {
-    draw(frames.length-1,clipEnd); pause(); return;
+function displayTime(t,refresh=false){
+  const k=clamp(Math.floor(t*100+.00011),0,tactileFrames.length-1);
+  const low=clamp(Math.floor(t/recording.dt_s+.000005)-1,-1,frames.length-1);
+  const changed=k!==tactileIndex;
+  tactileIndex=k;
+  if(changed||refresh){
+    const phase=phases.find(([end])=>k/100<=end)?.[1]||"retract";
+    ui.phase.textContent=phaseNames[phase];
+    byId("shell-now").textContent=shellRows[k][0].toFixed(2)+" mm";
+    byId("shell-set").textContent=shellRows[k][1].toFixed(2)+" mm";
   }
-  let next = index;
-  while (next+1<frames.length && frames[next+1].t<=t+1e-7) next++;
-  if (next !== index) draw(next,t);
-  else {
-    ui.time.textContent = fmt(t,2)+" / "+fmt(clipEnd,2)+" s";
-    moveForceCursor(t); moveSpectrumCursor(t/clipEnd);
-    const x = clamp(t/clipEnd*500,1,499); waveCursor.setAttribute("x1",x); waveCursor.setAttribute("x2",x);
+  if(low!==index || refresh)draw(low,t);
+  else if(changed){
+    ui.seek.value=k;
+    ui.seek.setAttribute("aria-valuetext",fmt(t,2)+"초");
+    renderPads(tactileFrames[k]);
+    ui.time.textContent=fmt(t,2)+" / "+fmt(clipEnd,2)+" s";
+    moveForceCursor(t);moveSpectrumCursor(t/clipEnd);
+    const x=clamp(t/clipEnd*500,1,499);
+    waveCursor.setAttribute("x1",x);waveCursor.setAttribute("x2",x);
   }
-  rafId = requestAnimationFrame(tick);
 }
-function start() {
-  if (isPlaying) return;
-  if (index === frames.length-1) draw(0);
-  startWall = performance.now(); startTime = frames[index].t;
-  setPlayState(true); syncAudio(startTime); rafId = requestAnimationFrame(tick);
+function goTo(i){
+  const t=i/100;cameraMovie.currentTime=t;displayTime(t,true);
 }
-ui.play.addEventListener("click",() => { if(isPlaying) pause(); else start(); });
-ui.listen.addEventListener("click", () => {
-  soundOn = !soundOn; updateListen();
-  if (!soundOn) audio.pause();
-  else if (isPlaying) syncAudio(frames[index].t);
-  else start();
+function tick(){
+  if(!isPlaying)return;
+  displayTime(cameraMovie.currentTime);
+  rafId=requestAnimationFrame(tick);
+}
+async function start(){
+  if(isPlaying)return;
+  if(initialPreview || tactileIndex===tactileFrames.length-1)goTo(0);
+  initialPreview=false;
+  setPlayState(true);
+  try {await cameraMovie.play(); if(isPlaying)tick();}
+  catch {pause();}
+}
+cameraMovie.addEventListener("ended",()=>{displayTime(clipEnd,true);pause();});
+ui.play.addEventListener("click",()=>{if(isPlaying)pause();else start();});
+ui.listen.addEventListener("click",()=>{
+  soundOn=!soundOn;updateListen();
+  if(soundOn && !isPlaying)start();
 });
-ui.seek.addEventListener("input",() => {
-  const to = Number(ui.seek.value);
-  draw(to); startTime = frames[to].t; startWall = performance.now(); syncAudio(startTime);
-});
+ui.seek.addEventListener("input",()=>{initialPreview=false;pause();goTo(Number(ui.seek.value));});
 document.querySelectorAll("[data-view]").forEach(button=>button.addEventListener("click",()=>{
   view = button.dataset.view;
   document.querySelectorAll("[data-view]").forEach(b=>b.setAttribute("aria-pressed",String(b===button)));
-  if(frames.length) draw(index);
+  if(tactileFrames.length) displayTime(tactileIndex/100,true);
 }));
 document.addEventListener("visibilitychange",()=>{ if(document.hidden && isPlaying) pause(); });
 async function load() {
   try {
-    const response = await fetch("media/trace.json");
+    const response = await fetch("media/monitor/can-sensors/trace.json");
     if (!response.ok) throw new Error("trace");
     recording = await response.json();
+    const response100=await fetch("media/monitor/can.json");
+    if(!response100.ok)throw new Error("100 Hz");
+    const high=await response100.json();movieChannels=high.cameras;phases=high.phases;shellRows=high.shell.rows;
+    const yieldSample=Math.ceil(high.shell.yield_s[0]*high.tactile_hz);
+    byId("yield-jump").disabled=false;
+    byId("yield-jump").addEventListener("click",()=>{pause();initialPreview=false;goTo(yieldSample);});
+    tactileFrames=high.rows.map((pads,i)=>{
+      const xyz=pads.map(pad=>{
+        const f=Array.from({length:77},()=>[0,0,0]);
+        pad.forEach(([n,...v])=>f[n-1]=v);
+        return f;
+      });
+      return {t:i/high.tactile_hz,taxels_xyz_N:xyz,taxels_N:xyz.map(p=>p.map(v=>v[2])),
+              normal_N:xyz.map(p=>p.reduce((a,v)=>a+v[2],0))};
+    });
+    await loadReplayMovie(cameraMovie,"media/monitor/can.mp4");
     frames = recording.frames;
     if (!frames?.length || !recording.taxel_xy_mm?.length) throw new Error("samples");
     clipEnd = recording.duration_s;
     palette = recording.thermal_palette.map(hex => [1,3,5].map(start=>parseInt(hex.slice(start,start+2),16)));
     document.querySelector(".color-scale i").style.background = "linear-gradient(90deg,"+recording.thermal_palette.join(",")+")";
-    audio = new Audio(recording.audio); audio.preload = "metadata";
-    renderPads = setupTactilePanel(recording); setupWave();
-    moveForceCursor = setupForceTimeline(frames,clipEnd,recording.dt_s);
+    renderPads = setupTactilePanel(recording,high.right_to_left); setupWave();
+    moveForceCursor = setupForceTimeline(tactileFrames,clipEnd,.01);
     moveSpectrumCursor = setupAudioViews(recording.audio,recording.audio_hz);
     byId("temp-lo").textContent = recording.thermal_Cscale[0]+" °C";
     byId("temp-hi").textContent = recording.thermal_Cscale[1]+" °C";
-    byId("run-meta").textContent = frames.length+" FRAMES · "+fmt(1/recording.dt_s,1)+" Hz";
-    ui.seek.max = frames.length-1; draw(0);
-    const peakFrame = frames.reduce((best,f,i) => {
+    byId("run-meta").textContent = "RGB 50 fps · 촉각 100 Hz · 열 4 Hz";
+    ui.seek.min=0;ui.seek.max=tactileFrames.length-1;goTo(0);
+    const peakFrame = tactileFrames.reduce((best,f,i) => {
       const force = f.normal_N.reduce((a,b)=>a+b,0);
       return force > best.force ? {force,index:i} : best;
     },{force:0,index:0});
@@ -199,14 +225,10 @@ async function load() {
     jump.disabled = peakFrame.force===0;
     const padJump = byId("pad-peak-jump");
     padJump.disabled = jump.disabled;
-    function showPeak() { pause(); draw(peakFrame.index); }
+    function showPeak() { pause(); initialPreview=false;goTo(peakFrame.index); }
     jump.addEventListener("click",showPeak);
     padJump.addEventListener("click",showPeak);
-    if (location.hash==="#tactile" && !jump.disabled) {
-      showPeak();
-      document.querySelector('[data-pad-mode="oblique"]').click();
-      byId("vectors").click();
-    }
+    goTo(550);
     ui.play.disabled = ui.listen.disabled = ui.seek.disabled = false;
   } catch (error) {
     byId("run-meta").textContent = "기록 연결 오류";
@@ -219,10 +241,9 @@ setupSkillbookUI(
   viewName => {
     view=viewName;
     document.querySelectorAll("[data-view]").forEach(button=>button.setAttribute("aria-pressed",String(button.dataset.view===view)));
-    if(frames.length) draw(index);
+    if(tactileFrames.length) displayTime(tactileIndex/100,true);
   },
   () => {
-    if(audio)audio.pause();
     soundOn=false; updateListen();
   }
 );

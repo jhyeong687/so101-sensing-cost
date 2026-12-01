@@ -8,6 +8,7 @@ import mujoco as mj
 import numpy as np
 from PIL import Image, ImageDraw
 
+from can_shell import CanShell
 from kinematics import solve_ik, set_jaw_gap, tcp_pose
 from sensors import AUDIO_HZ, SUBPAGE_HZ, HERE, CameraRig, ThermalCamera, AudioMic, POINTS_M, read_taxels
 
@@ -70,6 +71,13 @@ def bench_targets(model, data):
     return ready, down
 
 
+def drive_fixture(model, data, t, ready, down):
+    arm_fraction = smoothstep((t - .25) / .9) - smoothstep((t - 3.65) / .70)
+    data.ctrl[:5] = (1. - arm_fraction)*ready + arm_fraction*down
+    jaw_fraction = smoothstep((t - 1.35) / .7) - smoothstep((t - 3.0) / .70)
+    set_jaw_gap(model, data, 72. - 51.*jaw_fraction)
+
+
 def phase_at(t):
     if t <= .25: return "ready"
     if t <= 1.35: return "approach"
@@ -88,16 +96,22 @@ def update_clearance(model, data, robot_geoms, rig_geoms, best):
     return best
 
 
-def run(output, scene):
+def fixture_controller(model, data):
+    targets = bench_targets(model, data)
+    return lambda t: drive_fixture(model, data, t, *targets)
+
+
+def run(output, scene, *, controller=fixture_controller, duration=4.5, phase=phase_at, prefix="media", save_images=True):
     output.mkdir(parents=True, exist_ok=True)
     media = output / "frames"
-    media.mkdir(exist_ok=True)
+    if save_images:
+        media.mkdir(exist_ok=True)
     model = mj.MjModel.from_xml_path(str(scene))
     data = mj.MjData(model)
-    ready, down = bench_targets(model, data)
+    drive = controller(model, data)
+    shell = CanShell(model)
     cameras, thermal, audio = CameraRig(model), ThermalCamera(model), AudioMic(model)
     physics_hz = round(1. / model.opt.timestep)
-    duration = 4.5
     n_step = round(duration * physics_hz)
     audio_stream = np.empty(n_step * audio.count, np.float32)
     frames, raw = [], {k: [] for k in ("frame_t_s", "tactile_t_s", "taxels_xyz_N", "arm_rad",
@@ -112,16 +126,13 @@ def run(output, scene):
         previous_subpage = 0.
         for step in range(1, n_step + 1):
             t = (step - 1) / physics_hz
-            arm_fraction = smoothstep((t - .25) / .9) - smoothstep((t - 3.65) / .70)
-            data.ctrl[:5] = (1. - arm_fraction)*ready + arm_fraction*down
-            jaw_fraction = smoothstep((t - 1.35) / .7) - smoothstep((t - 3.0) / .70)
-            set_jaw_gap(model, data, 72. - 51.*jaw_fraction)
+            drive(t)
             mj.mj_step(model, data)
             # Update derived kinematics and contact forces to the newly integrated state.
             mj.mj_forward(model, data)
             t = step / physics_hz
             clear_min = update_clearance(model, data, robot_geoms, rig_geoms, clear_min)
-            audio_stream[(step-1)*audio.count:step*audio.count] = audio.sample_step(data)
+            audio_stream[(step-1)*audio.count:step*audio.count] = audio.sample_step(data, shell.update(data))
             if step % (physics_hz // 100) == 0:
                 raw["tactile_t_s"].append(t)
                 raw["taxels_xyz_N"].append(read_taxels(model, data).astype(np.float32))
@@ -131,7 +142,7 @@ def run(output, scene):
             due = int(np.floor(half * physics_hz / SUBPAGE_HZ + .5))
             if half == 0 or step != due:
                 continue
-            thermal.capture_subpage(data, (half - 1) % 2)
+            thermal.capture_subpage(data, (half - 1) % 2, shell.temperature_offsets())
             if half % 2:
                 previous_subpage = t
                 continue
@@ -142,7 +153,7 @@ def run(output, scene):
             peaks = [float(np.max(np.abs(x))) for x in np.array_split(samples, 32)]
             decibels = 20 * np.log10(max(1e-12, np.sqrt(np.mean(samples**2))))
             frame_id = f"{len(frames):03d}"
-            record = {"t": t, "phase": phase_at(t), "normal_N": normal.sum(axis=1).round(5).tolist(),
+            record = {"t": t, "phase": phase(t), "normal_N": normal.sum(axis=1).round(5).tolist(),
                       "taxels_N": normal.round(5).tolist(), "taxels_xyz_N": read.astype(float).round(7).tolist(),
                       "thermal_C": thermal.frame.round(1).tolist(),
                       "audio_dbfs": round(float(decibels), 2), "audio_peaks": np.round(peaks, 6).tolist(),
@@ -151,16 +162,18 @@ def run(output, scene):
                       "depth_valid_pct": round(float(np.isfinite(depth).mean()*100), 2)}
             for key, pixels in rgb.items():
                 filename = f"{frame_id}-{key}.jpg"
-                Image.fromarray(pixels).save(media / filename, quality=88)
-                record[key] = f"media/frames/{filename}"
+                if save_images:
+                    Image.fromarray(pixels).save(media / filename, quality=88)
+                    record[key] = f"{prefix}/frames/{filename}"
                 raw[key].append(pixels)
-            images = {"depth": Image.fromarray(colorize(depth, DEPTH_SCALE, DEPTH_RAMP)),
-                      "thermal": Image.fromarray(colorize(thermal.frame, THERMAL_SCALE, THERMAL_RAMP)),
-                      "tactile_left": tactile_map(read[0]), "tactile_right": tactile_map(read[1])}
-            for key, img in images.items():
-                filename = f"{frame_id}-{key}.png"
-                img.save(media / filename)
-                record[key] = f"media/frames/{filename}"
+            if save_images:
+                images = {"depth": Image.fromarray(colorize(depth, DEPTH_SCALE, DEPTH_RAMP)),
+                          "thermal": Image.fromarray(colorize(thermal.frame, THERMAL_SCALE, THERMAL_RAMP)),
+                          "tactile_left": tactile_map(read[0]), "tactile_right": tactile_map(read[1])}
+                for key, img in images.items():
+                    filename = f"{frame_id}-{key}.png"
+                    img.save(media / filename)
+                    record[key] = f"{prefix}/frames/{filename}"
             frames.append(record)
             raw["frame_t_s"].append(t)
             raw["arm_rad"].append(data.qpos[:5].copy())
@@ -177,7 +190,7 @@ def run(output, scene):
         raise RuntimeError("Mount clearance or audio headroom check failed")
     np.savez_compressed(output / "bench-raw.npz", **raw, taxel_xyz_mm=POINTS_M*1000)
     write_pcm24(output / "bench.wav", audio_stream)
-    bundle = {"dt_s": DT, "duration_s": duration, "audio": "media/bench.wav", "raw": "media/bench-raw.npz",
+    bundle = {"dt_s": DT, "duration_s": duration, "audio": f"{prefix}/bench.wav", "raw": f"{prefix}/bench-raw.npz",
               "thermal_Cscale": THERMAL_SCALE, "depth_mscale": DEPTH_SCALE,
               "tactile_Nscale": TACTILE_SCALE, "taxel_xy_mm": (POINTS_M[:, :2]*1000).round(3).tolist(),
               "taxel_xyz_mm": (POINTS_M*1000).tolist(),

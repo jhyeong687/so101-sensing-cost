@@ -1,7 +1,7 @@
 {
   "box": {
     "sample_t_s": 3.0,
-    "source": "grasp/trace.json",
+    "source": "monitor/deep.json",
     "middle_band_pad_y_mm": [
       9,
       20
@@ -18,19 +18,19 @@
   },
   "vial": {
     "sample_t_s": 3.0,
-    "source": "materials/water-vial/sensors.npz",
+    "source": "monitor/vial.json",
     "middle_band_pad_y_mm": [
       9,
       20
     ],
     "middle_band_taxel_count": 27,
     "middle_band_left_right_Fz_N": [
-      0.755037,
-      0.73108
+      1.595715,
+      1.473908
     ],
     "total_left_right_Fz_N": [
-      2.168952,
-      2.173226
+      1.859772,
+      1.859873
     ]
   }
 }

@@ -41,11 +41,18 @@ def native_screen(folder):
     return Image.open(png).convert('RGB')
 
 
-def read_axis(image, y):
-    roi = image.crop((968, y-22, 1057, y+20))
-    mask = Image.new('L', roi.size)
-    mask.putdata([0 if g > 70 and b > 100 and r < g*.55 else 255 for r,g,b in roi.getdata()])
-    mask = ImageOps.expand(mask.resize((roi.width*3,roi.height*3)),8,fill=255)
+def read_axis(image, y, tight=False):
+    roi = image.crop((968, y-18, 1070, y+17))
+    if tight:
+        mask = roi.getchannel("B").point(lambda v: 0 if v>60 else 255)
+        ink = ImageOps.invert(mask).getbbox()
+        if not ink:
+            return None
+        mask=mask.crop(ink)
+    else:
+        mask = Image.new('L', roi.size)
+        mask.putdata([0 if g > 70 and b > 100 and r < g*.55 else 255 for r,g,b in roi.get_flattened_data()])
+    mask = ImageOps.expand(mask.resize((mask.width*4, mask.height*4)),20,fill=255)
     buf = io.BytesIO()
     mask.save(buf, format='PNG')
     result = subprocess.run(['tesseract','stdin','stdout','--psm','7','-c','tessedit_char_whitelist=-.0123456789'],
@@ -56,12 +63,18 @@ def read_axis(image, y):
         return None
 
 
-def capture(folder, output, frames, trial):
+def selected_side(image, side):
+    # Bottom edge of the selected thumb/index tab on the pinned v1.0.7 desktop.
+    highlight = [image.getpixel((x,274))[0] for x in (980,1068)]
+    return highlight[side] >= 25 and highlight[1-side] <= 5
+
+
+def capture(folder, output, frames, trial, side=0):
     records = []
     with ThreadPoolExecutor(max_workers=3) as pool:
         for i, frame in enumerate(frames):
             request('/api/frame', {'index':i,'trial':trial})
-            expected = [round(sum(p[axis] for p in frame['taxels_xyz_N'][0])*10)/10 for axis in range(3)]
+            expected = [round(sum(p[axis] for p in frame['taxels_xyz_N'][side])*10)/10 for axis in range(3)]
             deadline = time.monotonic()+100
             received_at = None
             while time.monotonic() < deadline:
@@ -80,14 +93,16 @@ def capture(folder, output, frames, trial):
                 except (OSError,subprocess.CalledProcessError):
                     continue
                 xyz = list(pool.map(lambda y: read_axis(image,y), [364,548,731]))
-                if xyz != expected:
+                if xyz != expected or not selected_side(image,side):
                     if existing.is_file():
                         image=native_screen(folder)
                         xyz=list(pool.map(lambda y: read_axis(image,y), [364,548,731]))
-                    if xyz!=expected: continue
+                    if xyz!=expected:
+                        xyz=list(pool.map(lambda y:read_axis(image,y,True),[364,548,731]))
+                    if xyz!=expected or not selected_side(image,side): continue
                 reference = request('/api/reference') or {}
                 if not (reference.get('source_match') and reference['mode']=='replay' and reference['sequence']==i
-                        and reference.get('episode','check')==trial and reference['totals_N'][0]==xyz):
+                        and reference.get('episode','check')==trial and reference['totals_N'][side]==xyz):
                     continue
                 file = f'{i:03d}.webp'
                 image.save(output / file, format='WEBP', lossless=True)
@@ -104,16 +119,20 @@ def capture(folder, output, frames, trial):
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--trial', choices=['check','deep'], default='check')
+    parser.add_argument('--side', choices=['left','right'], default='left',
+                        help='Select the matching thumb/index proximal slot in the original app first.')
     args=parser.parse_args()
     media=ROOT/'docs/media'
     output=media/('pxsr-replay' if args.trial=='check' else 'grasp/pxsr')
+    if args.side == 'right':
+        output=output/'right'
     output.mkdir(parents=True,exist_ok=True)
     trace=json.loads((media/('trace.json' if args.trial=='check' else 'grasp/trace.json')).read_text())
     try:
         with tempfile.TemporaryDirectory() as temp:
-            frames=capture(Path(temp),output,trace['frames'],args.trial)
-        manifest={'source':'Original PXSR-GEN3 v1.0.7 application on a simulation-only HAND port; visible left pad aggregate in N. Local desktop time is independent of simulation time.',
-                  'sensor':'PX6AX-GEN3-CP-M3025-Core','slot':0,'frames':frames}
+            frames=capture(Path(temp),output,trace['frames'],args.trial, int(args.side=='right'))
+        manifest={'source':f'Original PXSR-GEN3 v1.0.7 on a simulation-only HAND port; visible {args.side} pad aggregate in N. Native reception time is independent of simulation time.',
+                  'sensor':'PX6AX-GEN3-CP-M3025-Core','slot':0 if args.side=='left' else 4,'frames':frames}
         (output/'index.json').write_text(json.dumps(manifest,separators=(',',':'),allow_nan=False)+'\n')
     finally:
         request('/api/frame',{'index':7,'trial':args.trial})

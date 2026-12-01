@@ -100,26 +100,23 @@ def main():
 
 
 def compare_middle_band():
-    trace_path = MEDIA/"grasp/trace.json"
-    vial_path = MEDIA/"materials/water-vial/sensors.npz"
-    trace = json.loads(trace_path.read_text())
-    coordinates = np.asarray(trace["taxel_xyz_mm"])
-    middle = (coordinates[:,1] >= 9) & (coordinates[:,1] < 20)
-    time = 3.
-    box = next(frame["taxels_xyz_N"] for frame in trace["frames"] if frame["t"] == time)
-    with np.load(vial_path) as data:
-        vial = data["taxels_xyz_N"][np.flatnonzero(data["tactile_t_s"] == time).item()]
     output = MEDIA/"contact-comparison"
     output.mkdir(exist_ok=True)
     summary = {}
-    for name,values,source in (("box",box,trace_path),("vial",vial,vial_path)):
-        forces = np.asarray(values,dtype=float)
+    for name,trial in (("box","deep"),("vial","vial")):
+        source=MEDIA/"monitor"/(trial+".json")
+        stream=json.loads(source.read_text())
+        coordinates=np.asarray(stream["taxel_xyz_mm"])
+        middle=(coordinates[:,1]>=9)&(coordinates[:,1]<20)
+        time=3.
+        forces=np.zeros((2,len(coordinates),3))
+        for side,pad in enumerate(stream["rows"][round(time*stream["tactile_hz"])]):
+            for idx,*values in pad:
+                forces[side,idx-1]=values
         draw_distribution(coordinates,forces,middle=middle).save(output/f"{name}.webp",lossless=True)
         summary[name] = {
-            "sample_t_s":time,
-            "source":source.relative_to(MEDIA).as_posix(),
-            "middle_band_pad_y_mm":[9,20],
-            "middle_band_taxel_count":int(sum(middle)),
+            "sample_t_s":time, "source":source.relative_to(MEDIA).as_posix(),
+            "middle_band_pad_y_mm":[9,20], "middle_band_taxel_count":int(sum(middle)),
             "middle_band_left_right_Fz_N":forces[:,middle,2].sum(axis=1).round(6).tolist(),
             "total_left_right_Fz_N":forces[:,:,2].sum(axis=1).round(6).tolist(),
         }

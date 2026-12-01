@@ -106,15 +106,17 @@ def main():
     parser.add_argument("--sample", choices=("fixture", "can", "vial"), default="fixture")
     parser.add_argument("--spacing", choices=SPACING, default="open")
     parser.add_argument("--output-root", type=Path, default=Path("runs"))
+    parser.add_argument("--monitor",action="store_true",help="Record operator-only 100 Hz tactile data and synchronized MuJoCo snapshots")
     parser.add_argument("--paxini-monitor",action="store_true",help="Publish synchronized researcher-only frames and drive the local virtual board")
     args = parser.parse_args()
     key = EpisodeKey(args.seed, args.visibility, args.spacing, args.sample)
     args.output_root.mkdir(parents=True, exist_ok=True)
     folder = Path(tempfile.mkdtemp(prefix="episode-", dir=args.output_root)).resolve()
-    bench = Bench(key, folder)
+    monitor=args.monitor or args.paxini_monitor
+    bench = Bench(key, folder, record_tactile=monitor)
     writer = None
     try:
-        if args.paxini_monitor:
+        if monitor:
             from experiment_trace import FEED, acquire_writer, atomic_json, capture, log_alignment, publish_pad
             writer=acquire_writer()
             print("Operator monitor: http://127.0.0.1:18766/bench.html?follow=1",file=sys.stderr,flush=True)
@@ -134,7 +136,8 @@ def main():
                     frame=capture(bench,args.sample,turn,bool(result.get("terminal")),{"skill":request.get("skill") if request else None})
                     log_alignment(bench,frame)
                     atomic_json(folder/"operator"/f"{turn:05d}.json",frame)
-                    publish_pad("live",turn,frame["t"],frame["taxels_xyz_N"],frame["episode"])
+                    if args.paxini_monitor:
+                        publish_pad("live",turn,frame["t"],frame["taxels_xyz_N"],frame["episode"])
                     atomic_json(FEED/"observer.json",frame)
                     turn+=1
                 log.write(json.dumps({"request": request, "result": result}, ensure_ascii=False, allow_nan=False) + "\n")

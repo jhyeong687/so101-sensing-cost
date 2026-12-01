@@ -20,18 +20,51 @@ PHASES=((1.35,'approach'),(2.,'close'),(2.15,'hold'),(2.8,'lift'),(3.25,'hold_li
         (3.90,'lower'),(4.,'hold'),(4.6,'release'),(5.5,'retract'))
 
 
+def grasp_poses(model,data,down_z=.006,lift_m=.045):
+    ready,_=bench_targets(model,data)
+    down=solve_ik(model,data,[.190,.046,down_z],-4.)
+    data.qpos[:5]=down
+    mj.mj_forward(model,data)
+    lifted=solve_ik(model,data,[.190,.046,down_z+lift_m],-4.)
+    data.qpos[:5]=ready
+    mj.mj_forward(model,data)
+    return ready,down,lifted
+
+
+def drive_grasp(model,data,t,poses,gap_mm=22.):
+    ready,down,lifted=poses
+    approach=smoothstep((t-.25)/.90)-smoothstep((t-4.45)/.70)
+    lift=smoothstep((t-2.15)/.65)-smoothstep((t-3.25)/.65)
+    closed=smoothstep((t-1.35)/.65)-smoothstep((t-4.)/.60)
+    data.ctrl[:5]=ready+(down-ready)*approach+(lifted-down)*lift
+    set_jaw_gap(model,data,72.-(72.-gap_mm)*closed)
+
+
+# Surveyed sample and command sequence for the 15 s operator commissioning trial.
+CAN_PHASES=((.2,"ready"),(1.75,"approach"),(3.1,"gentle_close"),(3.9,"hold"),(5.2,"lift"),
+            (5.9,"hold_lift"),(7.15,"lower"),(7.45,"hold"),(8.35,"release"),(8.85,"ready"),
+            (10.4,"strong_close"),(11.5,"hold"),(12.4,"ease"),(13.6,"release"),(15.,"retract"))
+
+
+def can_controller(model,data):
+    ready,down,lifted=grasp_poses(model,data,.024,.025)
+    def drive(t):
+        approach=smoothstep((t-.2)/1.55)-smoothstep((t-13.6)/1.4)
+        lift=smoothstep((t-3.9)/1.3)-smoothstep((t-5.9)/1.25)
+        data.ctrl[:5]=ready+(down-ready)*approach+(lifted-down)*lift
+        gap=(72.-46.*smoothstep((t-1.75)/1.35)+14.*smoothstep((t-7.45)/.9)
+             -19.*smoothstep((t-8.85)/1.55)+5.*smoothstep((t-11.5)/.9)
+             +46.*smoothstep((t-12.4)/1.2))
+        set_jaw_gap(model,data,gap)
+    return drive
+
+
 def main():
     OUT.mkdir(parents=True,exist_ok=True)
     FILM.mkdir(parents=True,exist_ok=True)
     model=mj.MjModel.from_xml_path(str(ROOT/'environment/preview_scene.xml'))
     data=mj.MjData(model)
-    ready,_=bench_targets(model,data)
-    down=solve_ik(model,data,[.190,.046,.006],-4.)
-    data.qpos[:5]=down
-    mj.mj_forward(model,data)
-    lifted=solve_ik(model,data,[.190,.046,.051],-4.)
-    data.qpos[:5]=ready
-    mj.mj_forward(model,data)
+    poses=grasp_poses(model,data)
     sensors=CameraRig(model)
     camera=mj.Renderer(model,height=480,width=640)
     opt=visual_options()
@@ -49,11 +82,7 @@ def main():
     try:
         for n in range(1,2751):
             t=(n-1)*model.opt.timestep
-            approach=smoothstep((t-.25)/.90)-smoothstep((t-4.45)/.70)
-            lift=smoothstep((t-2.15)/.65)-smoothstep((t-3.25)/.65)
-            closed=smoothstep((t-1.35)/.65)-smoothstep((t-4.)/.60)
-            data.ctrl[:5]=ready+(down-ready)*approach+(lifted-down)*lift
-            set_jaw_gap(model,data,72.-50.*closed)
+            drive_grasp(model,data,t,poses)
             mj.mj_step(model,data)
             mj.mj_forward(model,data)
             t=round(n*model.opt.timestep,5)

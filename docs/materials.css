@@ -27,3 +27,7 @@
 .contact-examples figcaption { display:grid; gap:3px; padding:7px 0; }
 .contact-examples span { color:var(--muted); font-size:12px; }
 .contact-examples img { display:block; width:100%; height:auto; }
+.mat-images { grid-template-columns:repeat(3,minmax(0,1fr)); }
+#mat-camera video,#mat-field { display:block; width:100%; aspect-ratio:16/9; background:#0d1512; }
+#mat-camera video { object-fit:contain; }
+@media(max-width:740px) { .mat-images { grid-template-columns:repeat(2,minmax(0,1fr)); } .mat-images figure:last-child { grid-column:1/-1; } }

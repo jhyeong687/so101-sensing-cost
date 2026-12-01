@@ -22,6 +22,15 @@ def dbfs(values):
     return round(20 * np.log10(max(float(np.sqrt(np.mean(values.astype(float) ** 2))), 1.e-8)), 2)
 
 
+def perform_grip(bench, xy, gap, start):
+    for z, tilt in ((.078, -15.), (.025, -10.)):
+        bench.execute({"op":"act", "xyz_m":[*xy, z], "tilt_deg":tilt})
+    bench.execute({"op":"act", "gap_mm":gap})
+    bench.advance(250)
+    bench.execute({"op":"act", "gap_mm":62.})
+    bench.advance(125 - (bench.steps - start) % 125)
+
+
 def capture(out, trial_id, label, specimen, gap):
     trial_dir = out / trial_id
     trial_dir.mkdir(parents=True, exist_ok=True)
@@ -83,12 +92,7 @@ def capture(out, trial_id, label, specimen, gap):
                             if tick % 125 == 0:
                                 photograph(row)
                 bench.advance = record_advance
-                for z, tilt in ((.078, -15.), (.025, -10.)):
-                    bench.execute({"op":"act", "xyz_m":[*xy, z], "tilt_deg":tilt})
-                bench.execute({"op":"act", "gap_mm":gap})
-                bench.advance(250)
-                bench.execute({"op":"act", "gap_mm":62.})
-                bench.advance(125 - (bench.steps - start) % 125)
+                perform_grip(bench, xy, gap, start)
         finally:
             bench.camera.close()
     audio = np.concatenate(pcm)

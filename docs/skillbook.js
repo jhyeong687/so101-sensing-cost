@@ -19,8 +19,8 @@ function setupSkillbookUI(selectCamera, stopSound) {
     give_up:{kind:"action",detail:"작업을 계속할 수 없다고 판단한 시점에 선택합니다.",label:"포기 선언 → 실패 종료",effect:"해당 에피소드를 실패로 집계합니다. 첫 지시부터 포기까지 발생한 호출 비용도 분석에 포함합니다."}
   };
   const panes={camera:document.querySelector(".camera-card"),thermal:document.querySelector(".thermo-card"),tactile:document.querySelector(".tactile-card"),audio:document.querySelector(".audio-card")};
-  let skill=location.hash==="#tactile"?"feel_contact":"sense_heat";
-  let mode=location.hash==="#all-sensors"?"all":"book";
+  let skill="feel_contact";
+  let mode=["#skillbook","#tactile"].includes(location.hash)?"book":"all";
   function update() {
     const entry=catalog[skill],book=mode==="book";
     workspace.dataset.workspace=mode;workspace.dataset.kind=entry.kind;

@@ -20,8 +20,15 @@ if ! guest chroot /srv/pxsr-root env DISPLAY=:44 xdotool search --onlyvisible --
 fi
 pid=$(cat "$STATUS/sync.pid" 2>/dev/null || true)
 if [ -z "$pid" ] || ! ps -p "$pid" -o command= | grep -q 'vendor-viewer/sync_feed.py'; then
-    nohup python3 "$HERE/sync_feed.py" "$LOCAL" "$HOME/OrbStack/$GUEST/srv/pxsr-root" >"$STATUS/sync.log" 2>&1 </dev/null &
-    echo $! > "$STATUS/sync.pid"
+    if command -v tmux >/dev/null 2>&1; then
+        if ! tmux has-session -t '=so101-paxini-feed' 2>/dev/null; then
+            tmux new-session -d -s so101-paxini-feed -c "$ROOT" python3 "$HERE/sync_feed.py" "$LOCAL" "$HOME/OrbStack/$GUEST/srv/pxsr-root"
+        fi
+        tmux display-message -p -t 'so101-paxini-feed:0.0' '#{pane_pid}' > "$STATUS/sync.pid"
+    else
+        nohup python3 "$HERE/sync_feed.py" "$LOCAL" "$HOME/OrbStack/$GUEST/srv/pxsr-root" >"$STATUS/sync.log" 2>&1 </dev/null &
+        echo $! > "$STATUS/sync.pid"
+    fi
 fi
 for t in $(seq 1 60); do
     if guest sh -c 'ss -ltn | grep -q "127.0.0.1:6081"'; then break; fi

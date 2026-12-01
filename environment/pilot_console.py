@@ -21,7 +21,7 @@ CAMERAS = {"rgb_left": "rgb_scene_left", "rgb_right": "rgb_scene_right", "wrist_
 
 
 class Bench:
-    def __init__(self, key, folder):
+    def __init__(self, key, folder, record_tactile=False):
         self.model, self.data = reset(key)
         self.mission = mission(key)
         self.shell = CanShell(self.model)
@@ -32,6 +32,7 @@ class Bench:
         self.mic = AudioMic(self.model, seed=int(seeds[1]))
         self.hz = round(1 / self.model.opt.timestep)
         self.ring = np.zeros((round(.25 * self.hz), self.mic.count), dtype=np.float32)
+        self.operator_samples = [] if record_tactile else None
         self.steps = self.seq = 0
         self.last_thermal = None
         self.thermal_t = None
@@ -67,6 +68,9 @@ class Bench:
             mj.mj_forward(self.model, self.data)
             self.ring[self.steps % len(self.ring)] = self.mic.sample_step(self.data, self.shell.update(self.data))
             self.steps += 1
+            if self.operator_samples is not None and self.steps % (self.hz // 100) == 0:
+                forces = read_taxels(self.model, self.data)
+                self.operator_samples.append((self.steps/self.hz, forces))
             page = int(np.floor(self.steps * SUBPAGE_HZ / self.hz + .5))
             deadline = int(np.floor(page * self.hz / SUBPAGE_HZ + .5))
             if page and self.steps == deadline:

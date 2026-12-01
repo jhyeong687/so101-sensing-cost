@@ -1,0 +1,135 @@
+{
+  "can": {
+    "simulation_samples": 1501,
+    "vectors": 231154,
+    "video_frames": 751,
+    "checked_native_screens": 0,
+    "maximum_spatial_reconstruction_error_N": 4.996003610813204e-16,
+    "source_sha256": "abd19660e902d303289a30c0ae7afc40f2d594f30f6bf16e665942478ac81ed7",
+    "video_sha256": "a6c7dde33a946fc0c6c5ff05f13e99ce7d0ce3a7080b678ee1f5929aaa035bc8",
+    "vendor_decoder": {
+      "method": "HighSpeedCommBoard._parse_single_sensor_force",
+      "tested": true,
+      "source_sha256": "a447f49a6521ca5711d0b3ea4f21bfe446232190f28d107ebca9da4119813cb0",
+      "compared_vectors": 231154,
+      "different_vectors": 0,
+      "extra_boundary_vectors": 77
+    },
+    "multimodal": {
+      "thermal_pairs": 60,
+      "audio_hz": 48000,
+      "pcm_samples": 720000,
+      "matched_tactile_samples": 1500
+    },
+    "can_shell": {
+      "yield_s": [
+        10.088,
+        10.162,
+        10.844
+      ],
+      "peak_indent_mm": 2.060539850473274,
+      "final_residual_mm": 0.8,
+      "lift_at_5_5s_mm": 24.881199242992807,
+      "middle_Fz_at_5_5s_N": [
+        0.3077394962519565,
+        0.30797033842053745
+      ]
+    }
+  },
+  "vial": {
+    "simulation_samples": 551,
+    "vectors": 84854,
+    "video_frames": 276,
+    "checked_native_screens": 0,
+    "maximum_spatial_reconstruction_error_N": 4.996003610813204e-16,
+    "source_sha256": "f7760f0c480f4926361a448e919e69c6280ed3c9de7ae9ee05649e56d7dc2329",
+    "video_sha256": "b02b877dab9a59f82189dd77308f4d6c3668977828346900a1b4120ba83efeaf",
+    "vendor_decoder": {
+      "method": "HighSpeedCommBoard._parse_single_sensor_force",
+      "tested": true,
+      "source_sha256": "a447f49a6521ca5711d0b3ea4f21bfe446232190f28d107ebca9da4119813cb0",
+      "compared_vectors": 84854,
+      "different_vectors": 0,
+      "extra_boundary_vectors": 77
+    },
+    "static_hold": {
+      "time_s": [
+        2.9,
+        3.2
+      ],
+      "mass_kg": 0.019,
+      "weight_N": 0.18632634999999997,
+      "max_abs_vertical_support_error_N": 0.00034723255742272197,
+      "samples": 31
+    },
+    "multimodal": {
+      "thermal_pairs": 22,
+      "audio_hz": 48000,
+      "pcm_samples": 264000,
+      "matched_tactile_samples": 550
+    },
+    "middle_band": {
+      "pad_y_mm": [
+        9,
+        20
+      ],
+      "hold_s": [
+        2.85,
+        3.2
+      ],
+      "min_Fz_N": [
+        1.3928066141389328,
+        1.4004549845626582
+      ],
+      "at_3s_Fz_N": [
+        1.595715414272687,
+        1.4739078062213227
+      ],
+      "lift_at_3s_mm": 31.981105315560413
+    }
+  },
+  "deep": {
+    "simulation_samples": 551,
+    "vectors": 84854,
+    "video_frames": 276,
+    "checked_native_screens": 44,
+    "maximum_spatial_reconstruction_error_N": 4.440892098500626e-16,
+    "source_sha256": "4c9fd0e87296e33ca08e87484a56c10f0ba711dba32350ac9f64e66595de1ae7",
+    "video_sha256": "ab27fb3dabed143fa692851cac1db834ca38dae0ad0109d8e622aa8a47ac01f0",
+    "vendor_decoder": {
+      "method": "HighSpeedCommBoard._parse_single_sensor_force",
+      "tested": true,
+      "source_sha256": "a447f49a6521ca5711d0b3ea4f21bfe446232190f28d107ebca9da4119813cb0",
+      "compared_vectors": 84854,
+      "different_vectors": 0,
+      "extra_boundary_vectors": 77
+    },
+    "static_hold": {
+      "time_s": [
+        2.9,
+        3.2
+      ],
+      "mass_kg": 0.032,
+      "weight_N": 0.3138128,
+      "max_abs_vertical_support_error_N": 0.00045910795600406784,
+      "samples": 31
+    }
+  },
+  "check": {
+    "simulation_samples": 451,
+    "vectors": 69454,
+    "video_frames": 226,
+    "checked_native_screens": 36,
+    "maximum_spatial_reconstruction_error_N": 1.5543122344752192e-15,
+    "source_sha256": "8776a8779e5f1b5c04d1f40205fff55e1299dd267af7de6457de4e60760f9f91",
+    "video_sha256": "7ad1171953cf0834475478ef4ed7c7a987bdc621d939921731cbe2776566f727",
+    "vendor_decoder": {
+      "method": "HighSpeedCommBoard._parse_single_sensor_force",
+      "tested": true,
+      "source_sha256": "a447f49a6521ca5711d0b3ea4f21bfe446232190f28d107ebca9da4119813cb0",
+      "compared_vectors": 69454,
+      "different_vectors": 0,
+      "extra_boundary_vectors": 77
+    }
+  }
+}

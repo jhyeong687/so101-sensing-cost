@@ -4,6 +4,16 @@ async function loadMaterials(){
   const get=id=>document.getElementById(id);
   const targets={force:get("mat-force-plot"),dent:get("mat-dent-plot"),wave:get("mat-wave-plot")};
   const state={trials:[],trial:null,index:0,playing:false,sound:false,raf:0,origin:0,wall:0};
+  const recordings=new Map();
+  let movie=null,field=null,paintField=null,selection=0;
+  async function recording(id){
+    const base="media/materials/"+id+"/";
+    const video=document.createElement("video");video.muted=true;video.playsInline=true;
+    video.setAttribute("aria-label","시료 파지 근접 영상");
+    const [data]=await Promise.all([fetch(base+"field.json").then(r=>{if(!r.ok)throw Error("field");return r.json();}),
+                                     loadReplayMovie(video,base+"motion.mp4")]);
+    return {video,data};
+  }
   const audio=new Audio();audio.preload="metadata";
   let cursors=[], sectorCells=[], sampleTime=0, sampleIndex=-1, forceMax=1, dentMax=1,waveMax=1;
   function svg(parent,name,attrs){
@@ -19,7 +29,7 @@ async function loadMaterials(){
     const u=document.createElement("em");u.textContent=unit;el.append(u);
   }
   function pause(){
-    cancelAnimationFrame(state.raf);state.playing=false;audio.pause();get("mat-play").textContent="재생";
+    cancelAnimationFrame(state.raf);state.playing=false;movie?.pause();audio.pause();get("mat-play").textContent="재생";
   }
   function installPlot(plot){
     plot.replaceChildren();
@@ -69,15 +79,19 @@ async function loadMaterials(){
     const frameIndex=lastAt(trial.frames,sampleTime),frame=trial.frames[frameIndex];
     if(force||frameIndex!==state.index){
       state.index=frameIndex;
-      get("mat-rgb").src=frame.rgb;get("mat-heat").src=frame.thermal;
-      get("mat-rgb").alt=trial.label+" · "+numTime(frame.t)+"초 근접 시뮬레이션 영상";
-      get("mat-image-time").textContent=numTime(frame.t)+" s";
+      get("mat-heat").src=frame.thermal;
+
+      get("mat-heat-time").textContent=numTime(frame.thermal_t_s)+" s";
       get("mat-temp").textContent=Array.isArray(frame.thermal_range_C)?frame.thermal_range_C.map(v=>v.toFixed(1)).join("–")+" °C":"";
     }
     const series=trial.series||trial.frames;
     const next=lastAt(series,sampleTime),sample=series[next];
     if(force||next!==sampleIndex){
       sampleIndex=next;
+      get("mat-image-time").textContent=numTime(Math.floor(sample.t*50+1e-6)/50)+" s";
+      const pads=field.rows[next];
+      paintField(pads,forceTotals(pads));
+      get("mat-field-time").textContent=numTime(sample.t)+" s";
       meter("mat-l",sample.pad_N[0],"N",2);meter("mat-r",sample.pad_N[1],"N",2);
       meter("mat-dent",sample.dent_mm,"mm",2);meter("mat-residual",sample.residual_mm,"mm",2);
       meter("mat-db",sample.audio_rms_dbfs,"dBFS",1);
@@ -102,7 +116,7 @@ async function loadMaterials(){
   }
   function tick(now){
     if(!state.playing)return;
-    const t=state.origin+(now-state.wall)/1000;
+    const t=movie.currentTime;
     if(t>=duration()){drawTime(duration());pause();return;}
     drawTime(t);
     state.raf=requestAnimationFrame(tick);
@@ -114,14 +128,30 @@ async function loadMaterials(){
       state.sound=false;get("mat-sound").setAttribute("aria-pressed","false");get("mat-sound").textContent="소리 듣기";
     });
   }
-  function start(){
-    if(sampleTime>=duration()-.001)drawTime(0);
-    state.origin=sampleTime;state.wall=performance.now();
-    state.playing=true;get("mat-play").textContent="일시정지";syncSound(state.origin);state.raf=requestAnimationFrame(tick);
+  async function start(){
+    if(!movie)return;
+    if(sampleTime>=duration()-.001){movie.currentTime=0;drawTime(0);}
+    state.playing=true;get("mat-play").textContent="일시정지";
+    try {await movie.play();if(state.playing){syncSound(movie.currentTime);state.raf=requestAnimationFrame(tick);}}
+    catch {pause();}
   }
-  function choose(trial){
+  async function choose(trial){
+    const ticket=++selection;
     const previous=state.trial?sampleTime:null;
-    pause();state.trial=trial;audio.src=trial.wav;
+    pause();
+    get("mat-body").hidden=true;
+    get("mat-loading").textContent="시료 기록을 읽는 중입니다.";get("mat-loading").hidden=false;
+    if(!recordings.has(trial.id))recordings.set(trial.id,recording(trial.id));
+    let source;
+    try { source=await recordings.get(trial.id); }
+    catch {recordings.delete(trial.id);if(ticket===selection)get("mat-loading").textContent="시료 기록을 열 수 없습니다. 시료 이름을 눌러 다시 여세요.";return;}
+    if(ticket!==selection)return;
+    movie=source.video;field=source.data;state.trial=trial;audio.src=trial.wav;
+    get("mat-camera").replaceChildren(movie);
+    movie.onended=()=>{drawTime(duration(),true);pause();};
+    const plot=get("mat-field");plot.replaceChildren();
+    paintField=makeForceField(plot,field.taxel_xyz_mm,6);
+    get("mat-body").hidden=false;get("mat-loading").hidden=true;
     state.sound=false;get("mat-sound").setAttribute("aria-pressed","false");get("mat-sound").textContent="소리 듣기";
     const tabs=document.querySelectorAll("[data-material]");tabs.forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.material===trial.id)));
     get("mat-time").max=duration();get("mat-time").step=1/(trial.tactile_Hz||100);get("mat-wave-file").href=trial.wav;
@@ -130,8 +160,9 @@ async function loadMaterials(){
     get("mat-detail").textContent=isDent?"MuJoCo 시뮬레이션 · 캔 외피 모델에서 계산한 순간 및 잔류 변형":"MuJoCo 시뮬레이션 · 바이알은 강체로 모델링한 기록";
     get("mat-detail").append(" · 오디오는 모터와 접촉의 합성 신호");
     drawTraces();
-    const peak=trial.frames.reduce((best,f,i,all)=>Math.max(...f.pad_N)>Math.max(...all[best].pad_N)?i:best,0);
-    drawTime(Number.isFinite(previous)?previous:trial.frames[peak].t,true);
+    const peak=trial.series.reduce((best,f,i,all)=>Math.max(...f.pad_N)>Math.max(...all[best].pad_N)?i:best,0);
+    const at=Math.min(duration(),Number.isFinite(previous)?previous:trial.series[peak].t);
+    movie.currentTime=at;drawTime(at,true);
   }
   try{
     const response=await fetch("media/materials/index.json");if(!response.ok)throw Error("index");
@@ -150,11 +181,11 @@ async function loadMaterials(){
       const cell=document.createElement("div"),idx=document.createElement("small"),val=document.createElement("b");
       idx.textContent="#"+String(i+1);cell.append(idx,val);get("mat-sector-list").append(cell);sectorCells.push(cell);
     }
-    choose(state.trials.find(t=>/strong|강/i.test(t.id+" "+t.label))||state.trials[0]);
+    await choose(state.trials.find(t=>/strong|강/i.test(t.id+" "+t.label))||state.trials[0]);
   }catch{
     get("mat-loading").textContent="시료 계측 데이터를 불러올 수 없습니다. 연결을 확인하고 페이지를 다시 여세요.";return;
   }
-  get("mat-time").addEventListener("input",()=>{pause();drawTime(Number(get("mat-time").value));syncSound(sampleTime);});
+  get("mat-time").addEventListener("input",()=>{pause();const t=Number(get("mat-time").value);movie.currentTime=t;drawTime(t);syncSound(t);});
   get("mat-play").addEventListener("click",()=>state.playing?pause():start());
   get("mat-sound").addEventListener("click",()=>{
     state.sound=!state.sound;get("mat-sound").setAttribute("aria-pressed",String(state.sound));get("mat-sound").textContent=state.sound?"소리 끄기":"소리 듣기";

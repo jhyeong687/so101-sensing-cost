@@ -26,9 +26,9 @@
 
 [얇은 캔과 물 시료병 계측](https://jhyeong687.github.io/so101-sensing-cost/#materials)에서 100 Hz 하중·변형, 4 Hz 열영상, 48 kHz 소리를 같은 시각에 조회한다. 강한 그립에서 캔 벽에 남은 변형과 국소 발열 추정치를 보여준다. 연구자는 모든 채널을 보고 에이전트는 선택한 스킬의 결과를 받는다. 같은 스킬북에서 `--sample can` 또는 `--sample vial`로 시료를 바꾼다. [시료 구조·물리 가정·시운전 결과](protocol/MATERIALS.ko.md)
 
-[그리퍼 촉각 모니터](https://jhyeong687.github.io/so101-sensing-cost/bench.html)에서 양쪽 패드의 점 하나를 골라 시뮬레이션 힘과 보드의 0.1 N 표현을 비교할 수 있다. 100 Hz 원본의 69,300개 3축 벡터를 제조사 예제로 대조했다. 좁은 배치에서 따뜻한 통을 들어 트레이에 놓는 [기구 점검 영상](docs/media/warm/transport.mp4)도 공개했다. 연구실 Mac에서는 [Open Workbench.command](Open%20Workbench.command)를 더블클릭하면 같은 창에 로컬 MuJoCo와 제조사 프로그램을 열 수 있다. [촉각 모니터 사용법과 검증 범위](protocol/WORKBENCH.ko.md) · [측정점 정렬 검증 JSON](docs/media/paxini-alignment.json)
+[그리퍼 촉각 모니터](https://jhyeong687.github.io/so101-sensing-cost/bench.html)에서 카메라를 바꾸거나 양쪽 패드의 힘 벡터와 MuJoCo 접촉점을 대조할 수 있다. 시연은 50 fps 카메라와 100 Hz 촉각을 같은 시계로 재생한다. 로컬에서는 **Open Workbench.command**로 같은 뷰어를 열고 `--monitor`로 실험 중 점별 힘을 기록한다. 제조사 소프트웨어는 심투리얼 대조용으로 보관했다. [실험 창과 재현 절차](protocol/WORKBENCH.ko.md) · [공간·힘·시각 검증](docs/media/monitor/audit.json) · [따뜻한 통 이송 점검 영상](docs/media/warm/transport.mp4)
 
-프로젝트 첫 화면에서 [깊은 파지 근접 시연](docs/media/grasp/contact.mp4)과 [얇은 캔의 두 파지 비교](docs/media/materials/grip-comparison.mp4)를 볼 수 있다. 브라우저에서 MuJoCo와 원본 PaXini 그래프를 함께 재생하거나 시점을 직접 선택할 수 있다. [설치 없이 촉각 보기](https://jhyeong687.github.io/so101-sensing-cost/#native-title) · [실험 중 계측 사용법](protocol/WORKBENCH.ko.md)
+프로젝트의 대표 시연은 [금속 캔을 가볍게 들어 올렸다가 내려놓고 더 단단히 잡는 15초 영상](docs/media/monitor/can-grasp.mp4)이다. 전체 동기화 기록이 먼저 열리고, 스킬북의 첫 관측은 25° 3D 시점의 양손 촉각이다. 금속 캔, 사각 통, 물 바이알 및 센서 점검 기록에서 화살표와 힘 곡선을 대조할 수 있다. [전체 동기화 기록](https://jhyeong687.github.io/so101-sensing-cost/#all-sensors) · [양쪽 손끝 느끼기](https://jhyeong687.github.io/so101-sensing-cost/#tactile) · [얇은 캔의 두 파지 비교](docs/media/materials/grip-comparison.mp4)
 
 ## 실행
 

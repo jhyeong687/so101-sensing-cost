@@ -66,9 +66,19 @@ def capture(bench, sample, sequence, terminal, feedback):
     frame = {"source": "mujoco-local", "sequence": sequence, "terminal": terminal,
                  "robot": robot, "t": robot["sim_t_s"], "feedback": feedback, "operator": operator,
                  "sensors": {cam: image_url(im) for cam, im in rgb.items()},
-                 "taxels_xyz_N": forces.round(5).tolist(), "taxels_N": forces[:, :, 2].round(5).tolist(),
-                 "normal_N": forces[:, :, 2].sum(axis=1).round(5).tolist()}
+                 "taxels_xyz_N": forces.tolist(), "taxels_N": forces[:, :, 2].tolist(),
+                 "normal_N": forces[:, :, 2].sum(axis=1).tolist()}
     frame["sensors"]["depth"] = image_url(colorize(depth, [.195, 2.], DEPTH_RAMP, invalid=(0, 0, 0)), "PNG")
+    if bench.operator_samples:
+        totals = []
+        with (bench.folder/"operator-tactile.jsonl").open("a") as archive:
+            for t, field in bench.operator_samples:
+                pads = [[[int(i)+1, *pad[i].tolist()] for i in np.flatnonzero(np.any(pad != 0, axis=1))]
+                        for pad in field]
+                archive.write(json.dumps({"t":t,"pads":pads},separators=(",",":"),allow_nan=False)+"\n")
+                totals.append({"t":t,"xyz_N":field.sum(axis=1).tolist()})
+        frame["tactile_segment"] = totals
+        bench.operator_samples.clear()
     frame["episode"] = bench.folder.name
     frame["thermal_t_s"]=operator["thermal_t_s"]
     frame["audio_interval_s"]=[round(frame["t"]-.25,5),frame["t"]]

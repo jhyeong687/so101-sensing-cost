@@ -57,13 +57,30 @@ class Experiment:
         self.last = None
         self.sequence = 0
         self.terminal = False
+        self.publish_board = True
         self.replays = {}
+        self.sample_streams = {}
     def replay_frame(self, request):
         i = request.get("index")
         trial = request.get("trial", "check")
         files = {"check": "trace.json", "deep": "grasp/trace.json"}
         if trial not in files:
             raise ValueError("Unknown replay")
+        if "sample" in request:
+            sample = request["sample"]
+            if trial not in self.sample_streams:
+                self.sample_streams[trial] = json.loads((ROOT/"docs/media/monitor"/(trial+".json")).read_text())
+            stream = self.sample_streams[trial]
+            if type(sample) is not int or not 0 <= sample < len(stream["rows"]):
+                raise ValueError("Unknown tactile sample")
+            pads = [[[0.,0.,0.] for _ in range(77)] for _ in range(2)]
+            for side, readings in enumerate(stream["rows"][sample]):
+                for point, *force in readings:
+                    pads[side][point-1]=force
+            t=stream["start_s"] + sample/stream["tactile_hz"]
+            with acquire_writer():
+                publish_pad("replay", sample, t, pads, trial)
+            return {"sample":sample,"t":t,"source":"simulation"}
         if trial not in self.replays:
             self.replays[trial] = json.loads((ROOT / "docs/media" / files[trial]).read_text())["frames"]
         frames = self.replays[trial]
@@ -85,10 +102,11 @@ class Experiment:
         parent.mkdir(parents=True, exist_ok=True)
         folder = Path(tempfile.mkdtemp(prefix="session-", dir=parent))
         key = EpisodeKey(2026120101, "thermal_only", "open", sample)
-        self.bench = Bench(key, folder)
+        self.bench = Bench(key, folder, record_tactile=True)
         self.book = Skillbook(self.bench, "C")
         self.sequence, self.terminal = 0, False
         self.sample = sample
+        self.publish_board = request.get("publish_board",True) is True
         (folder / "manifest.json").write_text(json.dumps({
             "purpose": "interactive local operator, development only", "real_hardware": False,
             "api_calls": 0, "seed": key.seed, "visibility": key.visibility, "spacing": key.spacing, "sample": sample,
@@ -120,7 +138,8 @@ class Experiment:
 
     def snapshot(self, feedback):
         self.last=capture(self.bench,self.sample,self.sequence,self.terminal,feedback)
-        publish_pad("live",self.sequence,self.last["t"],self.last["taxels_xyz_N"],self.last["episode"])
+        if self.publish_board:
+            publish_pad("live",self.sequence,self.last["t"],self.last["taxels_xyz_N"],self.last["episode"])
         log_alignment(self.bench,self.last)
         return self.last
 
@@ -147,7 +166,9 @@ class OperatorHandler(SimpleHTTPRequestHandler):
                 and self.headers.get("Origin", "http://" + host) == "http://" + host)
 
     def do_GET(self):
-        if self.path == "/api/status":
+        if self.path == "/api/status?simulation=1":
+            self.send_json({"live": True})
+        elif self.path == "/api/status":
             self.send_json({"vendor": {"available": vendor_available(), "url": VENDOR_URL,
                                        "virtual_board": virtual_board_status()}, "live": True})
         elif self.path == "/api/experiment":
