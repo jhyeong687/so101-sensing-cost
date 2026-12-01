@@ -1,0 +1,57 @@
+{
+  "source": "Original Hand_UI.py over a separate simulation-only high-speed board PTY. Independent of the PXSR 3D graph.",
+  "units": "N",
+  "checks": [
+    {
+      "time_s": 2.0,
+      "frame_index": 7,
+      "matched_components": 462,
+      "right_taxel_21_xyz_N": [
+        -0.7,
+        0.8,
+        2.0
+      ],
+      "board_resultant_xyz_N": [
+        [
+          -1.2,
+          -0.8,
+          4.1
+        ],
+        [
+          -1.3,
+          1.4,
+          3.6
+        ]
+      ],
+      "frame_bytes": 481,
+      "wire_sha256": "e5da5822eecd4883fb97b6ac6cdbb42ff664074575a0b5c13986344d569e1d71",
+      "source_sha256": "dc87b2365291bae04d3bfe1e569d83ed40fb3def342de841ee8fcc9b64bb160f"
+    },
+    {
+      "time_s": 4.5,
+      "frame_index": 17,
+      "matched_components": 462,
+      "right_taxel_21_xyz_N": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "board_resultant_xyz_N": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "frame_bytes": 481,
+      "wire_sha256": "119aad7a3f9c43cd170c4881da782f93fa308588a3a83e0e7085ad83d061340f",
+      "source_sha256": "ddda9368bda13eb75d0115d21fa5660e5b21324768c3876107df838fae21d8d9"
+    }
+  ],
+  "vendor_source_sha256": "a447f49a6521ca5711d0b3ea4f21bfe446232190f28d107ebca9da4119813cb0"
+}

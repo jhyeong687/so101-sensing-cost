@@ -1,0 +1,28 @@
+#!/usr/bin/env python3
+"""Advertise only the MuJoCo PTY to this viewer's serialport Linux discovery."""
+import json
+import os
+from pathlib import Path
+import sys
+
+if sys.argv[1:] != ["info", "-e"]:
+    sys.exit(1)
+
+state = json.loads(Path(os.environ["PXSR_BOARD_STATE"]).read_text())
+if state.get("kind") != "simulated-only" or state.get("physical_devices_opened") != 0:
+    sys.exit(1)
+alias = Path("/tmp/ttyUSB-PXSR-SIM")
+device = Path(state["pty"])
+if not str(device).startswith("/dev/pts/") or not device.is_char_device():
+    sys.exit(1)
+if alias.is_symlink():
+    if alias.resolve() != device.resolve():
+        alias.unlink()
+elif alias.exists():
+    sys.exit(1)
+if not alias.is_symlink():
+    alias.symlink_to(device)
+print("P: /virtual/mujoco/ttyUSB-PXSR-SIM")
+print("N: ttyUSB-PXSR-SIM")
+print("E: DEVNAME=" + str(alias))
+print("E: ID_VENDOR_ENC=MuJoCo simulation")

@@ -11,6 +11,29 @@ let clockId=0, playing=false, startedAt=0, playbackOrigin=0;
 let liveReady=false, busy=false, statusOnline=false, currentSample=null;
 let cursorTask=Promise.resolve(), cursorTimer, pendingCursor=null;
 let cursorWritten=null, retryStatusTimer, checkingStatus=false;
+let referencePacket=null;
+function showReference(){
+  if(!isLocal||!current)return;
+  id("wire-receipt").hidden=false;
+  const packet=referencePacket;
+  const same=packet?.source_match===true && packet.mode===mode && Number.isFinite(packet.t)
+    && Math.abs(packet.t-current.t)<.0001 && packet.sequence===(mode==="live"?liveSnapshot?.sequence:frameIndex);
+  const side=Number(id("side").value),idx=Number(id("taxel").value)-1;
+  const xyz=same?packet.forces_N?.[side]?.[idx]:null;
+  id("wire-state").textContent=same?"가상 보드 수신 확인 · "+num(packet.t,2)+" s":"선택한 시점의 수신을 기다립니다.";
+  id("wire-point").textContent=xyz?(side===0?"왼쪽":"오른쪽")+" #"+(idx+1):"";
+  id("wire-forces").textContent=xyz?xyz.map(n=>signed(n,1)).join(" / ")+" N":"";
+}
+async function pollReference(){
+  if(!document.hidden) {
+    try {
+      const res=await fetch("/api/reference",{cache:"no-store"});
+      referencePacket=res.ok?await res.json():null;
+    }catch{referencePacket=null;}
+    showReference();
+  }
+  setTimeout(pollReference,400);
+}
 function queueCursor(i){
   if(!isLocal||!statusOnline||mode!=="replay"||busy)return;
   pendingCursor=i;
@@ -73,6 +96,7 @@ function makeDots(){
 }
 function inspect(){
   if(!current||!points.length)return;
+  showReference();
   const side=Number(id("side").value),taxel=Number(id("taxel").value);
   if(!Number.isInteger(taxel)||taxel<1||taxel>77) {
     id("sample-id").textContent="1부터 77까지의 측정점 번호를 입력하세요.";id("axis-rows").replaceChildren();return;
@@ -291,3 +315,4 @@ async function loadReplay() {
   }catch(e){message("기록을 불러올 수 없습니다 · "+e.message);}
 }
 loadReplay();
+if(isLocal)pollReference();

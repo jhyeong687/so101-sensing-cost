@@ -6,6 +6,10 @@ if [[ -x "$viewer" ]]; then
   mkdir -p runs/operator
   "$viewer" > runs/operator/viewer-launch.log 2>&1 &
 fi
+if [[ -f local/vendor-reference/Hand_UI.py ]]; then
+  mkdir -p runs/operator
+  tools/vendor-viewer/start_reference.sh > runs/operator/reference-launch.log 2>&1 &
+fi
 workbench_url="http://127.0.0.1:18766"
 ready() {
   curl -fsS --max-time 2 "$workbench_url/api/status" | grep -q '18767/vnc.html'

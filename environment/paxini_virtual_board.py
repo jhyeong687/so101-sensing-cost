@@ -105,7 +105,8 @@ class Board:
     def read(self, address, size):
         regions = [(0, b"MUJOCO-SIM-1.0 \x00"), (0x10, bytes([0x11,0,0,0])),
                    (0x16, bytes([self.mask, int(self.streaming)])), (0x23, b"\x00")]
-        counts = bytearray(56)
+        # CP count region also includes the optional palm slots at 0x0066–0x0073.
+        counts = bytearray(68)
         for slot in SLOTS:
             struct.pack_into("<H", counts, slot*2, 77)
         regions.append((0x30, counts))

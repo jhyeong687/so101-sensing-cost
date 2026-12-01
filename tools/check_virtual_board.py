@@ -52,6 +52,7 @@ def main():
                 response(fd,"55 AA 00 03 10 00 04 00 EA", bytes([0x11,0,0,0]))
                 counts = struct.pack("<28H", *[77 if i in (0,4) else 0 for i in range(28)])
                 response(fd,"55 AA 00 03 30 00 38 00 96",counts)
+                response(fd,"55 AA 00 03 30 00 44 00 8A",counts+bytes(12))
                 response(fd,"55 AA 00 10 16 00 01 00 03 D7",b"\0")
                 response(fd,"55 AA 00 10 17 00 01 00 01 D8",b"\0")
                 for phase in ("live","replay"):

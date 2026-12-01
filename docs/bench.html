@@ -37,6 +37,12 @@
       <iframe id="vendor-frame" title="이 컴퓨터에서 실행 중인 실제 PaXini PXSR-GEN3 소프트웨어 세션" allowfullscreen hidden></iframe></div>
       <div class="vendor-footer"><p id="vendor-info">제조사 창의 COM 포트와 연결 상태는 로컬 앱에서 확인합니다.</p><div><button id="check-vendor" hidden>연결 다시 확인</button><a id="vendor-tab" hidden target="_blank" rel="noopener">제조사 창 크게 열기 ↗</a></div></div>
       <p class="clock-note">실물 센서 시각과 MuJoCo 시각은 독립적입니다. 두 창의 하중과 타임스탬프는 각각의 출처에서 읽습니다.</p>
+      <div class="wire-receipt" id="wire-receipt" hidden>
+        <h3>제조사 보드 예제 수신값</h3>
+        <p id="wire-state" role="status">가상 직렬 포트의 프레임을 기다립니다.</p>
+        <p><span id="wire-point"></span> <strong id="wire-forces"></strong></p>
+        <small>별도 가상 포트에서 Hand_UI.py가 읽은 Fx · Fy · Fz (N). 위 3D 앱의 그래프와 수신 경로가 다릅니다.</small>
+      </div>
     </section>
   </div>
 
@@ -44,7 +50,7 @@
     <div class="inspect-grid"><div class="pad-preview"><svg id="dots" viewBox="-17 -33 34 38" role="img" aria-label="실측 좌표에 배치한 77개 측정점. 점을 눌러 선택할 수 있습니다."></svg><span id="selected-xyz" class="mono">—</span></div>
     <div class="codec"><p id="sample-id">가상 패드의 측정점을 선택하세요.</p><table><thead><tr><th>축</th><th>시뮬레이션 (N)</th><th>보드 형식 환산 (N)</th><th>1바이트</th></tr></thead><tbody id="axis-rows"></tbody></table><p>양쪽 가상 패드의 기준 모델은 PX6AX-GEN3-CP-M3025-Core(품번 PXSR-STDCP03B)입니다. 가상 측정값을 0.1 N 간격으로 반올림합니다. Fx·Fy는 부호 있는 바이트, Fz는 압축이 양수인 부호 없는 바이트입니다. 양쪽 패드가 서로 마주 보므로 같은 번호는 각각의 패드 좌표계에서 찾습니다.</p></div></div>
     <div class="audit"><h3>원본 Hand_UI 복호화 대조</h3><dl><div><dt>대조한 3축 벡터</dt><dd>69,300개</dd></div><div><dt>원본과 다른 복호화 성분</dt><dd>0개</dd></div><div><dt>0.1 N 양자화 최대 오차</dt><dd>0.04999 N</dd></div></dl><p>100 Hz 원본의 점당 최대 압축력은 2.876 N이었고 4 Hz 표시 프레임에서는 1.953 N이었습니다. 위 검사는 이 시뮬레이션 기록과 제공된 원본 Hand_UI의 바이트 해석을 대조한 결과입니다.</p></div>
-    <div class="evidence-links"><a href="media/paxini-alignment.json">좌표·부호 검증 JSON ↗</a><a href="https://github.com/jhyeong687/so101-sensing-cost/blob/main/protocol/PAXINI.ko.md">제조사 규격과 보정 절차 ↗</a><a href="index.html#tactile">3축 촉각 확대 보기 ↗</a></div>
+    <div class="evidence-links"><a href="media/paxini-alignment.json">좌표·부호 검증 JSON ↗</a><a href="media/paxini-readback.json">2.00초·4.50초 제조사 예제 수신값 ↗</a><a href="https://github.com/jhyeong687/so101-sensing-cost/blob/main/protocol/PAXINI.ko.md">제조사 규격과 보정 절차 ↗</a><a href="index.html#tactile">3축 촉각 확대 보기 ↗</a></div>
   </section>
 </main>
 <footer><div class="wrap"><a class="brand" href="index.html">The Cost of Looking Again</a><a href="index.html#skillbook">스킬북으로 돌아가기 ↗</a></div></footer>

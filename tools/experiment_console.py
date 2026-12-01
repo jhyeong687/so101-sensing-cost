@@ -3,6 +3,7 @@ import argparse
 import base64
 from concurrent.futures import Future
 from functools import partial
+from hashlib import sha256
 from http.client import HTTPConnection
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from io import BytesIO
@@ -11,6 +12,7 @@ from pathlib import Path
 from queue import Empty, Queue
 import sys
 import tempfile
+import time
 from threading import Thread
 from urllib.parse import urlsplit
 
@@ -177,6 +179,18 @@ class OperatorHandler(SimpleHTTPRequestHandler):
         if self.path == "/api/status":
             self.send_json({"vendor": {"available": vendor_available(), "url": VENDOR_URL,
                                        "virtual_board": virtual_board_status()}, "live": True})
+        elif self.path == "/api/reference":
+            path = ROOT / "local/vendor-software/viewer-status/reference.json"
+            try:
+                reference = json.loads(path.read_bytes())
+                if time.time() - reference.get("service_seen_unix_s", 0) > 8:
+                    reference = None
+                elif reference.get("source_match"):
+                    feed = ROOT / "local/vendor-software/sim-feed/selected.json"
+                    reference["source_match"] = sha256(feed.read_bytes()).hexdigest() == reference.get("source_sha256")
+            except (OSError, ValueError):
+                reference = None
+            self.send_json(reference)
         else:
             if self.path == "/":
                 self.path = "/bench.html"
