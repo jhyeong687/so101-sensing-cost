@@ -8,20 +8,22 @@
   <title>Sensor Skillbook · SO-ARM101</title>
   <meta property="og:title" content="Sensor Skillbook">
   <meta property="og:description" content="Selective Sensing and API Cost in Robot Manipulation · SO-ARM101 연구와 센서별 스킬 탐색과 동기화 기록">
-  <meta property="og:image" content="https://jhyeong687.github.io/so101-sensing-cost/media/monitor/can-poster.webp">
+  <meta property="og:image" content="https://jhyeong687.github.io/so101-sensing-cost/media/lab-tasks/warming.webp">
   <link rel="stylesheet" href="style.css?v=solver-motion">
   <link rel="stylesheet" href="materials.css?v=solver-motion">
   <script src="tactile.js?v=solver-motion" defer></script>
   <script src="replay-plots.js?v=solver-motion" defer></script>
   <script src="skillbook.js?v=solver-motion" defer></script>
-  <script src="force-field.js?v=solver-motion" defer></script><script src="replay-media.js?v=solver-motion" defer></script><script src="materials.js?v=solver-motion" defer></script>
+  <script src="force-field.js?v=solver-motion" defer></script><script src="replay-media.js?v=task-demos" defer></script><script src="materials.js?v=solver-motion" defer></script>
   <script src="app.js?v=solver-motion" defer></script>
+  <link rel="stylesheet" href="task-demos.css?v=lab">
+  <script src="task-demos.js?v=lab" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">본문으로 이동</a>
 <header class="mast"><div class="wrap mast-in">
   <a class="brand" href="#top" aria-label="SO-ARM101 프로젝트 홈">SO-ARM101</a>
-  <nav aria-label="주요 메뉴"><a href="#all-sensors" aria-label="연구자용 전체 동기화 기록"><span class="full-nav">전체 동기화 기록</span><span class="short-nav">전체 기록</span></a><a href="#materials" aria-label="시료 비교"><span class="full-nav">시료 비교</span><span class="short-nav">시료</span></a><a href="#native-title" aria-label="촉각 시연"><span class="full-nav">촉각 시연</span><span class="short-nav">시연</span></a><a href="#protocol" aria-label="실험 설계"><span class="full-nav">실험 설계</span><span class="short-nav">설계</span></a><a class="github" href="https://github.com/jhyeong687/so101-sensing-cost">GitHub <span aria-hidden="true">↗</span></a></nav>
+  <nav aria-label="주요 메뉴"><a href="#all-sensors" aria-label="연구자용 전체 동기화 기록"><span class="full-nav">전체 동기화 기록</span><span class="short-nav">전체 기록</span></a><a href="#demos" aria-label="작업 시연">작업 시연</a><a href="#materials" aria-label="시료 비교"><span class="full-nav">시료 비교</span><span class="short-nav">시료</span></a><a href="#protocol" aria-label="실험 설계"><span class="full-nav">실험 설계</span><span class="short-nav">설계</span></a><a class="github" href="https://github.com/jhyeong687/so101-sensing-cost">GitHub <span aria-hidden="true">↗</span></a></nav>
 </div></header>
 <main id="main">
 <section class="hero wrap" id="top">
@@ -29,9 +31,27 @@
     <h1 lang="en">Sensor <br>Skillbook</h1>
     <p class="research-subtitle" lang="en">Selective Sensing and API Cost in Robot Manipulation</p>
     <p class="lead">모든 센서를 매번 보내는 로봇의 작업 성공률을 유지하면서, 한 작업에 쓰는 총 API 비용을 얼마나 줄일 수 있을까?</p>
-    <div class="hero-actions"><a class="button lime" href="#all-sensors">전체 동기화 기록 보기</a><a class="button quiet" href="#native-title">촉각 시연 보기</a></div>
+    <div class="hero-actions"><a class="button lime" href="#all-sensors">전체 동기화 기록 보기</a><a class="button quiet" href="#demos">작업 시연 보기</a></div>
   </div>
-  <figure class="hero-art"><video controls playsinline preload="none" poster="media/monitor/can-poster.webp?v=solver-motion" aria-label="금속 캔을 들어 올리고 다시 눌러 보는 15초 시연과 양쪽 패드 접촉력"><source src="media/monitor/can-grasp.mp4?v=solver-motion" type="video/mp4"></video><figcaption><span>얇은 금속 캔 · 15초 파지</span><span>MuJoCo · 양쪽 패드 접촉력</span></figcaption></figure>
+  <section class="task-board" id="demos" aria-label="작업 시연">
+    <div class="task-options" role="group" aria-label="로봇 작업">
+      <button type="button" data-task="thermal_strip" aria-pressed="true">온도 조건부 시험지</button>
+      <button type="button" data-task="dropper" aria-pressed="false">스포이드 분주</button>
+      <button type="button" data-task="can" aria-pressed="false">금속 캔 파지</button>
+    </div>
+    <div class="task-brief">
+      <p id="task-command">용액이 34 °C에 도달하면 시험지를 담갔다가 꺼내 줘. 12초까지 도달하지 않으면 기다린 뒤 완료해 줘.</p>
+      <div class="task-cases" id="task-cases" role="group" aria-label="같은 지시의 두 온도 조건">
+        <button type="button" data-case="warming" aria-pressed="true">34 °C 도달</button>
+        <button type="button" data-case="below" aria-pressed="false">12초까지 미도달</button>
+      </div>
+    </div>
+    <div class="task-video"><video id="task-film" controls playsinline preload="none" poster="media/lab-tasks/warming.webp" aria-label="용액이 34 °C에 도달해 시험지를 담그는 MuJoCo 시연"><source src="media/lab-tasks/warming.mp4" type="video/mp4"></video></div>
+    <div class="task-result"><strong id="task-result">3.75초 · 열화상 34.35 °C에서 진행 결정</strong><a id="task-data" href="media/lab-tasks/warming.json" download>계측 JSON</a></div>
+    <p class="task-now" id="task-now" hidden></p>
+    <div class="task-moments" id="task-moments" aria-label="영상 시점 이동"></div>
+    <p class="task-provenance">MuJoCo 예시 실행 · <a href="https://github.com/jhyeong687/so101-sensing-cost/blob/main/protocol/LAB-TASKS.ko.md">작업 설계와 실물 교정</a></p>
+  </section>
 </section>
 <div class="wrap"><dl class="spec-strip">
 <div><dt>로봇</dt><dd>SO-ARM101</dd></div><div><dt>계획·관측·완료 판단</dt><dd>GPT-6.2 Astra</dd></div><div><dt>추론 강도</dt><dd>xhigh</dd></div><div><dt>비용 집계</dt><dd>에피소드 전체</dd></div>
@@ -112,8 +132,13 @@
 
 <section class="wrap native-report" aria-labelledby="native-title">
   <div class="section-head"><div><h2 id="native-title">그리퍼 촉각 모니터</h2></div><p>그리퍼가 통을 잡는 순간, 양쪽 패드에서 어느 점이 얼마나 눌리는지 보세요. 카메라는 초당 50장, 접촉력은 초당 100회 기록했습니다. 메뉴에서 MuJoCo 접촉점을 고르면 측정점에 힘을 나누기 전의 위치를 확인할 수 있습니다.</p></div>
-  <iframe id="paired-monitor" src="bench.html?embedded=1&amp;v=solver-motion" title="그리퍼와 양쪽 패드의 동기화 기록" loading="lazy"></iframe>
-  <a class="button quiet" href="bench.html">전체 화면에서 측정점 보기</a>
+  <div class="contact-actions">
+    <a class="button quiet" href="bench.html">촉각 모니터 열기</a>
+  </div>
+  <details class="monitor-disclosure" id="monitor-disclosure">
+    <summary>페이지 안에서 촉각 세부 기록 보기</summary>
+    <iframe id="paired-monitor" src="bench.html?embedded=1&amp;v=solver-motion" title="그리퍼와 양쪽 패드의 동기화 기록" loading="lazy"></iframe>
+  </details>
   <details class="contact-compare" id="contact-comparison">
     <summary>패드 가운데에도 힘이 걸릴까?</summary>
     <p>위 모니터의 사각 통과 물 바이알을 들어 올린 3.00초를 비교합니다. 밝게 표시한 가운데 구간은 패드 좌표의 Y 9–20 mm입니다.</p>

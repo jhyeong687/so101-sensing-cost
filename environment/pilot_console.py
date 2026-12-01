@@ -11,6 +11,7 @@ from PIL import Image
 
 from bench_capture import colorize, DEPTH_RAMP, THERMAL_RAMP
 from can_shell import CanShell
+from lab_tasks import ThermalStrip, lab_scene
 from kinematics import solve_ik, set_jaw_gap, tcp_pose
 from pilot import EpisodeKey, GOAL, HANDLING_RULE, SAMPLES, SPACING, VISIBILITY, mission, reset, terminal_grade
 from sensors import AUDIO_HZ, CALIBRATION, POINTS_M, SUBPAGE_HZ, AudioMic, CameraRig, ThermalCamera, read_taxels
@@ -21,14 +22,22 @@ CAMERAS = {"rgb_left": "rgb_scene_left", "rgb_right": "rgb_scene_right", "wrist_
 
 
 class Bench:
-    def __init__(self, key, folder, record_tactile=False):
-        self.model, self.data = reset(key)
-        self.mission = mission(key)
+    def __init__(self, key, folder, record_tactile=False, task=None, thermal_profile="warming"):
+        self.lab = None
+        if task is None:
+            self.model, self.data = reset(key)
+            self.mission = mission(key)
+            surface_overrides = self.mission.surface_overrides
+        else:
+            self.model, self.data, self.lab = lab_scene(task, thermal_profile)
+            surface_overrides = None
         self.shell = CanShell(self.model)
         self.folder = folder
         self.camera = CameraRig(self.model)
         seeds = np.random.SeedSequence(key.seed).generate_state(2)
-        self.heat = ThermalCamera(self.model, seed=int(seeds[0]), surface_overrides=self.mission.surface_overrides)
+        self.heat = ThermalCamera(self.model, seed=int(seeds[0]), surface_overrides=surface_overrides)
+        if isinstance(self.lab, ThermalStrip):
+            self.lab.configure_thermal(self.heat)
         self.mic = AudioMic(self.model, seed=int(seeds[1]))
         self.hz = round(1 / self.model.opt.timestep)
         self.ring = np.zeros((round(.25 * self.hz), self.mic.count), dtype=np.float32)
@@ -66,6 +75,8 @@ class Bench:
         for _ in range(steps):
             mj.mj_step(self.model, self.data)
             mj.mj_forward(self.model, self.data)
+            if self.lab is not None:
+                self.lab.update(self.data)
             self.ring[self.steps % len(self.ring)] = self.mic.sample_step(self.data, self.shell.update(self.data))
             self.steps += 1
             if self.operator_samples is not None and self.steps % (self.hz // 100) == 0:
@@ -74,7 +85,9 @@ class Bench:
             page = int(np.floor(self.steps * SUBPAGE_HZ / self.hz + .5))
             deadline = int(np.floor(page * self.hz / SUBPAGE_HZ + .5))
             if page and self.steps == deadline:
-                self.heat.capture_subpage(self.data, (page - 1) % 2, self.shell.temperature_offsets())
+                offsets = (self.lab.thermal_offsets(self.data.time) if isinstance(self.lab,ThermalStrip)
+                           else self.shell.temperature_offsets())
+                self.heat.capture_subpage(self.data, (page - 1) % 2, offsets)
                 if page % 2 == 0:
                     self.last_thermal = self.heat.frame.copy()
                     self.thermal_t = self.data.time
@@ -92,7 +105,8 @@ class Bench:
                 raise ValueError("Terminal request takes no observations or motion")
             if op == "give_up":
                 return {"terminal": True, "success": False, "reason": "gave_up"}
-            ok, reason = terminal_grade(self.model, self.data, self.mission)
+            ok, reason = (self.lab.grade(self.data) if self.lab is not None
+                          else terminal_grade(self.model, self.data, self.mission))
             return {"terminal": True, "success": ok, "reason": reason}
         if op not in ("observe", "act"):
             raise ValueError("Expected observe, act, finish, or give_up")
@@ -156,6 +170,8 @@ class Bench:
                 elif s == "thermal":
                     pixels = colorize(self.last_thermal, [18, 38], THERMAL_RAMP)
                     sample.update(t_s=round(self.thermal_t, 5), scale_C=[18, 38])
+                    if isinstance(self.lab,ThermalStrip):
+                        sample["cup_surface_roi_median_C"] = self.lab.estimate(self.last_thermal)
                 elif s == "audio":
                     at = self.steps % len(self.ring)
                     wav = np.concatenate((self.ring[at:], self.ring[:at])).ravel()

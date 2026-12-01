@@ -5,6 +5,7 @@ from pathlib import Path
 import sys
 import tempfile
 
+from lab_tasks import TASKS
 from pilot import EpisodeKey, GOAL, LEGEND, SPACING, VISIBILITY
 from pilot_console import Bench, CHANNELS
 
@@ -18,8 +19,9 @@ ALL = list(CHANNELS)
 
 
 class Skillbook:
-    def __init__(self, bench, condition):
+    def __init__(self, bench, condition, task=None):
         self.bench, self.condition = bench, condition
+        self.task = task
         self.kit = None
         self.memory = []
 
@@ -35,6 +37,10 @@ class Skillbook:
                                "set_grip": {"gap_mm": "pad crown separation, 10.414 to 82.414"},
                                "observations": OBSERVATIONS,
                                "finish": "declare the final goal complete", "give_up": "end unsuccessfully"}}
+        if self.task:
+            packet["goal"], packet["fixture"] = TASKS[self.task]
+            packet.pop("indicator_legend")
+            packet.pop("handling_rule")
         if self.condition == "A":
             packet["initial"] = self.bench.execute({"op": "observe", "sensors": ALL})
         if self.condition == "B":
@@ -104,6 +110,9 @@ def main():
     parser.add_argument("--seed", type=int, default=20261201)
     parser.add_argument("--visibility", choices=VISIBILITY, default=VISIBILITY[0])
     parser.add_argument("--sample", choices=("fixture", "can", "vial"), default="fixture")
+    parser.add_argument("--task", choices=tuple(TASKS), help="Select an instrumented laboratory fixture")
+    parser.add_argument("--thermal-profile",choices=("warming","below"),default="warming",
+                        help="Researcher-only thermal condition for the same paper test")
     parser.add_argument("--spacing", choices=SPACING, default="open")
     parser.add_argument("--output-root", type=Path, default=Path("runs"))
     parser.add_argument("--monitor",action="store_true",help="Record operator-only 100 Hz tactile data and synchronized MuJoCo snapshots")
@@ -113,20 +122,21 @@ def main():
     args.output_root.mkdir(parents=True, exist_ok=True)
     folder = Path(tempfile.mkdtemp(prefix="episode-", dir=args.output_root)).resolve()
     monitor=args.monitor or args.paxini_monitor
-    bench = Bench(key, folder, record_tactile=monitor)
+    bench = Bench(key, folder, record_tactile=monitor,task=args.task,thermal_profile=args.thermal_profile)
     writer = None
     try:
         if monitor:
             from experiment_trace import FEED, acquire_writer, atomic_json, capture, log_alignment, publish_pad
             writer=acquire_writer()
             print("Operator monitor: http://127.0.0.1:18766/bench.html?follow=1",file=sys.stderr,flush=True)
-        book = Skillbook(bench, args.condition)
+        book = Skillbook(bench, args.condition,args.task)
         # Stored for the researcher; never sent in the greeting or a sensor packet.
         profile = (Path(__file__).resolve().parent / "gripper" / "profile.txt").read_text().strip()
         (folder / "manifest.json").write_text(json.dumps({
             "seed": args.seed, "visibility": args.visibility, "spacing": args.spacing,
             "condition": args.condition, "geometry_profile": profile,
-                "purpose": "local skillbook session", "sample": args.sample, "api_calls": 0,
+                "purpose": "local skillbook session", "sample": args.task or args.sample, "api_calls": 0,
+                "thermal_profile": args.thermal_profile if args.task=="thermal_strip" else None,
         }, indent=2) + "\n")
         with (folder / "turns.jsonl").open("x") as log:
             turn=0

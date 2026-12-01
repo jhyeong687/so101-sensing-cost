@@ -15,6 +15,7 @@
 | 자료 | 내용 |
 |---|---|
 | [연구 프로토콜](protocol/STUDY.ko.md) | 같은 지시에서 분기하는 네 장면, 네 전송 방식, 기억·시점 선택 보조 비교, 실패 포함 비용, 성공률 비열등성 |
+| [온도로 분기하는 시험지와 스포이드](protocol/LAB-TASKS.ko.md) | 같은 지시의 온도 도달·미도달, 접촉과 결과 확인, MuJoCo 예시 실행 |
 | [장비 선택과 실물 전환](protocol/HARDWARE.ko.md) | 센서 부품, 설치 좌표·시야, 음향과 열화상의 물리 가정, 실물 교정 절차 |
 | [PaXini GEN3 실물 자료 대조](protocol/PAXINI.ko.md) | 고속보드 자동 푸시, 77점 축 부호와 단위, 제조사 프로그램과 Windows 시연 |
 | [그리퍼](environment/GRIPPER.md) | 사선 턱·센서 창·톱니 랙, 개구 폭, 공개 형상과 정밀 CAD 프로필 |
@@ -28,7 +29,7 @@
 
 [그리퍼 촉각 모니터](https://jhyeong687.github.io/so101-sensing-cost/bench.html)에서 카메라를 바꾸거나 양쪽 패드의 힘 벡터와 MuJoCo 접촉점을 대조할 수 있다. 시연은 50 fps 카메라와 100 Hz 촉각을 같은 시계로 재생한다. 로컬에서는 **Open Workbench.command**로 같은 뷰어를 열고 `--monitor`로 실험 중 점별 힘을 기록한다. 제조사 소프트웨어는 심투리얼 대조용으로 보관했다. [실험 창과 재현 절차](protocol/WORKBENCH.ko.md) · [공간·힘·시각 검증](docs/media/monitor/audit.json) · [따뜻한 통 이송 점검 영상](docs/media/warm/transport.mp4)
 
-프로젝트의 대표 시연은 [금속 캔을 가볍게 들어 올렸다가 내려놓고 더 단단히 잡는 15초 영상](docs/media/monitor/can-grasp.mp4)이다. 전체 동기화 기록이 먼저 열리고, 스킬북의 첫 관측은 25° 3D 시점의 양손 촉각이다. 금속 캔, 사각 통, 물 바이알 및 센서 점검 기록에서 화살표와 힘 곡선을 대조할 수 있다. [전체 동기화 기록](https://jhyeong687.github.io/so101-sensing-cost/#all-sensors) · [양쪽 손끝 느끼기](https://jhyeong687.github.io/so101-sensing-cost/#tactile) · [얇은 캔의 두 파지 비교](docs/media/materials/grip-comparison.mp4)
+프로젝트 첫 화면에서 **34 °C 조건부 시험지**, **스포이드로 종이에 한 방울 놓기**, **15초 금속 캔 파지**를 고른다. 온도 조건에는 같은 지시를 준 도달·미도달 기록이 있다. 전체 동기화 기록에서는 캔 파지의 카메라·양손 촉각·열·소리를 함께 본다. [작업 시연](https://jhyeong687.github.io/so101-sensing-cost/#demos) · [전체 동기화 기록](https://jhyeong687.github.io/so101-sensing-cost/#all-sensors)
 
 ## 실행
 

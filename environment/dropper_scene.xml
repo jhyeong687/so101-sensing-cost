@@ -1,0 +1,31 @@
+<mujoco model="Metered water drop on paper">
+  <include file="so101.xml" />
+  <include file="rig.xml" />
+  <worldbody>
+    <body name="dropper_fixture" pos=".190 .046 0" euler="0 0 .2954">
+      <geom type="box" size=".040 .034 .003" pos="-.014 0 -.00463" rgba=".12 .17 .17 1" contype="1" conaffinity="6" />
+      <geom type="cylinder" size=".0038 .043" pos="-.043 0 .037" rgba=".22 .27 .28 1" contype="0" conaffinity="0" />
+      <geom type="box" size=".022 .004 .003" pos="-.021 0 .040" rgba=".31 .38 .37 1" contype="0" conaffinity="0" />
+      <geom type="cylinder" size=".0105 .017" pos="0 0 .044" rgba=".22 .53 .62 .94" contype="0" conaffinity="0" />
+      <geom type="cylinder" size=".008 .004" pos="0 0 .028" rgba=".24 .64 .71 1" contype="0" conaffinity="0" />
+      <geom type="cylinder" size=".0048 .0048" pos="0 0 .0258" rgba=".52 .79 .83 1" contype="0" conaffinity="0" />
+      <geom type="cylinder" size=".0025 .002" pos="0 0 .0195" rgba=".57 .82 .87 1" contype="0" conaffinity="0" />
+      <geom type="ellipsoid" size=".0105 .012 .015" pos="0 0 .063" rgba=".13 .42 .49 1" contype="0" conaffinity="0" />
+      <body name="button_n" pos="0 .014 .057">
+        <joint name="squeeze_n" type="slide" axis="0 -1 0" range="0 .007" stiffness="490" damping="2" />
+        <geom type="ellipsoid" name="button_n_skin" size=".008 .0048 .010" mass=".008" rgba=".25 .72 .76 1" contype="2" conaffinity="4" />
+      </body>
+      <body name="button_s" pos="0 -.014 .057">
+        <joint name="squeeze_s" type="slide" axis="0 1 0" range="0 .007" stiffness="490" damping="2" />
+        <geom type="ellipsoid" name="button_s_skin" size=".008 .0048 .010" mass=".008" rgba=".25 .72 .76 1" contype="2" conaffinity="4" />
+      </body>
+      <geom type="box" name="witness_paper" size=".019 .021 .00032" pos="0 0 .0012" rgba=".95 .91 .81 1" contype="1" conaffinity="2" />
+      <geom type="cylinder" size=".0055 .00006" pos="0 0 .00153" rgba=".74 .75 .66 1" contype="0" conaffinity="0" />
+      <geom name="drop_mark" type="cylinder" size=".0041 .00008" pos="0 0 .00161" rgba=".19 .55 .78 0" contype="0" conaffinity="0" />
+    </body>
+    <body name="droplet" pos=".190 .046 .019" gravcomp="1">
+      <freejoint name="drop" />
+      <geom name="water_drop" type="sphere" size=".002" mass=".00003351" rgba=".15 .61 .86 0" contype="2" conaffinity="1" />
+    </body>
+  </worldbody>
+</mujoco>

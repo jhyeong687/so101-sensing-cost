@@ -1,0 +1,27 @@
+<mujoco model="Paper wetting test">
+  <include file="so101.xml" />
+  <include file="rig.xml" />
+  <worldbody>
+    <body name="strip_cradle" pos=".190 .046 0" euler="0 0 .2954">
+      <geom type="box" size=".023 .025 .003" pos="0 0 -.0046" rgba=".13 .20 .21 1" contype="1" conaffinity="6" />
+      <geom type="box" size=".0035 .012 .017" pos=".011 0 .015" rgba=".29 .39 .39 1" contype="8" conaffinity="2" />
+      <geom type="box" size=".0035 .012 .017" pos="-.011 0 .015" rgba=".29 .39 .39 1" contype="8" conaffinity="2" />
+    </body>
+    <body name="strip" pos=".190 .046 .039" euler="0 0 .2954">
+      <freejoint />
+      <geom name="strip_tab" type="box" size=".013 .009 .0067" mass=".007" rgba=".95 .73 .31 1" contype="2" conaffinity="5" friction="1 .004 .0007" />
+      <geom name="test_paper" type="box" pos="0 0 -.0198" size=".0057 .00055 .0135" mass=".0003" rgba=".96 .93 .84 1" contype="2" conaffinity="1" />
+      <geom name="test_patch" type="box" pos="0 0 -.0298" size=".0058 .00057 .0031" rgba=".91 .86 .67 1" contype="0" conaffinity="0" mass="0" />
+      <geom type="box" pos="0 0 -.018" size=".0038 .00057 .0004" rgba=".38 .43 .40 1" contype="0" conaffinity="0" mass="0" />
+      <site name="paper_tip" pos="0 0 -.0333" size=".0005" group="4" />
+    </body>
+    <body name="test_cell" pos=".204 -.029 0">
+      <geom type="cylinder" size=".024 .003" pos="0 0 -.0045" rgba=".15 .24 .27 1" contype="1" conaffinity="14" />
+      <geom type="cylinder" name="sample_pool" size=".019 .004" pos="0 0 .0028" rgba=".21 .49 .62 .95" contype="0" conaffinity="0" />
+      <replicate count="32" euler="0 0 .19634954">
+        <geom type="box" size=".0013 .0021 .0065" pos=".0215 0 .0045" rgba=".48 .67 .68 1" contype="1" conaffinity="14" />
+      </replicate>
+      <site name="water_surface" pos="0 0 .0068" size=".0004" group="4" />
+    </body>
+  </worldbody>
+</mujoco>

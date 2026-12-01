@@ -1,0 +1,34 @@
+.task-board {min-width:0;border:1px solid var(--line);background:var(--panel)}
+.task-options {display:grid;grid-template-columns:1.35fr 1fr 1fr;border-bottom:1px solid var(--line)}
+.task-options button,.task-cases button,.task-moments button {font:inherit;background:transparent;color:var(--muted);border:0;border-radius:0;cursor:pointer}
+.task-options button {font-size:14px;font-weight:700;line-height:1.3;padding:12px 6px;min-height:45px;box-shadow:inset 0 -2px transparent}
+.task-options button+button {border-left:1px solid var(--line)}
+.task-options button[aria-pressed=true] {box-shadow:inset 0 -2px var(--lime);background:#223021;color:#e4f4ce}
+.task-options button:hover,.task-cases button:hover,.task-moments button:hover {color:var(--lime)}
+.task-brief {padding:13px 15px 12px}
+.task-brief p {color:#d8e2d8;font-size:15px;line-height:1.6}
+.task-cases {display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}
+.task-cases[hidden] {display:none}
+.task-cases button,.task-moments button {font-size:13px;border:1px solid var(--line);padding:5px 8px;min-height:32px}
+.task-cases button[aria-pressed=true] {color:#d5f3ae;border-color:#739051;background:#222e1e}
+.task-video {background:#101614}
+.task-video video {width:100%;aspect-ratio:1120 / 600;display:block;object-fit:contain}
+.task-result {display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:12px 15px 5px;font-size:14px}
+.task-result strong {color:#d4edb8;font-weight:650}
+.task-now {padding:4px 15px;color:#acbeb2;font:12px/1.5 var(--mono)}
+.task-result a {font-size:12px;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+.task-moments {display:flex;gap:6px;flex-wrap:wrap;padding:7px 15px 13px}
+.task-moments button span {font:11px var(--mono);color:#b6ca9f;margin-right:5px}
+.contact-actions {display:flex;justify-content:flex-start}
+.monitor-disclosure {margin-top:7px;border-block:1px solid var(--line)}
+.monitor-disclosure summary {cursor:pointer;padding-block:12px}
+.monitor-disclosure #paired-monitor {margin-block:0}
+@media(max-width:420px) {
+  .task-options button {font-size:12px}
+  .task-brief,.task-result,.task-moments,.task-now {padding-inline:10px}
+  .task-result {font-size:12px}
+  .task-brief p {font-size:14px}
+}
+
+.task-provenance {border-top:1px solid var(--line);padding:9px 15px;color:var(--muted);font-size:12px}
+.task-provenance a {text-decoration:underline;text-underline-offset:3px}
