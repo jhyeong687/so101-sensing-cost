@@ -1,0 +1,32 @@
+{
+  "source": "Operator-only check through the regular skillbook CLI on the simulated rig. The terminal decision retained the settled grip. No paid agent run or physical sensor.",
+  "condition": "C",
+  "seed": 2026120101,
+  "sequence": 6,
+  "simulation_time_s": 3.532,
+  "native_left_xyz_N": [
+    -0.6,
+    -0.1,
+    3.3
+  ],
+  "board_left_right_xyz_N": [
+    [
+      -0.6,
+      -0.1,
+      3.3
+    ],
+    [
+      -0.8,
+      0.2,
+      3.2
+    ]
+  ],
+  "mujoco_left_right_normal_N": [
+    3.30745,
+    3.15538
+  ],
+  "capture_sha256": "5961ee1f4fb651a6a89fdb855e62519b9e7280a3d4c040020799fa24e0d5a947",
+  "wire_sha256": "59ba7ac1703950e9d5b1713149575c682c5a33e0c0037191677aad143c0d79b5",
+  "source_sha256": "59ef04097d931334288160b722596df3d8c04b2d04fb2806eff30f241d2555fa",
+  "capture": "episode-live.webp"
+}
