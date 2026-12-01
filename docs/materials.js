@@ -5,10 +5,10 @@ async function loadMaterials(){
   const targets={force:get("mat-force-plot"),dent:get("mat-dent-plot"),wave:get("mat-wave-plot")};
   const state={trial:null,index:0,playing:false,sound:false,raf:0};
   const recordings=new Map();
-  let movie=null,field=null,paintField=null,selection=0;
+  let movie=null,field=null,paintField=null,paintThermal=null,selection=0;
   const extraTrials=[
     {id:"can-long", label:"금속 캔 · 15초", sample:"can", index:"media/materials/can-long.json", preview:5.5},
-    {id:"warming", label:"시험지 · 34 °C 도달", sample:"strip", preview:3.52},
+    {id:"warming", label:"시험지 · 34 °C 도달", sample:"strip", preview:3.77},
     {id:"below", label:"시험지 · 온도 미도달", sample:"strip", preview:11.77},
     {id:"dropper", label:"스포이드 분주", sample:"dropper", preview:1.86},
     {id:"transport", label:"따뜻한 통 이송", sample:"transport", preview:4.45},
@@ -27,9 +27,14 @@ async function loadMaterials(){
     video.playsInline=true;
     video.setAttribute("aria-label",trial.label+" 근접 영상");
     const fieldData=trial.rows?trial:json(trial.field_file||base+"field.json");
-    const [data]=await Promise.all([fieldData,loadReplayMovie(video,trial.movie||base+"motion.mp4")]);
+    const rgbFolder=trial.camera_atlas?"media/monitor/can-sensors/":base;
+    const [data,paintRgb]=await Promise.all([
+      fieldData,
+      loadThermalRgb(rgbFolder,trial.frames).catch(error=>{console.warn("Thermal RGB unavailable",error);return null;}),
+      loadReplayMovie(video,trial.movie||base+"motion.mp4"),
+    ]);
     if(data.rows.length!==(trial.series||trial.frames).length)throw new Error("Camera and sensor index mismatch");
-    return {video,data,trial};
+    return {video,data,trial,paintRgb};
   }
   const audio=new Audio();audio.preload="metadata";
   let cursors=[], sectorCells=[], sampleTime=0, sampleIndex=-1, comparisonScale={force:1,dent:.1,wave:0};
@@ -147,20 +152,42 @@ async function loadMaterials(){
     }
     return low;
   }
+  function setCamera(view){
+    const aligned=view==="thermal" && Boolean(paintThermal);
+    get("mat-body").dataset.camera=aligned?"thermal":"close";
+    for(const button of document.querySelectorAll("[data-material-view]")){
+      button.disabled=button.dataset.materialView==="thermal"&&!paintThermal;
+      button.setAttribute("aria-pressed",String(button.dataset.materialView===(aligned?"thermal":"close")));
+    }
+    get("mat-camera-title").textContent=aligned?"같은 시야 RGB":"작업 카메라";
+    get("mat-camera-source").textContent=aligned?"가상 RGB · 4 Hz":"근접 · 50 fps";
+    get("mat-camera-note").textContent=aligned
+      ?"RGB와 열화상은 고정된 열 센서 위치에서 같은 0.25초 시점을 보여줍니다."
+      :"근접 영상은 별도 카메라에서 50 fps로 재생됩니다. 열화상은 고정된 시야를 유지합니다.";
+    drawTime(sampleTime,true);
+  }
   function drawTime(t,force=false){
     const trial=state.trial;
     sampleTime=Math.min(duration(),Math.max(0,t));
     const frameIndex=sampleTime<trial.frames[0].t-1e-7?-1:lastAt(trial.frames,sampleTime);
     const frame=trial.frames[frameIndex];
+    const aligned=get("mat-body").dataset.camera==="thermal";
     if(force||frameIndex!==state.index){
       state.index=frameIndex;
       const available=Boolean(frame);
-      const note=get("mat-heat-note"),region=get("mat-cup-roi");
+      const note=get("mat-heat-note");
       const strip=trial.sample==="strip";
       const clear=Number.isFinite(frame?.cup_apparent_C);
       note.hidden=!strip||!available;
-      region.toggleAttribute("hidden",!strip||!available);
-      region.classList.toggle("obscured",!clear);
+      for(const id of ["mat-cup-roi","mat-rgb-roi"]){
+        const region=get(id);
+        region.toggleAttribute("hidden",!strip||!available||(id==="mat-rgb-roi"&&!aligned));
+        region.classList.toggle("obscured",!clear);
+      }
+      if(aligned){
+        paintThermal(get("mat-aligned-rgb"),frameIndex);
+        get("mat-image-time").textContent=available?displayTime(frame.thermal_t_s)+" s":"—";
+      }
       note.classList.toggle("obscured",!clear);
       note.textContent=clear?"현재 용액 표면 "+numTime(frame.cup_apparent_C)+" °C":"컵 가림 · 온도 판독 불가";
       get("mat-heat").hidden=!available;
@@ -174,7 +201,7 @@ async function loadMaterials(){
     const next=lastAt(series,sampleTime),sample=series[next];
     if(force||next!==sampleIndex){
       sampleIndex=next;
-      get("mat-image-time").textContent=displayTime(Math.floor(sample.t*50+1e-6)/50)+" s";
+      if(!aligned)get("mat-image-time").textContent=displayTime(Math.floor(sample.t*50+1e-6)/50)+" s";
       const pads=field.rows[next];
       paintField(pads,forceTotals(pads));
       get("mat-field-time").textContent=displayTime(sample.t)+" s";
@@ -254,7 +281,7 @@ async function loadMaterials(){
     catch {recordings.delete(entry.id);if(ticket===selection)get("mat-loading").textContent="시료 기록을 열 수 없습니다. 시료 이름을 눌러 다시 여세요.";return;}
     if(ticket!==selection)return;
     const {trial}=source;
-    movie=source.video;field=source.data;state.trial=trial;
+    movie=source.video;field=source.data;state.trial=trial;paintThermal=source.paintRgb;
     if(!trial.audio_in_movie)audio.src=trial.wav;
     const camera=get("mat-camera");
     camera.classList.toggle("mat-atlas",Boolean(trial.camera_atlas));
@@ -286,7 +313,7 @@ async function loadMaterials(){
     drawTraces();
     const peak=trial.series.reduce((best,f,i,all)=>Math.max(...f.pad_N)>Math.max(...all[best].pad_N)?i:best,0);
     const at=Math.min(duration(),trial.preview??(Number.isFinite(previous)?previous:trial.series[peak].t));
-    movie.currentTime=at;drawTime(at,true);
+    movie.currentTime=at;sampleTime=at;setCamera("thermal");
   }
   function seek(t) {
     if(!movie)return;
@@ -296,6 +323,9 @@ async function loadMaterials(){
     drawTime(t);
     syncSound(t);
   }
+  document.querySelectorAll("[data-material-view]").forEach(button=>{
+    button.addEventListener("click",()=>{if(movie)setCamera(button.dataset.materialView);});
+  });
   get("mat-time").addEventListener("input",()=>seek(Number(get("mat-time").value)));
   get("mat-evidence").addEventListener("click",()=>seek(state.trial.marks.trigger+.02));
   get("mat-dip").addEventListener("click",()=>seek(state.trial.marks.immersion+.65));

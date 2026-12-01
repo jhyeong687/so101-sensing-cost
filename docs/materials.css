@@ -49,9 +49,6 @@
 }
 
 .mat-heat-view {position:relative}
-#mat-cup-roi {position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
-#mat-cup-roi rect {fill:none;stroke:#f1ffd7;stroke-width:2}
-#mat-cup-roi.obscured rect {stroke:#ead3a5;stroke-dasharray:.55 .35}
 .mat-thermal-caption {display:flex;align-items:center;justify-content:space-between;gap:5px 10px;flex-wrap:wrap;padding:6px 10px;color:#bac9bb;font:11px var(--mono);background:#111915;border-top:1px solid #344037}
 .mat-cup-reading {color:#d3efab}
 .mat-cup-reading.obscured {color:#edd2a6}
@@ -63,3 +60,23 @@
   .mat-thermal-caption {font-size:9px;padding:5px}
   .mat-thermal-caption .mat-thermal-scale i {width:26px}
 }
+
+.mat-view-controls {
+  display:flex;align-items:center;gap:10px 16px;flex-wrap:wrap;
+  padding:8px 14px;border-bottom:1px solid var(--line);
+}
+.mat-view-controls .view-toggle {margin:0}
+.mat-view-controls p {color:var(--muted);font-size:12px}
+.mat-rgb-view {position:relative}
+#mat-aligned-rgb {display:none}
+#mat-body[data-camera="thermal"] .mat-rgb-view,
+#mat-body[data-camera="thermal"] .mat-heat-view {aspect-ratio:4/3;overflow:hidden}
+#mat-body[data-camera="thermal"] #mat-aligned-rgb {
+  display:block;position:absolute;inset:0;width:100%;height:100%;background:#0d1512;
+}
+#mat-body[data-camera="thermal"] #mat-heat,
+#mat-body[data-camera="thermal"] #mat-heat-empty {width:100%;height:100%}
+#mat-body[data-camera="thermal"] .mat-images figcaption > div {flex-wrap:wrap}
+.mat-roi {position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.mat-roi rect {fill:none;stroke:#f1ffd7;stroke-width:2}
+.mat-roi.obscured rect {stroke:#ead3a5;stroke-dasharray:.55 .35}

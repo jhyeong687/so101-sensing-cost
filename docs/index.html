@@ -9,15 +9,15 @@
   <meta property="og:title" content="Sensor Skillbook">
   <meta property="og:description" content="Selective Sensing and API Cost in Robot Manipulation · SO-ARM101 연구와 센서별 스킬 탐색과 동기화 기록">
   <meta property="og:image" content="https://jhyeong687.github.io/so101-sensing-cost/media/lab-tasks/warming.webp">
-  <link rel="stylesheet" href="style.css?v=solver-motion">
-  <link rel="stylesheet" href="materials.css?v=cup-thermal">
+  <link rel="stylesheet" href="style.css?v=aligned-heat">
+  <link rel="stylesheet" href="materials.css?v=aligned-heat">
   <script src="tactile.js?v=solver-motion" defer></script>
   <script src="replay-plots.js?v=solver-motion" defer></script>
-  <script src="skillbook.js?v=solver-motion" defer></script>
-  <script src="force-field.js?v=solver-motion" defer></script><script src="replay-media.js?v=task-demos" defer></script><script src="materials.js?v=thermal-panel" defer></script>
-  <script src="app.js?v=solver-motion" defer></script>
+  <script src="skillbook.js?v=aligned-heat" defer></script>
+  <script src="force-field.js?v=solver-motion" defer></script><script src="replay-media.js?v=aligned-heat" defer></script><script src="materials.js?v=aligned-heat" defer></script>
+  <script src="app.js?v=aligned-heat" defer></script>
   <link rel="stylesheet" href="task-demos.css?v=lab">
-  <script src="task-demos.js?v=lab" defer></script>
+  <script src="task-demos.js?v=aligned-heat" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">본문으로 이동</a>
@@ -47,7 +47,7 @@
       </div>
     </div>
     <div class="task-video"><video id="task-film" controls playsinline preload="none" poster="media/lab-tasks/warming.webp" aria-label="용액이 34 °C에 도달해 시험지를 담그는 MuJoCo 시연"><source src="media/lab-tasks/warming.mp4" type="video/mp4"></video></div>
-    <div class="task-result"><strong id="task-result">3.75초 · 열화상 34.35 °C에서 진행 결정</strong><a id="task-data" href="media/lab-tasks/warming.json" download>계측 JSON</a></div>
+    <div class="task-result"><strong id="task-result">4.00초 · 열화상 34.30 °C에서 진행 결정</strong><a id="task-data" href="media/lab-tasks/warming.json" download>계측 JSON</a></div>
     <p class="task-now" id="task-now" hidden></p>
     <div class="task-moments" id="task-moments" aria-label="영상 시점 이동"></div>
     <p class="task-provenance">MuJoCo 예시 실행 · <a href="https://github.com/jhyeong687/so101-sensing-cost/blob/main/protocol/LAB-TASKS.ko.md">작업 설계와 실물 교정</a></p>
@@ -86,13 +86,13 @@
     <div class="evidence-column"><div class="skill-heading"><span id="selected-id">feel_contact</span><h3 id="skill-title">양쪽 손끝 느끼기</h3><p id="skill-desc">양쪽 패드의 접촉 위치와 힘을 확인합니다.</p></div>
     <div class="readouts">
       <article class="readout camera-card">
-        <div class="card-heading"><h3>카메라</h3><span id="view-id" class="mono">GRIP / CLOSE</span></div>
-        <figure class="cam-frame"><div class="skill-crop"><video id="skill-camera" preload="metadata" muted playsinline aria-label="선택한 MuJoCo 카메라의 현재 프레임"></video></div><span id="depth-empty" class="depth-empty" hidden>유효한 깊이 픽셀 없음 · 0%</span></figure>
-        <div class="view-toggle" aria-label="카메라 선택"><button data-view="close" aria-pressed="true">접촉 확대</button><button data-view="rgb_left" aria-pressed="false">좌 RGB</button><button data-view="rgb_right" aria-pressed="false">우 RGB</button><button data-view="wrist_rgb" aria-pressed="false">손목 RGB</button><button data-view="depth" aria-pressed="false">손목 깊이</button></div>
+        <div class="card-heading"><h3 id="camera-title">열화상과 같은 시야 RGB</h3><span id="view-id" class="mono">—</span></div>
+        <figure class="cam-frame"><div class="skill-crop"><video id="skill-camera" preload="metadata" muted playsinline aria-label="선택한 MuJoCo 카메라의 현재 프레임"></video></div><canvas id="aligned-camera" width="384" height="288" role="img" aria-label="열 센서와 같은 고정 시야의 가상 RGB"></canvas><span id="depth-empty" class="depth-empty" hidden>유효한 깊이 픽셀 없음 · 0%</span></figure>
+        <div class="view-toggle" aria-label="카메라 선택"><button data-view="thermal_rgb" aria-pressed="true">열화상과 같은 시야</button><button data-view="close" aria-pressed="false">접촉 확대</button><button data-view="rgb_left" aria-pressed="false">좌 RGB</button><button data-view="rgb_right" aria-pressed="false">우 RGB</button><button data-view="wrist_rgb" aria-pressed="false">손목 RGB</button><button data-view="depth" aria-pressed="false">손목 깊이</button></div>
         <p class="read-note" id="camera-note">양쪽 손끝과 캔의 접촉 확대.</p>
       </article>
       <article class="readout thermo-card">
-        <div class="card-heading"><h3>열화상</h3><span class="mono">MLX90640</span></div>
+        <div class="card-heading"><h3>고정 열화상</h3><span class="mono">MLX90640</span></div>
         <div class="thermal-body"><canvas id="thermal" width="32" height="24" aria-label="32×24 온도 픽셀 배열의 시간별 시뮬레이션"></canvas></div>
         <div class="color-scale"><span id="temp-lo">—</span><i></i><span id="temp-hi">—</span></div>
         <p class="read-note"><span id="thermal-time"></span> · 현재 픽셀 범위 <strong id="therm-range">—</strong></p>
@@ -153,12 +153,13 @@
 <section class="section wrap materials" id="materials" aria-labelledby="mat-title">
   <div class="section-head"><div><h2 id="mat-title">작업별 센서 계측</h2></div><p>파지·분주·시험지 검사·이송을 골라 카메라, 양쪽 촉각, 열화상과 소리를 같은 시간축에서 확인하세요.</p></div>
   <details class="material-film"><summary>약한 파지와 강한 파지를 영상으로 비교</summary><video controls playsinline preload="none" poster="media/materials/grip-poster.webp?v=solver-motion" aria-label="얇은 캔 두 파지 조건의 압축력과 잔류 변형 비교"><source src="media/materials/grip-comparison.mp4?v=solver-motion" type="video/mp4"></video></details>
-  <div class="materials-console"><header class="mat-top"><div id="mat-trials" class="mat-tabs" role="group" aria-label="계측 기록 선택"></div><span class="mono" id="mat-source">50 fps · 촉각 100 Hz · 열 4 Hz</span></header>
+  <div class="materials-console"><header class="mat-top"><div id="mat-trials" class="mat-tabs" role="group" aria-label="계측 기록 선택"></div><span class="mono" id="mat-source">근접 RGB 50 fps · 촉각 100 Hz · 열 4 Hz</span></header>
     <p id="mat-loading" role="status">시료 기록을 읽는 중입니다.</p>
     <div id="mat-body" hidden>
-      <div class="mat-images"><figure><figcaption><div><b>작업 카메라</b><small>연구자 근접 카메라</small></div><span id="mat-image-time"></span></figcaption><div id="mat-camera"></div></figure><figure><figcaption><div><b>표면 열 분포</b><small>MLX90640 · 32 × 24</small></div><span id="mat-heat-time"></span></figcaption><div class="mat-heat-view">
+      <div class="mat-view-controls"><div class="view-toggle" role="group" aria-label="작업 카메라 선택"><button type="button" data-material-view="thermal" aria-pressed="true">열화상과 같은 시야</button><button type="button" data-material-view="close" aria-pressed="false">작업 근접 영상</button></div><p id="mat-camera-note"></p></div>
+      <div class="mat-images"><figure><figcaption><div><b id="mat-camera-title">같은 시야 RGB</b><small id="mat-camera-source">고정 · 4 Hz</small></div><span id="mat-image-time"></span></figcaption><div class="mat-rgb-view"><div id="mat-camera"></div><canvas id="mat-aligned-rgb" width="384" height="288" role="img" aria-label="열 센서와 같은 고정 시야의 가상 RGB"></canvas><svg class="mat-roi" id="mat-rgb-roi" viewBox="0 0 32 24" aria-hidden="true" hidden><rect x="14" y="10" width="4" height="4" vector-effect="non-scaling-stroke"/></svg></div></figure><figure><figcaption><div><b>고정 열화상</b><small>MLX90640 · 32 × 24</small></div><span id="mat-heat-time"></span></figcaption><div class="mat-heat-view">
           <img id="mat-heat" alt="기록된 32×24 가상 열화상">
-          <svg id="mat-cup-roi" viewBox="0 0 32 24" aria-hidden="true" hidden><rect x="14" y="10" width="4" height="4" vector-effect="non-scaling-stroke"/></svg>
+          <svg class="mat-roi" id="mat-cup-roi" viewBox="0 0 32 24" aria-hidden="true" hidden><rect x="14" y="10" width="4" height="4" vector-effect="non-scaling-stroke"/></svg>
           <p id="mat-heat-empty" hidden>첫 열화상 대기</p>
         </div><div class="mat-thermal-caption"><span class="mat-cup-reading" id="mat-heat-note" hidden></span><span class="mat-thermal-scale" aria-label="열화상의 고정 온도 눈금, 18에서 38도">18 °C <i></i> 38 °C</span><span id="mat-temp"></span></div></figure>
         <figure><figcaption><div><b>양쪽 촉각 패드</b><small>같은 표면 방향 · 77점 × 2 · 6 mm/N</small></div><span id="mat-field-time"></span></figcaption><svg id="mat-field" viewBox="0 0 600 310" role="img" aria-label="현재 시료를 잡는 양쪽 측정점의 힘 벡터"></svg></figure></div>

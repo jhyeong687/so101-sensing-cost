@@ -118,17 +118,15 @@ class ThermalStrip:
 
 def lab_scene(name, profile):
     scene = "dropper" if name == "dropper" else "test_strip"
-    model = mj.MjModel.from_xml_path(str(Path(__file__).with_name(scene+"_scene.xml")))
+    spec = mj.MjSpec.from_file(str(Path(__file__).with_name(scene+"_scene.xml")))
     if scene == "test_strip":
-        # Fixed, downward diagnostic camera surveyed against the center of the cup.
-        camera = model.camera("mlx90640")
-        stand = model.body("thermal_head")
-        parent = model.body_quat[stand.id]
-        rotation = np.empty(9)
-        mj.mju_quat2Mat(rotation,parent)
-        origin = np.array([.204,-.029,.174])
-        model.cam_pos[camera.id] = rotation.reshape(3,3).T @ (origin - model.body_pos[stand.id])
-        model.cam_quat[camera.id] = parent*[1,-1,-1,-1]
+        # A fixed overhead bracket keeps the aperture above the wrist's work envelope.
+        head = spec.body("thermal_head")
+        head.pos = [.204, -.029, .305]
+        head.alt.type = mj.mjtOrientation.mjORIENTATION_QUAT
+        head.quat = [1, 0, 0, 0]
+        spec.geom("thermal_boom").fromto = [.48, .24, .45, .204, -.029, .324]
+    model = spec.compile()
     data = mj.MjData(model)
     fixture = Dropper(model) if name=="dropper" else ThermalStrip(model,profile)
     pose = (.190,.046,.080,-16) if name=="dropper" else (.190,.046,.067,-12)

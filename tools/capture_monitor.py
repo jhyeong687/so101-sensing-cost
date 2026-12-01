@@ -3,6 +3,7 @@ from contextlib import ExitStack
 import json
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 import mujoco as mj
@@ -14,6 +15,7 @@ from can_shell import CanShell
 from preview_rig import render_view
 from bench_capture import bench_targets, drive_fixture, colorize, DEPTH_SCALE, DEPTH_RAMP
 from sensors import POINTS_M, CameraRig, read_taxels, visual_options
+from thermal_rgb import ThermalRGB
 
 MEDIA = ROOT / "docs/media"
 OUT = MEDIA / "monitor"
@@ -176,17 +178,36 @@ def run(trial):
     print(trial,audit,flush=True)
 
 
-def capture_multimodal(trial):
+def capture_multimodal(trial, output=None, on_thermal=None):
     from bench_capture import run as capture_sensors
     def controller(model, data):
         poses=grasp_poses(model,data,.026,.032)
         return lambda t: drive_grasp(model,data,t,poses,19.)
     can=trial=="can"
     phases=CAN_PHASES if can else PHASES
-    capture_sensors(OUT/(trial+"-sensors"),ROOT/"environment"/(trial+"_scene.xml"),
+    capture_sensors(output or OUT/(trial+"-sensors"),ROOT/"environment"/(trial+"_scene.xml"),
                     controller=can_controller if can else controller, duration=phases[-1][0],
                     phase=lambda t: next(name for end,name in phases if t<=end),
-                    prefix="media/monitor/"+trial+"-sensors",save_images=not can)
+                    prefix="media/monitor/"+trial+"-sensors",save_images=not can,on_thermal=on_thermal)
+
+
+def capture_can_thermal_rgb():
+    folder = OUT / "can-sensors"
+    with tempfile.TemporaryDirectory() as tmp, ExitStack() as resources:
+        output = Path(tmp)
+        rgb = None
+
+        def record(model, data, at):
+            nonlocal rgb
+            if rgb is None:
+                rgb = resources.enter_context(ThermalRGB(model))
+            rgb.capture(data, at)
+
+        capture_multimodal("can", output, record)
+        with np.load(output/"bench-raw.npz") as new, np.load(folder/"bench-raw.npz") as old:
+            for key in ("thermal_C", "frame_t_s", "thermal_subpage_t_s"):
+                np.testing.assert_array_equal(new[key], old[key])
+        rgb.save(folder)
 
 
 def mux_can_audio():
@@ -208,6 +229,8 @@ if __name__ == "__main__":
     for trial_name in sys.argv[1:] or ["deep","check","vial"]:
         if trial_name=="can-audio":
             mux_can_audio()
+        elif trial_name=="can-thermal-rgb":
+            capture_can_thermal_rgb()
         elif trial_name in ("vial-sensors","can-sensors"):
             capture_multimodal(trial_name.split("-")[0])
         else:

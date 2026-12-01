@@ -8,6 +8,7 @@ import mujoco as mj
 import numpy as np
 from capture_materials import ROOT, Bench, EpisodeKey, perform_grip, render_view, read_taxels, visual_options
 from sensors import POINTS_M
+from thermal_rgb import ThermalRGB
 
 
 def run(trial,tmp):
@@ -15,6 +16,8 @@ def run(trial,tmp):
     with np.load(folder/"sensors.npz") as npz:
         fields=npz["taxels_xyz_N"]
         ts=npz["tactile_t_s"]
+        thermal_times=npz["thermal_t_s"]
+        temperatures=npz["thermal_C"]
     bench=Bench(EpisodeKey(trial["seed"],"thermal_only","open",trial["sample"]),tmp)
     data=bench.data
     start=bench.steps
@@ -28,7 +31,8 @@ def run(trial,tmp):
          "-r","50","-i","pipe:0","-an","-c:v","libx264","-crf","18","-g","25","-pix_fmt",
          "yuv420p","-movflags","+faststart",str(folder/"motion.mp4")]
     try:
-        with mj.Renderer(bench.model,width=640,height=360) as camera, subprocess.Popen(cmd,stdin=subprocess.PIPE) as encoder:
+        with (ThermalRGB(bench.model) as aligned, mj.Renderer(bench.model,width=640,height=360) as camera,
+              subprocess.Popen(cmd,stdin=subprocess.PIPE) as encoder):
             def sample():
                 tick=bench.steps-start
                 if tick%5:return
@@ -37,6 +41,12 @@ def run(trial,tmp):
                 assert abs(ts[i]-tick/bench.hz)<1e-8
                 np.testing.assert_allclose(f,fields[i],atol=3e-7,rtol=1e-7)
                 rows.append([[[int(k)+1,*pad[k].tolist()] for k in np.flatnonzero(np.any(pad!=0,axis=1))] for pad in f])
+                if tick%125==0:
+                    j=len(aligned.times)
+                    at=round(bench.thermal_t-start/bench.hz,4)
+                    np.testing.assert_allclose(at,thermal_times[j],atol=1e-8)
+                    np.testing.assert_array_equal(bench.last_thermal,temperatures[j])
+                    aligned.capture(data,at)
                 if tick%10==0:
                     im=render_view(camera,data,options,np.array([.51,-.315,.213]),[.205,.022,.041],[0,0,1],.235)
                     encoder.stdin.write(im.tobytes())
@@ -50,6 +60,8 @@ def run(trial,tmp):
             perform_grip(bench,xy,trial["requested_gap_mm"],start)
             encoder.stdin.close()
             if encoder.wait():raise RuntimeError("Camera encoding failed")
+            assert len(aligned.times)==len(thermal_times)
+            aligned.save(folder)
     finally:
         bench.camera.close()
     assert len(rows)==len(fields) and not np.any(fields[-1])

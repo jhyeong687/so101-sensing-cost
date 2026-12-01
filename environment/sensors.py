@@ -15,6 +15,8 @@ POINT_DATA = json.loads((HERE / "pxsr_stdcp03b_points.json").read_text())["point
 POINTS_M = np.array([[p[f"{k}_mm"] for k in "xyz"] for p in POINT_DATA]) / 1000
 AUDIO_HZ = 48_000
 SUBPAGE_HZ = 8
+THERMAL_FOV_DEG = (55, 35)
+THERMAL_HALF_FOV_TAN = np.tan(np.radians(THERMAL_FOV_DEG) / 2)
 
 
 def visual_options():
@@ -89,8 +91,9 @@ class ThermalCamera:
         self.subsample = 4
         h, w = 24 * self.subsample, 32 * self.subsample
         y, x = np.indices((h, w))
-        dirs = np.stack([(2 * (x + .5) / w - 1) * np.tan(np.radians(55 / 2)),
-                         (1 - 2 * (y + .5) / h) * np.tan(np.radians(35 / 2)),
+        tan_x, tan_y = THERMAL_HALF_FOV_TAN
+        dirs = np.stack([(2 * (x + .5) / w - 1) * tan_x,
+                         (1 - 2 * (y + .5) / h) * tan_y,
                          -np.ones_like(x)], axis=2)
         self.rays = dirs.reshape(-1, 3)
         self.rays /= np.linalg.norm(self.rays, axis=1, keepdims=True)

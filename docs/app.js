@@ -7,6 +7,7 @@ const ui = {
   thermal: byId("thermal"), wave: byId("wave"), pads: [byId("pad-l"), byId("pad-r")],
 };
 const cameraViews = {
+  thermal_rgb: ["MLX90640 / RGB", "가상 RGB를 고정 열화상과 같은 위치·각도·화각으로 렌더링합니다. 두 영상은 열화상 한 장이 완성되는 0.25초 간격으로 갱신합니다."],
   close: ["GRIP / CLOSE", "양쪽 손끝과 금속 캔의 접촉을 확대하는 연구자용 카메라."],
   rgb_left: ["SCENE / L", "로봇 좌측 고정 RGB 카메라."],
   rgb_right: ["SCENE / R", "로봇 우측 고정 RGB 카메라."],
@@ -19,7 +20,8 @@ const svgNs = "http://www.w3.org/2000/svg";
 let recording;
 let frames = [];
 let index = 0;
-let view = "close";
+let view = "thermal_rgb";
+let paintThermalRgb;
 let isPlaying = false;
 let soundOn = false;
 const cameraMovie=byId("skill-camera");
@@ -97,10 +99,16 @@ function draw(frameIndex, clock) {
   ui.seek.value = tactileIndex;
   ui.seek.setAttribute("aria-valuetext",fmt(clock??frame.t,2)+"초");
   ui.time.textContent = fmt(clock ?? frame.t,2)+" / "+fmt(clipEnd,2)+" s";
-  const tile=movieChannels.indexOf(view);
-  cameraMovie.style.transform="translate("+(-100*(tile%3)/3)+"%,"+(-50*Math.floor(tile/3))+"%)";
+  const aligned=view==="thermal_rgb" && Boolean(paintThermalRgb);
+  ui.console.dataset.camera=aligned?"aligned":"other";
+  if(aligned)paintThermalRgb(byId("aligned-camera"),frameIndex);
+  else{
+    const tile=movieChannels.indexOf(view);
+    cameraMovie.style.transform="translate("+(-100*(tile%3)/3)+"%,"+(-50*Math.floor(tile/3))+"%)";
+  }
+  byId("camera-title").textContent=aligned?"열화상과 같은 시야 RGB":"카메라";
   byId("depth-empty").hidden = view !== "depth" || frame?.depth_valid_pct !== 0;
-  byId("view-id").textContent=cameraViews[view][0];
+  byId("view-id").textContent=aligned?(frame?frame.t.toFixed(2)+" s":"첫 측정 0.25 s"):cameraViews[view][0];
   byId("camera-note").textContent=cameraViews[view][1]+(view==="depth"?" 색 범위 "+recording.depth_mscale.join("–")+" m.":"");
   byId("thermal-time").textContent=frame?frame.t.toFixed(2)+" s":"첫 측정 0.25 s";
   byId("rms-time").textContent=frame?(frame.t-recording.dt_s).toFixed(2)+"–"+frame.t.toFixed(2)+" s":"첫 구간 대기";
@@ -132,6 +140,11 @@ function updateListen() {
   cameraMovie.muted=!soundOn;
   ui.listen.setAttribute("aria-pressed",String(soundOn));
   ui.listen.textContent = soundOn ? "소리 끄기" : "소리 듣기";
+}
+function selectCamera(viewName) {
+  view=viewName==="thermal_rgb" && paintThermalRgb===null?"close":viewName;
+  document.querySelectorAll("[data-view]").forEach(button=>button.setAttribute("aria-pressed",String(button.dataset.view===view)));
+  if(renderPads)displayTime(tactileIndex/100,true);
 }
 function displayTime(t,refresh=false){
   const k=clamp(Math.floor(t*100+.00011),0,tactileFrames.length-1);
@@ -178,11 +191,7 @@ ui.listen.addEventListener("click",()=>{
   if(soundOn && !isPlaying)start();
 });
 ui.seek.addEventListener("input",()=>{initialPreview=false;pause();goTo(Number(ui.seek.value));});
-document.querySelectorAll("[data-view]").forEach(button=>button.addEventListener("click",()=>{
-  view = button.dataset.view;
-  document.querySelectorAll("[data-view]").forEach(b=>b.setAttribute("aria-pressed",String(b===button)));
-  if(tactileFrames.length) displayTime(tactileIndex/100,true);
-}));
+document.querySelectorAll("[data-view]").forEach(button=>button.addEventListener("click",()=>selectCamera(button.dataset.view)));
 document.addEventListener("visibilitychange",()=>{ if(document.hidden && isPlaying) pause(); });
 async function load() {
   try {
@@ -204,8 +213,15 @@ async function load() {
       return {t:i/high.tactile_hz,taxels_xyz_N:xyz,taxels_N:xyz.map(p=>p.map(v=>v[2])),
               normal_N:xyz.map(p=>p.reduce((a,v)=>a+v[2],0))};
     });
-    await loadReplayMovie(cameraMovie,"media/monitor/can.mp4");
     frames = recording.frames;
+    await Promise.all([
+      loadReplayMovie(cameraMovie,"media/monitor/can.mp4"),
+      loadThermalRgb("media/monitor/can-sensors/",frames).then(paint=>{paintThermalRgb=paint;}).catch(error=>{
+        paintThermalRgb=null;
+        document.querySelector('[data-view="thermal_rgb"]').disabled=true;
+        console.warn("Thermal RGB unavailable",error);
+      }),
+    ]);
     if (!frames?.length || !recording.taxel_xy_mm?.length) throw new Error("samples");
     clipEnd = recording.duration_s;
     palette = recording.thermal_palette.map(hex => [1,3,5].map(start=>parseInt(hex.slice(start,start+2),16)));
@@ -215,8 +231,10 @@ async function load() {
     moveSpectrumCursor = setupAudioViews(recording.audio,recording.audio_hz);
     byId("temp-lo").textContent = recording.thermal_Cscale[0]+" °C";
     byId("temp-hi").textContent = recording.thermal_Cscale[1]+" °C";
-    byId("run-meta").textContent = "RGB 50 fps · 촉각 100 Hz · 열 4 Hz";
-    ui.seek.min=0;ui.seek.max=tactileFrames.length-1;goTo(0);
+    byId("run-meta").textContent = "근접 RGB 50 fps · 촉각 100 Hz · 열 4 Hz";
+    ui.seek.min=0;ui.seek.max=tactileFrames.length-1;
+    if(view==="thermal_rgb" && !paintThermalRgb)selectCamera("close");
+    goTo(0);
     const peakFrame = tactileFrames.reduce((best,f,i) => {
       const force = f.normal_N.reduce((a,b)=>a+b,0);
       return force > best.force ? {force,index:i} : best;
@@ -238,11 +256,7 @@ async function load() {
   } finally { ui.console.setAttribute("aria-busy","false"); }
 }
 setupSkillbookUI(
-  viewName => {
-    view=viewName;
-    document.querySelectorAll("[data-view]").forEach(button=>button.setAttribute("aria-pressed",String(button.dataset.view===view)));
-    if(tactileFrames.length) displayTime(tactileIndex/100,true);
-  },
+  selectCamera,
   () => {
     soundOn=false; updateListen();
   }

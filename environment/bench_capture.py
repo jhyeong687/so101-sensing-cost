@@ -101,7 +101,7 @@ def fixture_controller(model, data):
     return lambda t: drive_fixture(model, data, t, *targets)
 
 
-def run(output, scene, *, controller=fixture_controller, duration=4.5, phase=phase_at, prefix="media", save_images=True):
+def run(output, scene, *, controller=fixture_controller, duration=4.5, phase=phase_at, prefix="media", save_images=True, on_thermal=None):
     output.mkdir(parents=True, exist_ok=True)
     media = output / "frames"
     if save_images:
@@ -146,6 +146,8 @@ def run(output, scene, *, controller=fixture_controller, duration=4.5, phase=pha
             if half % 2:
                 previous_subpage = t
                 continue
+            if on_thermal is not None:
+                on_thermal(model, data, t)
             rgb, depth = cameras.read(data)
             read = raw["taxels_xyz_N"][-1]
             normal = np.maximum(read[..., 2], 0.)

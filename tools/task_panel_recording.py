@@ -12,6 +12,7 @@ from bench_capture import THERMAL_RAMP, THERMAL_SCALE, colorize, write_pcm24
 from lab_tasks import THERMAL_ROI, ThermalStrip
 from preview_rig import render_view
 from sensors import AUDIO_HZ, POINTS_M, visual_options
+from thermal_rgb import ThermalRGB
 
 
 def thermal_snapshot(values, at):
@@ -38,6 +39,7 @@ class TaskPanel:
     def __init__(self, resources, bench, folder, view):
         self.bench=bench
         self.folder=folder
+        self.thermal_rgb=resources.enter_context(ThermalRGB(bench.model))
         folder.mkdir(exist_ok=True,parents=True)
         self.target,self.eye,self.lens=view
         self.camera=resources.enter_context(mj.Renderer(bench.model,width=640,height=360))
@@ -78,7 +80,9 @@ class TaskPanel:
             return
         self.last_thermal_time=bench.thermal_t
         self.thermal.append(bench.last_thermal.copy())
-        frame=thermal_snapshot(bench.last_thermal,round(bench.thermal_t-self.start_time,6))
+        at=round(bench.thermal_t-self.start_time,6)
+        self.thermal_rgb.capture(bench.data,at)
+        frame=thermal_snapshot(bench.last_thermal,at)
         if isinstance(bench.lab,ThermalStrip):
             coverage=float(np.mean(bench.heat.surface_visibility[THERMAL_ROI]))
             frame["cup_roi_visible_fraction"]=coverage
@@ -110,4 +114,5 @@ class TaskPanel:
         np.savez_compressed(self.folder/"sensors.npz",tactile_t_s=[v["t"] for v in series],
                             taxels_xyz_N=self.dense,thermal_t_s=[v["t"] for v in self.frames],
                             thermal_C=self.thermal,audio_Hz=AUDIO_HZ)
+        self.thermal_rgb.save(self.folder)
         (self.folder/"panel.json").write_text(json.dumps(document,separators=(",",":"),ensure_ascii=False,allow_nan=False)+"\n")

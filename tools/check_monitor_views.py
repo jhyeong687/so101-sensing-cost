@@ -9,6 +9,11 @@ async def check_skillbook(page, base):
     await page.goto(base + "/")
     await page.wait_for_selector("#play:enabled")
     assert await page.locator("#console").get_attribute("data-workspace") == "all"
+    assert await page.locator("#aligned-camera").is_visible()
+    assert await page.locator("#view-id").inner_text() == await page.locator("#thermal-time").inner_text() == "5.50 s"
+    await page.locator('[data-view="close"]').click()
+    assert await page.locator("#view-id").inner_text() == "GRIP / CLOSE"
+    assert not await page.locator("#aligned-camera").is_visible()
     await page.locator('button[data-workspace="book"]').click()
     assert await page.locator('[data-skill="feel_contact"]').get_attribute("aria-pressed") == "true"
     assert await page.locator('[data-pad-mode="oblique"]').get_attribute("aria-pressed") == "true"

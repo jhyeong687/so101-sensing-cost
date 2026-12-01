@@ -179,6 +179,7 @@ def run(task, profile, key, verify_only, panel_only=False):
                 move("종이 끝 담그기",.204,-.029,.021,-4)
                 for _ in range(3): call("feel_contact","담그는 동안 손끝 확인")
                 move("시험지 꺼내기",.204,-.029,.063,-13)
+                move("컵 옆에서 시험지 보여주기",.190,.046,.063,-11)
                 call("look_right","색 변화 확인")
             else:
                 phase = "12초까지 기준 미달 · 시험지 건조 유지"

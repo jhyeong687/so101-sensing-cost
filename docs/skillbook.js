@@ -35,6 +35,7 @@ function setupSkillbookUI(selectCamera, stopSound) {
     el("skill-title").textContent=currentButton.querySelector("b").textContent;
     el("skill-desc").textContent=entry.detail;
     if(book && entry.view)selectCamera(entry.view);
+    if(!book)selectCamera("thermal_rgb");
     if(book && entry.kind!=="audio")stopSound();
     el("listen").hidden=book && entry.kind!=="audio";
   }

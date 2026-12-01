@@ -59,7 +59,7 @@ function demoMarkers(key, recording) {
       };
     case "below":
       return {summary:"12초까지 최대 "+a.highest_observed_C.toFixed(2)+" °C · 시험지 건조 유지",
-              moments:[[3.75,"같은 시점 비교"],[recording.terminal_s,"미도달 판정",.02]]};
+              moments:[[4.00,"같은 시점 비교"],[recording.terminal_s,"미도달 판정",.02]]};
     case "dropper":
       return {summary:a.paper_contact_s.toFixed(2)+"초 · 종이 원에 한 방울 도착",
               moments:[[Math.max(.25,a.release_s-.22),"분주 직전"],[a.paper_contact_s+.12,"종이 자국"]]};

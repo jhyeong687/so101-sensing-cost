@@ -17,3 +17,32 @@ async function loadReplayMovie(video,url) {
     video.preload="auto";video.src=source;video.load();
   });
 }
+
+const thermalRgbRecordings=new Map();
+
+async function loadThermalRgb(folder, frames) {
+  if(!thermalRgbRecordings.has(folder)){
+    const loading=(async()=>{
+      const response=await fetch(folder+"aligned-rgb.json");
+      if(!response.ok)throw new Error("Thermal RGB index unavailable");
+      const {frames_s,tile_px:[w,h],columns}=await response.json();
+      const atlas=new Image();
+      atlas.src=folder+"aligned-rgb.webp";
+      await atlas.decode();
+      if(atlas.width!==columns*w || atlas.height!==Math.ceil(frames_s.length/columns)*h)
+        throw new Error("Thermal RGB atlas dimensions do not match its index");
+      return {atlas,frames_s,w,h,columns};
+    })();
+    thermalRgbRecordings.set(folder,loading);
+    loading.catch(()=>thermalRgbRecordings.delete(folder));
+  }
+  const {atlas,frames_s,w,h,columns}=await thermalRgbRecordings.get(folder);
+  if(frames.length!==frames_s.length || frames.some((frame,i)=>Math.abs((frame.thermal_t_s??frame.t)-frames_s[i])>1e-7))
+    throw new Error("Thermal and RGB timestamps do not match");
+  return (canvas,i)=>{
+    if(canvas.width!==w || canvas.height!==h){canvas.width=w;canvas.height=h;}
+    const ctx=canvas.getContext("2d");
+    if(i<0)ctx.clearRect(0,0,w,h);
+    else ctx.drawImage(atlas,i%columns*w,Math.floor(i/columns)*h,w,h,0,0,w,h);
+  };
+}

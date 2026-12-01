@@ -76,3 +76,20 @@ input[type="range"]::-moz-range-thumb {
 
 .pad-basis {display:inline-flex;align-items:center;gap:5px;font-size:11px;color:var(--muted)}
 .pad-basis select {font:inherit;color:var(--ink);background:var(--well);border:1px solid var(--line);padding:4px}
+
+#aligned-camera {display:none}
+.console[data-camera="aligned"] .readouts {grid-template-columns:repeat(2,minmax(0,1fr))}
+.console[data-camera="aligned"] .cam-frame,
+.console[data-camera="aligned"][data-workspace="all"] .thermal-body {height:auto;aspect-ratio:4/3}
+.console[data-camera="aligned"][data-workspace="all"] .thermal-body {position:relative}
+.console[data-camera="aligned"][data-workspace="all"] .thermal-body canvas {
+  position:absolute;inset:0;width:100%;height:100%;max-width:100%;
+}
+.console[data-camera="aligned"] #aligned-camera {
+  display:block;position:absolute;inset:0;width:100%;height:100%;background:#0c100d;
+}
+@media(max-width:650px) {
+  .console[data-camera="aligned"] .readouts {grid-template-columns:minmax(0,1fr)}
+  .console[data-workspace="all"] .thermo-card {order:1}
+  .console[data-workspace="all"] .tactile-card {order:2}
+}
