@@ -62,7 +62,7 @@ function setupTactilePanel(trace, rightToLeft) {
     return [...half(sorted),...half(sorted.reverse())];
   }
   for (const [side,pane] of panes.entries()) {
-    pane.setAttribute("viewBox","-22 -22 44 44");
+    pane.setAttribute("viewBox","-26 -24 52 48");
     const defs=node(pane,"defs");
     const grad=node(defs,"linearGradient",{id:"shell-"+side,x2:".85",y2:"1"});
     [["0%","#303a35"],["40%","#1e2622"],["100%","#171e1a"]].forEach(([offset,color])=>node(grad,"stop",{offset,"stop-color":color}));
