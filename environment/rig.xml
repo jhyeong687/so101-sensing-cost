@@ -1,0 +1,26 @@
+<mujocoinclude>
+  <worldbody>
+    <!-- Proposed independent bench clamp. Dimensions are mounting envelopes, in m. -->
+    <body name="thermal_stand">
+      <geom name="thermal_foot" type="box" pos=".48 .24 -.002" size=".032 .029 .0055" rgba=".095 .10 .105 1" contype="1" conaffinity="14" />
+      <geom name="thermal_post" type="capsule" fromto=".48 .24 .004 .48 .24 .45" size=".007" rgba=".19 .20 .21 1" contype="1" conaffinity="14" />
+      <geom name="thermal_boom" type="capsule" fromto=".48 .24 .45 .312 .118 .421" size=".005" rgba=".15 .16 .17 1" contype="1" conaffinity="14" />
+      <body name="thermal_head" pos=".305 .11 .402" xyaxes="-.75682301 .65361987 0 -.61089514 -.70735227 .35561201">
+        <!-- Backplate bears on the PCB back; the short ball joint seats in the boom tip. -->
+        <geom name="thermal_backplate" type="box" pos="0 0 .0087" size=".009 .006 .0012" rgba=".105 .115 .115 1" contype="1" conaffinity="14" />
+        <geom name="thermal_pivot" type="capsule" fromto="0 0 .0118 0 0 .019" size=".0035" rgba=".16 .17 .17 1" contype="1" conaffinity="14" />
+        <geom name="thermal_board" type="box" size=".014 .009 .0014" pos="0 0 .0063" rgba=".075 .096 .084 1" contype="1" conaffinity="14" />
+        <geom name="thermal_can" type="cylinder" size=".0046 .002" pos="0 0 .003" rgba=".32 .35 .36 1" contype="1" conaffinity="14" />
+        <camera name="mlx90640" pos="0 0 0" resolution="32 24" sensorsize=".0032 .0024" focalpixel="30.736 38.061" principalpixel="0 0" />
+      </body>
+    </body>
+    <body name="audio_stand">
+      <geom name="audio_foot" type="cylinder" pos=".245 -.425 -.002" size=".031 .0055" rgba=".095 .10 .105 1" contype="1" conaffinity="14" />
+      <geom name="audio_post" type="capsule" fromto=".245 -.425 .004 .245 -.425 .165" size=".005" rgba=".18 .19 .20 1" contype="1" conaffinity="14" />
+      <geom name="audio_isolator" type="sphere" pos=".245 -.425 .165" size=".010" rgba=".075 .08 .08 1" contype="1" conaffinity="14" />
+      <geom name="mic_body" type="cylinder" fromto=".2477 -.4564 .178 .2337 -.334 .131" size=".006" rgba=".19 .20 .21 1" contype="1" conaffinity="14" />
+      <geom name="mic_grille" type="cylinder" fromto=".2337 -.334 .131 .233 -.327 .128" size=".0062" rgba=".32 .35 .36 1" contype="1" conaffinity="14" />
+      <site name="mic_capsule" pos=".233 -.327 .128" size=".001" group="4" rgba="0 0 0 0" />
+    </body>
+  </worldbody>
+</mujocoinclude>

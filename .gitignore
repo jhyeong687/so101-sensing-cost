@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+.DS_Store
+.venv/
+work/
+runs/
+environment/gripper/
+MUJOCO_LOG.TXT
+.env
+.env.*
+preview/github-pin.jpg
