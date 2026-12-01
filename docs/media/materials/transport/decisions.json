@@ -1,0 +1,144 @@
+{
+  "goal": "따뜻한 통 하나만 트레이 안에 똑바로 세워 줘.",
+  "turns": [
+    {
+      "request": {
+        "skill": "look_left"
+      },
+      "t_s": 0.25,
+      "channels": [
+        "rgb_left"
+      ],
+      "cup_readout_C": null
+    },
+    {
+      "request": {
+        "skill": "move",
+        "xyz_m": [
+          0.19291173558593658,
+          0.02970813150154434,
+          0.075
+        ],
+        "tilt_deg": -16
+      },
+      "t_s": 0.944,
+      "channels": [],
+      "cup_readout_C": null
+    },
+    {
+      "request": {
+        "skill": "move",
+        "xyz_m": [
+          0.19291173558593658,
+          0.02970813150154434,
+          0.008
+        ],
+        "tilt_deg": -4
+      },
+      "t_s": 1.75,
+      "channels": [],
+      "cup_readout_C": null
+    },
+    {
+      "request": {
+        "skill": "set_grip",
+        "gap_mm": 21
+      },
+      "t_s": 3.172,
+      "channels": [],
+      "cup_readout_C": null
+    },
+    {
+      "request": {
+        "skill": "move",
+        "xyz_m": [
+          0.19291173558593658,
+          0.02970813150154434,
+          0.051
+        ],
+        "tilt_deg": -9
+      },
+      "t_s": 3.83,
+      "channels": [],
+      "cup_readout_C": null
+    },
+    {
+      "request": {
+        "skill": "move",
+        "xyz_m": [
+          0.2,
+          -0.071,
+          0.051
+        ],
+        "tilt_deg": -9
+      },
+      "t_s": 5.146,
+      "channels": [],
+      "cup_readout_C": null
+    },
+    {
+      "request": {
+        "skill": "move",
+        "xyz_m": [
+          0.2,
+          -0.071,
+          0.012
+        ],
+        "tilt_deg": -4
+      },
+      "t_s": 5.702,
+      "channels": [],
+      "cup_readout_C": null
+    },
+    {
+      "request": {
+        "skill": "set_grip",
+        "gap_mm": 55
+      },
+      "t_s": 6.902,
+      "channels": [],
+      "cup_readout_C": null
+    },
+    {
+      "request": {
+        "skill": "move",
+        "xyz_m": [
+          0.2,
+          -0.071,
+          0.064
+        ],
+        "tilt_deg": -13
+      },
+      "t_s": 7.588,
+      "channels": [],
+      "cup_readout_C": null
+    },
+    {
+      "request": {
+        "skill": "look_left"
+      },
+      "t_s": 7.838,
+      "channels": [
+        "rgb_left"
+      ],
+      "cup_readout_C": null
+    },
+    {
+      "request": {
+        "skill": "finish"
+      },
+      "t_s": 7.838,
+      "channels": [],
+      "cup_readout_C": null
+    }
+  ],
+  "result": {
+    "terminal": true,
+    "success": true,
+    "reason": "success"
+  },
+  "audit": {
+    "peak_lift_mm": 43.128802037959076,
+    "placed": true
+  }
+}

@@ -10,11 +10,11 @@
   <meta property="og:description" content="Selective Sensing and API Cost in Robot Manipulation · SO-ARM101 연구와 센서별 스킬 탐색과 동기화 기록">
   <meta property="og:image" content="https://jhyeong687.github.io/so101-sensing-cost/media/lab-tasks/warming.webp">
   <link rel="stylesheet" href="style.css?v=solver-motion">
-  <link rel="stylesheet" href="materials.css?v=solver-motion">
+  <link rel="stylesheet" href="materials.css?v=task-panels">
   <script src="tactile.js?v=solver-motion" defer></script>
   <script src="replay-plots.js?v=solver-motion" defer></script>
   <script src="skillbook.js?v=solver-motion" defer></script>
-  <script src="force-field.js?v=solver-motion" defer></script><script src="replay-media.js?v=task-demos" defer></script><script src="materials.js?v=solver-motion" defer></script>
+  <script src="force-field.js?v=solver-motion" defer></script><script src="replay-media.js?v=task-demos" defer></script><script src="materials.js?v=task-panels" defer></script>
   <script src="app.js?v=solver-motion" defer></script>
   <link rel="stylesheet" href="task-demos.css?v=lab">
   <script src="task-demos.js?v=lab" defer></script>
@@ -23,7 +23,7 @@
 <a class="skip" href="#main">본문으로 이동</a>
 <header class="mast"><div class="wrap mast-in">
   <a class="brand" href="#top" aria-label="SO-ARM101 프로젝트 홈">SO-ARM101</a>
-  <nav aria-label="주요 메뉴"><a href="#all-sensors" aria-label="연구자용 전체 동기화 기록"><span class="full-nav">전체 동기화 기록</span><span class="short-nav">전체 기록</span></a><a href="#demos" aria-label="작업 시연">작업 시연</a><a href="#materials" aria-label="시료 비교"><span class="full-nav">시료 비교</span><span class="short-nav">시료</span></a><a href="#protocol" aria-label="실험 설계"><span class="full-nav">실험 설계</span><span class="short-nav">설계</span></a><a class="github" href="https://github.com/jhyeong687/so101-sensing-cost">GitHub <span aria-hidden="true">↗</span></a></nav>
+  <nav aria-label="주요 메뉴"><a href="#all-sensors" aria-label="연구자용 전체 동기화 기록"><span class="full-nav">전체 동기화 기록</span><span class="short-nav">전체 기록</span></a><a href="#demos" aria-label="작업 시연">작업 시연</a><a href="#materials" aria-label="작업별 센서 계측"><span class="full-nav">작업별 계측</span><span class="short-nav">시료</span></a><a href="#protocol" aria-label="실험 설계"><span class="full-nav">실험 설계</span><span class="short-nav">설계</span></a><a class="github" href="https://github.com/jhyeong687/so101-sensing-cost">GitHub <span aria-hidden="true">↗</span></a></nav>
 </div></header>
 <main id="main">
 <section class="hero wrap" id="top">
@@ -151,21 +151,22 @@
 </section>
 
 <section class="section wrap materials" id="materials" aria-labelledby="mat-title">
-  <div class="section-head"><div><h2 id="mat-title">시료를 잡는 순간</h2></div><p>연구자용 동기화 기록입니다. 캔이나 물이 든 밀폐 바이알을 선택하고, 같은 시점의 접촉력·외피 변형·열 분포·소리를 함께 확인하세요. 카메라는 50 fps, 촉각은 100 Hz, 열화상은 4 Hz입니다.</p></div>
+  <div class="section-head"><div><h2 id="mat-title">작업별 센서 계측</h2></div><p>파지·분주·시험지 검사·이송을 골라 카메라, 양쪽 촉각, 열화상과 소리를 같은 시간축에서 확인하세요.</p></div>
   <details class="material-film"><summary>약한 파지와 강한 파지를 영상으로 비교</summary><video controls playsinline preload="none" poster="media/materials/grip-poster.webp?v=solver-motion" aria-label="얇은 캔 두 파지 조건의 압축력과 잔류 변형 비교"><source src="media/materials/grip-comparison.mp4?v=solver-motion" type="video/mp4"></video></details>
-  <div class="materials-console"><header class="mat-top"><div id="mat-trials" class="mat-tabs" role="group" aria-label="시료와 파지 조건"></div><span class="mono" id="mat-source">MuJoCo 계측</span></header>
+  <div class="materials-console"><header class="mat-top"><div id="mat-trials" class="mat-tabs" role="group" aria-label="계측 기록 선택"></div><span class="mono" id="mat-source">50 fps · 촉각 100 Hz · 열 4 Hz</span></header>
     <p id="mat-loading" role="status">시료 기록을 읽는 중입니다.</p>
     <div id="mat-body" hidden>
-      <div class="mat-images"><figure><figcaption><div><b>그리퍼와 시료</b><small>연구자 근접 카메라</small></div><span id="mat-image-time"></span></figcaption><div id="mat-camera"></div></figure><figure><figcaption><div><b>표면 열 분포</b><small>MLX90640 · 32 × 24</small></div><span id="mat-heat-time"></span></figcaption><img id="mat-heat" alt="같은 시점의 가상 열화상"><div class="mat-thermal-scale"><i></i><span id="mat-temp"></span></div></figure>
+      <div class="mat-images"><figure><figcaption><div><b>작업 카메라</b><small>연구자 근접 카메라</small></div><span id="mat-image-time"></span></figcaption><div id="mat-camera"></div></figure><figure><figcaption><div><b>표면 열 분포</b><small>MLX90640 · 32 × 24</small></div><span id="mat-heat-time"></span></figcaption><img id="mat-heat" alt="같은 시점의 가상 열화상"><p id="mat-heat-empty" hidden>첫 열화상 대기</p><span class="mat-heat-note" id="mat-heat-note" hidden></span><div class="mat-thermal-scale"><i></i><span id="mat-temp"></span></div></figure>
         <figure><figcaption><div><b>양쪽 촉각 패드</b><small>같은 표면 방향 · 77점 × 2 · 6 mm/N</small></div><span id="mat-field-time"></span></figcaption><svg id="mat-field" viewBox="0 0 600 310" role="img" aria-label="현재 시료를 잡는 양쪽 측정점의 힘 벡터"></svg></figure></div>
       <div class="mat-play"><button id="mat-play" class="play" type="button">재생</button><label for="mat-time" class="sr">모든 측정의 시점</label><input id="mat-time" type="range" min="0" max="0" value="0" step="1"><output id="mat-clock"></output><button id="mat-sound" type="button" aria-pressed="false">소리 듣기</button></div>
-      <dl class="mat-meters"><div><dt>왼쪽 법선력</dt><dd id="mat-l">—</dd></div><div><dt>오른쪽 법선력</dt><dd id="mat-r">—</dd></div><div><dt>외피 변형 깊이</dt><dd id="mat-dent">—</dd></div><div><dt>잔류 변형</dt><dd id="mat-residual">—</dd></div><div><dt>마이크 RMS</dt><dd id="mat-db">—</dd></div></dl>
-      <div class="plastic-heat"><div><b>소성 변형 발열</b><p>모델 추정 · 1 mK = 0.001 °C</p></div><dl><div><dt>눌린 구간의 최대 온도 상승</dt><dd id="mat-rise">—</dd></div><div><dt>누적 발생 열량</dt><dd id="mat-heat-work">—</dd></div></dl><small>위 열화상은 적외선 카메라의 겉보기 온도(°C)입니다.</small></div>
+      <dl class="mat-meters"><div><dt>왼쪽 법선력</dt><dd id="mat-l">—</dd></div><div><dt>오른쪽 법선력</dt><dd id="mat-r">—</dd></div><div><dt id="mat-label-a">외피 변형 깊이</dt><dd id="mat-dent">—</dd></div><div><dt id="mat-label-b">잔류 변형</dt><dd id="mat-residual">—</dd></div><div><dt>마이크 RMS</dt><dd id="mat-db">—</dd></div></dl>
+      <div id="mat-phase-row" class="mat-phase" hidden><span id="mat-phase"></span><button id="mat-evidence" type="button" hidden>34 °C 판독으로 이동</button></div>
+      <div id="mat-plastic" class="plastic-heat"><div><b>소성 변형 발열</b><p>모델 추정 · 1 mK = 0.001 °C</p></div><dl><div><dt>눌린 구간의 최대 온도 상승</dt><dd id="mat-rise">—</dd></div><div><dt>누적 발생 열량</dt><dd id="mat-heat-work">—</dd></div></dl><small>위 열화상은 적외선 카메라의 겉보기 온도(°C)입니다.</small></div>
       <div id="mat-sectors" class="mat-sectors" hidden><header><b>캔 둘레의 변형 분포</b><span>원주 12구간을 펼친 순서 · mm</span></header><div id="mat-sector-list"></div></div>
       <div class="mat-plots"><article><header><h3>두 손가락의 압축력</h3><span><i class="mat-left"></i>왼쪽 <i class="mat-right"></i>오른쪽</span></header><svg id="mat-force-plot" viewBox="0 0 440 84" preserveAspectRatio="none" role="img" aria-label="시간별 왼쪽 및 오른쪽 법선 압축력"></svg><p id="mat-force-axis"></p></article>
-      <article><header><h3>시료의 변형</h3><span><i class="mat-dent-key"></i>순간 <i class="mat-rest-key"></i>잔류</span></header><div class="mat-plot-well"><svg id="mat-dent-plot" viewBox="0 0 440 84" preserveAspectRatio="none" role="img" aria-label="시간별 순간·잔류 외피 변형"></svg><span id="mat-na" hidden>바이알 외피 변형 모델 해당 없음</span></div><p id="mat-dent-axis"></p></article>
+      <article><header><h3 id="mat-task-plot-title">시료의 변형</h3><span id="mat-task-keys"><i class="mat-dent-key"></i>순간 <i class="mat-rest-key"></i>잔류</span></header><div class="mat-plot-well"><svg id="mat-dent-plot" viewBox="0 0 440 84" preserveAspectRatio="none" role="img" aria-label="작업별 시간 기록"></svg><span id="mat-na" hidden>바이알 외피 변형 모델 해당 없음</span></div><p id="mat-dent-axis"></p></article>
       <article><header><h3>소리의 파형</h3><span id="mat-rate">—</span></header><svg id="mat-wave-plot" viewBox="0 0 440 84" preserveAspectRatio="none" role="img" aria-label="기록된 WAV의 피크 파형"></svg><p id="mat-wave-axis"></p></article></div>
-      <div class="mat-files"><span id="mat-detail"></span><a id="mat-raw-file" download>시료 원본 NPZ ↓</a><a id="mat-wave-file" download>이 시료의 WAV ↓</a><a href="media/materials/index.json" download>측정 기록 JSON ↓</a></div>
+      <div class="mat-files"><span id="mat-detail"></span><a id="mat-raw-file" download>시료 원본 NPZ ↓</a><a id="mat-wave-file" download>이 시료의 WAV ↓</a><a id="mat-data-file" download>측정 기록 JSON ↓</a><a id="mat-decisions" download hidden>명령 기록 ↓</a></div>
     </div>
   </div>
 </section>

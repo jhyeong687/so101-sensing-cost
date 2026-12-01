@@ -17,15 +17,17 @@ from render_grasp_films import text
 sys.path.insert(0, str(ROOT / "environment"))
 from bench_capture import THERMAL_RAMP, THERMAL_SCALE, colorize
 from lab_tasks import TASKS, THRESHOLD_C, THERMAL_ROI, WINDOW_S
-from pilot import EpisodeKey
+from pilot import GOAL, EpisodeKey
 from pilot_console import Bench
 from sensors import read_taxels, visual_options
 from skillbook import Skillbook
+from task_panel_recording import TaskPanel
 
 OUT = ROOT / "docs/media/lab-tasks"
 VIDEO_HZ = 50
 RECORD_HZ = 100
 VIEWS = {
+    "transport": [([.200,-.010,.040],[.50,-.28,.26],.255)],
     "dropper": [([.186,.042,.054],[.444,-.115,.143],.25),([.191,.047,.014],[.065,-.108,.045],.17)],
     "thermal_strip": [([.202,.013,.063],[.29,-.295,.163],.29),([.204,-.029,.031],[.125,-.16,.086],.29)],
 }
@@ -60,18 +62,26 @@ def view_frame(renderer, data, options, task, phase, row, heat):
     return image
 
 
-def run(task, profile, key, verify_only):
+def run(task, profile, key, verify_only, panel_only=False):
     turns, rows = [], []
-    phase = "스포이드 고정구" if task=="dropper" else "용액 온도 확인"
+    phase = {"dropper":"스포이드 고정구","thermal_strip":"용액 온도 확인","transport":"따뜻한 통 찾기"}[task]
     observed, heat, heat_time, trigger = None,None,None,None
     with tempfile.TemporaryDirectory() as folder, ExitStack() as resources:
-        bench = Bench(EpisodeKey(20261201,"labelled","open","fixture"),Path(folder),task=task,thermal_profile=profile)
+        is_transport=task=="transport"
+        episode=EpisodeKey(2026120101,"labelled","close","fixture") if is_transport else EpisodeKey(20261201,"labelled","open","fixture")
+        bench = Bench(episode,Path(folder),task=None if is_transport else task,thermal_profile=profile)
+        target_body=bench.data.body(bench.mission.warm_body) if is_transport else None
+        rest_z=float(target_body.xpos[2]) if is_transport else None
         resources.callback(bench.camera.close)
-        book = Skillbook(bench,"C",task)
+        book = Skillbook(bench,"C",None if is_transport else task)
         lab = bench.lab
         options = visual_options()
         poster = None
-        if not verify_only:
+        panel = None
+        if panel_only:
+            panel = TaskPanel(resources,bench,OUT.parent/"materials"/key,VIEWS[task][0])
+            panel.read_thermal()
+        elif not verify_only:
             renderer = resources.enter_context(mj.Renderer(bench.model,width=560,height=420))
             command = ["ffmpeg","-y","-loglevel","error","-f","rawvideo","-pix_fmt","rgb24","-s","1120x600",
                        "-r",str(VIDEO_HZ),"-i","pipe:0","-an","-c:v","libx264","-preset","fast","-crf","17",
@@ -86,14 +96,18 @@ def run(task, profile, key, verify_only):
             pads = read_taxels(bench.model,bench.data)
             row = {"t":t, "sim_t_s":round(bench.data.time,4),"phase":phase,
                    "pad_N":pads[:,:,2].sum(axis=1).tolist()}
-            if task=="dropper":
+            if is_transport:
+                row.update(lift_mm=1000*(float(target_body.xpos[2])-rest_z))
+            elif task=="dropper":
                 row.update(squeeze_mm=float(lab.travel_mm),released=lab.released is not None,landed=lab.landed is not None)
             else:
                 row.update(observed_C=observed,thermal_t_s=heat_time,immersed=bool(lab.immersed),
                            immersion_s=round(lab.exposure_s,4),depth_mm=lab.depth_mm,
                            wetness=lab.wetness)
             rows.append(row)
-            if not verify_only and tick%10==0:
+            if panel:
+                panel.sample(tick,pads)
+            elif not verify_only and tick%10==0:
                 frame = view_frame(renderer,bench.data,options,task,phase,row,heat)
                 encoder.stdin.write(frame.tobytes())
                 if task=="dropper" and row["landed"] and min(row["pad_N"])>1.5 and poster is None:
@@ -107,6 +121,7 @@ def run(task, profile, key, verify_only):
         def record(steps):
             for _ in range(steps):
                 advance(1)
+                if panel: panel.step()
                 sample(bench.steps-clock_start)
         bench.advance = record
         sample(0)
@@ -129,7 +144,19 @@ def run(task, profile, key, verify_only):
         def move(stage, x, y, z, tilt):
             call("move",stage,xyz_m=[x,y,z],tilt_deg=tilt)
 
-        if task=="dropper":
+        if is_transport:
+            call("look_left","고정 RGB 확인")
+            x,y=target_body.xpos[:2].copy()
+            move("따뜻한 통에 접근",x,y,.075,-16)
+            move("용기 옆면으로 내리기",x,y,.008,-4)
+            call("set_grip","양쪽 턱 닫기",gap_mm=21)
+            move("따뜻한 통 들어 올리기",x,y,.051,-9)
+            move("트레이로 운반",.200,-.071,.051,-9)
+            move("트레이에 내려놓기",.200,-.071,.012,-4)
+            call("set_grip","턱 열기",gap_mm=55)
+            move("트레이에서 물러나기",.200,-.071,.064,-13)
+            call("look_left","놓인 통 확인")
+        elif task=="dropper":
             move("스포이드에 접근",.190,.046,.043,-6)
             call("set_grip","양쪽 버튼 누르기",gap_mm=22)
             pressure = call("feel_contact","손끝 하중 확인")["sensors"]
@@ -159,7 +186,11 @@ def run(task, profile, key, verify_only):
         assert result["success"], result
         assert list(turns[-1]["channels"])==[]
         terminal_s = turns[-1]["t_s"]
-        if task=="dropper":
+        if is_transport:
+            peak=max(row["lift_mm"] for row in rows)
+            assert peak>35 and all(v<.05 for v in rows[-1]["pad_N"])
+            checks={"peak_lift_mm":peak,"placed":True}
+        elif task=="dropper":
             assert .02 < lab.landed-lab.released < .1 and lab.travel_mm < .1
             checks = dict(release_s=round(lab.released,4),paper_contact_s=round(lab.landed,4),
                           drop_volume_uL=4/3*np.pi*.002**3*1e9,peak_squeeze_mm=max(r["squeeze_mm"] for r in rows))
@@ -173,11 +204,28 @@ def run(task, profile, key, verify_only):
             checks = dict(highest_observed_C=max(turn["cup_readout_C"] for turn in turns[:-1]),immersion_s=0)
         # One second of the settled terminal state gives the viewer time to inspect it.
         record(bench.hz-(bench.steps-clock_start)%10)
-        if not verify_only:
+        if panel:
+            shift=panel.start_time
+            if not is_transport:
+                previous=json.loads((OUT/(key+".json")).read_text())
+                assert previous["turns"]==turns and previous["result"]==result
+                assert len(rows)==len(previous["rows"])
+                np.testing.assert_array_equal([row["pad_N"] for row in rows],[row["pad_N"] for row in previous["rows"]])
+            marks={}
+            if task=="dropper":
+                marks={"release":checks["release_s"]-shift,"landing":checks["paper_contact_s"]-shift}
+            elif task=="thermal_strip":
+                marks={"temperature_threshold_C":THRESHOLD_C}
+                if trigger:
+                    marks.update(trigger=trigger["sim_t_s"]-shift,immersion=checks["first_immersion_s"]-shift)
+            panel.finish(rows,marks)
+            if is_transport:
+                (panel.folder/"decisions.json").write_text(json.dumps({"goal":GOAL,"turns":turns,"result":result,"audit":checks},indent=2,ensure_ascii=False)+"\n")
+        elif not verify_only:
             assert poster is not None
             poster.save(OUT/(key+".webp"),quality=91)
     print(key, result["reason"], checks, "terminal", terminal_s, flush=True)
-    if not verify_only:
+    if not verify_only and not panel_only:
         assert encoder.returncode==0
         payload = {"goal":TASKS[task][0],"start_s":.25,"duration_s":rows[-1]["t"],
                    "sample_hz":RECORD_HZ,"video_fps":VIDEO_HZ,"terminal_s":terminal_s,
@@ -187,10 +235,14 @@ def run(task, profile, key, verify_only):
 
 if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("recording",nargs="?",choices=("dropper","warming","below"))
-    parser.add_argument("--verify-only",action="store_true")
+    parser.add_argument("recording",nargs="?",choices=("dropper","warming","below","transport"))
+    output=parser.add_mutually_exclusive_group()
+    output.add_argument("--verify-only",action="store_true")
+    output.add_argument("--panel",action="store_true",help="Export the synchronized materials panel assets")
     args=parser.parse_args()
+    if args.recording=="transport" and not args.panel:
+        parser.error("transport is available with --panel")
     if not args.verify_only: OUT.mkdir(exist_ok=True)
-    for task,profile,key in (("dropper","warming","dropper"),("thermal_strip","warming","warming"),("thermal_strip","below","below")):
-        if args.recording in (None,key):
-            run(task,profile,key,args.verify_only)
+    for task,profile,key in (("dropper","warming","dropper"),("thermal_strip","warming","warming"),("thermal_strip","below","below"),("transport","warming","transport")):
+        if args.recording in (None,key) and (task!="transport" or args.panel):
+            run(task,profile,key,args.verify_only,args.panel)
