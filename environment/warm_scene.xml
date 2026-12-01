@@ -1,0 +1,25 @@
+<mujoco model="Thermochromic canisters">
+  <include file="so101.xml" />
+  <include file="rig.xml" />
+  <worldbody>
+    <body name="receiving_tray" pos=".205 -.076 -.00763">
+      <geom name="tray_base" type="box" pos="0 0 .002" size=".039 .032 .002" rgba=".39 .49 .53 1" contype="1" conaffinity="14" />
+      <geom name="tray_edge_west" type="box" pos="-.038 0 .0055" size=".001 .032 .0015" rgba=".39 .49 .53 1" contype="1" conaffinity="14" />
+      <geom name="tray_edge_east" type="box" pos=".038 0 .0055" size=".001 .032 .0015" rgba=".39 .49 .53 1" contype="1" conaffinity="14" />
+      <geom name="tray_edge_north" type="box" pos="0 .031 .0055" size=".039 .001 .0015" rgba=".39 .49 .53 1" contype="1" conaffinity="14" />
+      <geom name="tray_edge_south" type="box" pos="0 -.031 .0055" size=".039 .001 .0015" rgba=".39 .49 .53 1" contype="1" conaffinity="14" />
+    </body>
+    <body name="canister_1" pos=".19 .046 .01437" euler="0 0 -.15">
+      <freejoint />
+      <geom name="wall_1" type="box" pos="0 0 0" size=".015 .013 .022" rgba=".78 .73 .62 1" mass=".032" contype="2" conaffinity="15" friction=".7 .003 .0002" />
+      <geom name="lid_1" type="box" pos="0 0 .0198" size=".0151 .0131 .00055" rgba=".33 .34 .32 1" group="2" contype="0" conaffinity="0" mass="0" />
+      <geom name="patch_1" type="box" pos="0 0 .02215" size=".009 .007 .00015" rgba=".36 .36 .35 1" contype="0" conaffinity="0" group="2" mass="0" />
+    </body>
+    <body name="canister_2" pos=".251 .019 .01437" euler="0 0 -.38">
+      <freejoint />
+      <geom name="wall_2" type="box" pos="0 0 0" size=".015 .013 .022" rgba=".78 .73 .62 1" mass=".032" contype="2" conaffinity="15" friction=".7 .003 .0002" />
+      <geom name="lid_2" type="box" pos="0 0 .0198" size=".0151 .0131 .00055" rgba=".33 .34 .32 1" group="2" contype="0" conaffinity="0" mass="0" />
+      <geom name="patch_2" type="box" pos="0 0 .02215" size=".009 .007 .00015" rgba=".36 .36 .35 1" contype="0" conaffinity="0" group="2" mass="0" />
+    </body>
+  </worldbody>
+</mujoco>

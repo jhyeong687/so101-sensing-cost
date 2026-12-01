@@ -1,4 +1,6 @@
-# SO-ARM101 · Sensing Cost
+# The Cost of Looking Again
+
+*A Sensor Skillbook for Robot Manipulation* · SO-ARM101
 
 **모든 센서를 매번 전달하는 Astra의 성공률을 유지하면서, 한 작업의 총 API 비용을 얼마나 줄일 수 있을까?**
 
@@ -8,12 +10,13 @@
 
 ## 현재 공개된 것
 
-새 장면, 5축 엔드이펙터 IK, 에이전트용 로컬 관측·동작 인터페이스, 완료 판정기, 실제 CAD에서 렌더한 그리퍼, 센서 시운전 기록을 제공한다. 페이지에서는 동일 시점의 RGB·깊이·촉각·열화상·소리를 함께 재생하고 원본을 받을 수 있다. 공개 기록은 MuJoCo 계측이다. 실물 보정과 GPT-6.2 Astra xhigh의 성공률·과금 비교는 이후 단계다.
+새 장면, 5축 엔드이펙터 IK, 한 턴에 스킬 하나를 고르는 에이전트용 스킬북, 완료 판정기, 실제 CAD에서 렌더한 그리퍼, 센서 시운전 기록을 제공한다. 페이지에서는 동일 시점의 RGB·깊이·촉각·열화상·소리를 함께 재생하고 원본을 받을 수 있다. 공개 기록은 MuJoCo 계측이다. 실물 보정과 GPT-6.2 Astra xhigh의 성공률·과금 비교는 이후 단계다.
 
 | 자료 | 내용 |
 |---|---|
 | [연구 프로토콜](protocol/STUDY.ko.md) | 같은 지시에서 분기하는 네 장면, 네 전송 방식, 기억·시점 선택 보조 비교, 실패 포함 비용, 성공률 비열등성 |
 | [장비 선택과 실물 전환](protocol/HARDWARE.ko.md) | 센서 부품, 설치 좌표·시야, 음향과 열화상의 물리 가정, 실물 교정 절차 |
+| [PaXini GEN3 실물 자료 대조](protocol/PAXINI.ko.md) | 고속보드 자동 푸시, 77점 축 부호와 단위, 제조사 프로그램과 Windows 시연 |
 | [그리퍼](environment/GRIPPER.md) | 사선 턱·센서 창·톱니 랙, 개구 폭, 공개 형상과 정밀 CAD 프로필 |
 | [계측 원본](docs/media/trace.json) | 가상 센서 시계열, 시간·단위·표시 범위. [원시 배열](docs/media/bench-raw.npz) · [48 kHz PCM](docs/media/bench.wav) |
 | [실물 캡처 도구](environment/CAPTURE.md) | MLX90640 프레임과 명시적으로 선택한 UMIK-1의 PCM, 장치 시각·호스트 시각 저장 |
@@ -29,17 +32,19 @@ source .venv/bin/activate
 python -m pip install -r requirements.txt
 python tools/prepare_gripper.py
 python environment/bench_capture.py --out runs/commissioning
-python environment/pilot_console.py --seed 2026120101 --visibility turned --spacing close
+python environment/skillbook.py --condition C --seed 2026120101 --visibility thermal_only --spacing close
 ```
 
-마지막 명령은 API 키 없이 로컬 JSONL 인터페이스를 연다. 한 줄씩 명령을 받으며 요청한 이미지의 **로컬 파일 경로**와 실측 상태를 반환한다. API 실험 클라이언트는 이 파일의 실제 픽셀과 교정 정보를 전송해야 한다. 예를 들어 아래 첫 요청은 우측 RGB만 관측한다. 두 번째 요청은 하나의 이동을 실행하고 종료 직후의 손목 RGB와 양쪽 촉각을 반환한다. 아래 좌표는 도구 호출 형식의 예다.
+마지막 명령은 **스킬북**을 연다. 입력은 한 줄에 JSON 하나다. Astra 또는 사람이 최종 목표와 스킬 목록을 받고, 매번 한 가지만 선택한다. `sense_heat`는 가상 MLX90640의 열영상을 읽고, `feel_contact`는 두 패드의 77점 힘을 한 쌍으로 읽는다. `move`와 `set_grip`은 실행 상태를 반환한다. 선택형 조건에서는 별도 관측 스킬을 골라야 다음 센서 결과가 온다. 같은 장면에서 받은 첫 관측에 따라 다음 선택이 달라진다.
 
 ```jsonl
-{"op":"observe","sensors":["rgb_right"]}
-{"op":"act","xyz_m":[0.19,0.046,0.08],"tilt_deg":-15,"roll_deg":-87.2,"sensors":["wrist_rgb","touch_left","touch_right"]}
+{"skill":"sense_heat"}
+{"skill":"feel_contact"}
 ```
 
-지원 채널은 `rgb_left`, `rgb_right`, `wrist_rgb`, `depth`, `touch_left`, `touch_right`, `thermal`, `audio`다. 도구의 위치 단위는 m, 기울기·롤은 deg, 턱 간격 `gap_mm`는 mm다. 동작 없이 센서를 다시 읽으면 같은 시각을 돌려준다. `{"op":"finish"}`를 받으면 독립 평가기가 종료 상태를 판정하고 프로세스가 끝난다. `{"op":"give_up"}`도 비용과 실패를 기록할 종료 사유다. 로컬 예제는 명령 이력을 runs/ 아래에 쓴다. 네 비교 조건의 프롬프트·전송량과 전체 API 요청 식별자·청구 내역 연결은 본실험 전에 동결한다.
+스킬은 `look_left`, `look_right`, `look_wrist`, `measure_depth`, `sense_heat`, `feel_contact`, `listen`, `move`, `set_grip`, `finish`, `give_up`이다. 위치는 m, 기울기·롤은 deg, 간격은 mm다. 이동 요청 예시는 `{"skill":"move","xyz_m":[0.19,0.046,0.08],"tilt_deg":-15}`다. 완료 선언 시 시뮬레이터가 독립적으로 판정하고 세션을 닫는다.
+
+`--condition A`는 매 비종료 판단에 가용 센서 전체를, B는 처음 `select_kit`에서 지정한 조합을 반환한다. C는 선택한 감각만, D는 같은 인터페이스에 Astra가 보존할 `valid_facts` 목록을 추가한다. `runs/` 아래에 받은 입력과 결과를 줄 단위로 보관한다. 이 기본 세팅은 로컬 실행기가 요청한 이미지 파일 경로와 수치를 반환하는 단계다. 유료 API를 연결할 때는 해당 픽셀·교정 정보·약정한 과거 맥락을 전송하고 모델 배포 ID와 실제 사용량을 별도 기록한다. [스킬북 구현](environment/skillbook.py) · [단일 동작과 복합 호출을 점검하는 저수준 콘솔](environment/pilot_console.py)
 
 공개 클론은 준비 명령으로 독립 제작한 개략 그리퍼를 생성한다. 이 연구실 Mac에서는 해시가 일치하는 R4 정밀 CAD를 사용했다. 여섯 STL은 로컬에 보관하고 공개 페이지에 해당 조립 상태의 렌더를 실었다. 두 시각 프로필의 RGB는 다르므로 본실험의 네 조건은 전부 같은 프로필로 구동한다.
 

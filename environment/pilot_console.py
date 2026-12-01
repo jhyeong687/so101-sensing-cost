@@ -11,7 +11,7 @@ from PIL import Image
 
 from bench_capture import colorize, DEPTH_RAMP, THERMAL_RAMP
 from kinematics import solve_ik, set_jaw_gap, tcp_pose
-from pilot import EpisodeKey, GOAL, SPACING, VISIBILITY, reset, terminal_grade
+from pilot import EpisodeKey, GOAL, SPACING, VISIBILITY, mission, reset, terminal_grade
 from sensors import AUDIO_HZ, SUBPAGE_HZ, AudioMic, CameraRig, ThermalCamera, read_taxels
 
 CHANNELS = ("rgb_left", "rgb_right", "wrist_rgb", "depth", "touch_left", "touch_right", "thermal", "audio")
@@ -20,10 +20,11 @@ CHANNELS = ("rgb_left", "rgb_right", "wrist_rgb", "depth", "touch_left", "touch_
 class Bench:
     def __init__(self, key, folder):
         self.model, self.data = reset(key)
+        self.mission = mission(key)
         self.folder = folder
         self.camera = CameraRig(self.model)
         seeds = np.random.SeedSequence(key.seed).generate_state(2)
-        self.heat = ThermalCamera(self.model, seed=int(seeds[0]))
+        self.heat = ThermalCamera(self.model, seed=int(seeds[0]), surface_overrides=self.mission.surface_overrides)
         self.mic = AudioMic(self.model, seed=int(seeds[1]))
         self.hz = round(1 / self.model.opt.timestep)
         self.ring = np.zeros((round(.25 * self.hz), self.mic.count), dtype=np.float32)
@@ -59,7 +60,7 @@ class Bench:
                 raise ValueError("Terminal request takes no observations or motion")
             if op == "give_up":
                 return {"terminal": True, "success": False, "reason": "gave_up"}
-            ok, reason = terminal_grade(self.model, self.data)
+            ok, reason = terminal_grade(self.model, self.data, self.mission)
             return {"terminal": True, "success": ok, "reason": reason}
         if op not in ("observe", "act"):
             raise ValueError("Expected observe, act, finish, or give_up")
@@ -138,7 +139,7 @@ class Bench:
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--seed", type=int, default=20261201)
-    parser.add_argument("--visibility", choices=VISIBILITY, default="visible")
+    parser.add_argument("--visibility", choices=VISIBILITY, default=VISIBILITY[0])
     parser.add_argument("--spacing", choices=SPACING, default="open")
     parser.add_argument("--output-root", type=Path, default=Path("runs"))
     args = parser.parse_args()

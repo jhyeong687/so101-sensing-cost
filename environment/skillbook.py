@@ -1,0 +1,133 @@
+"""Run one SO-ARM101 skill per decision. All action choices come from the caller."""
+import argparse
+import json
+from pathlib import Path
+import sys
+import tempfile
+
+from pilot import EpisodeKey, GOAL, LEGEND, SPACING, VISIBILITY
+from pilot_console import Bench, CHANNELS
+
+OBSERVATIONS = {
+    "look_left": ["rgb_left"], "look_right": ["rgb_right"], "look_wrist": ["wrist_rgb"],
+    "measure_depth": ["depth"], "sense_heat": ["thermal"],
+    "feel_contact": ["touch_left", "touch_right"], "listen": ["audio"],
+}
+ACTIONS = ["move", "set_grip", "finish", "give_up"]
+ALL = list(CHANNELS)
+
+
+class Skillbook:
+    def __init__(self, bench, condition):
+        self.bench, self.condition = bench, condition
+        self.kit = None
+        self.memory = []
+
+    def greeting(self):
+        menu = [*OBSERVATIONS, *ACTIONS]
+        packet = {"goal": GOAL, "indicator_legend": LEGEND, "skills": menu,
+                  "rule": "Choose one skill per response."}
+        if self.condition == "A":
+            packet["initial"] = self.bench.execute({"op": "observe", "sensors": ALL})
+        if self.condition == "B":
+            packet["first_request"] = {"skill": "select_kit", "choices_from": list(OBSERVATIONS)}
+        return packet
+
+    def step(self, req):
+        if not isinstance(req, dict) or not isinstance(req.get("skill"), str):
+            raise ValueError("Expected an object with a single skill name")
+        name = req["skill"]
+        allowed = {"skill"}
+        if name == "select_kit":
+            allowed.add("choices")
+        if name == "move":
+            allowed.update(("xyz_m", "tilt_deg", "roll_deg"))
+        if name == "set_grip":
+            allowed.add("gap_mm")
+        memory = self.memory
+        if self.condition == "D":
+            allowed.add("valid_facts")
+            memory = req.get("valid_facts", self.memory)
+            if (not isinstance(memory, list) or any(not isinstance(fact, str) for fact in memory)
+                    or sum(map(len, memory)) > 1200):
+                raise ValueError("valid_facts must be a list of short evidence-based facts (1200 chars total)")
+        if not set(req).issubset(allowed):
+            raise ValueError("Combine no other skill or parameters with this request")
+        if self.condition == "B" and self.kit is None:
+            choices = req.get("choices")
+            if name != "select_kit" or not isinstance(choices, list) or not choices:
+                raise ValueError("Choose one nonempty fixed sensor kit first")
+            if any(not isinstance(k, str) or k not in OBSERVATIONS for k in choices):
+                raise ValueError("Unknown choice for fixed kit")
+            self.kit = list(dict.fromkeys(choices))
+            channels = [s for k in self.kit for s in OBSERVATIONS[k]]
+            return self.bench.execute({"op": "observe", "sensors": channels})
+        if name not in (*OBSERVATIONS, *ACTIONS):
+            raise ValueError("Unknown or unavailable skill")
+        if name in ("finish", "give_up"):
+            return self.bench.execute({"op": name})
+        if self.kit and name in OBSERVATIONS and name not in self.kit:
+            raise ValueError("Requested observation is outside the fixed kit")
+        channels = list(OBSERVATIONS.get(name, []))
+        if self.condition == "A":
+            channels = ALL
+        elif self.condition == "B":
+            channels = [s for k in self.kit for s in OBSERVATIONS[k]]
+        cmd = {"op": "observe" if name in OBSERVATIONS else "act", "sensors": channels}
+        if name == "move":
+            cmd["xyz_m"] = req["xyz_m"]
+            for key in ("tilt_deg", "roll_deg"):
+                if key in req:
+                    cmd[key] = req[key]
+        if name == "set_grip":
+            cmd["gap_mm"] = req["gap_mm"]
+        packet = self.bench.execute(cmd)
+        if self.condition == "D":
+            self.memory = memory
+            packet["valid_facts"] = memory
+        return packet
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--condition", choices=list("ABCD"), default="C")
+    parser.add_argument("--seed", type=int, default=20261201)
+    parser.add_argument("--visibility", choices=VISIBILITY, default=VISIBILITY[0])
+    parser.add_argument("--spacing", choices=SPACING, default="open")
+    parser.add_argument("--output-root", type=Path, default=Path("runs"))
+    args = parser.parse_args()
+    key = EpisodeKey(args.seed, args.visibility, args.spacing)
+    args.output_root.mkdir(parents=True, exist_ok=True)
+    folder = Path(tempfile.mkdtemp(prefix="episode-", dir=args.output_root)).resolve()
+    bench = Bench(key, folder)
+    try:
+        book = Skillbook(bench, args.condition)
+        # Stored for the researcher; never sent in the greeting or a sensor packet.
+        profile = (Path(__file__).resolve().parent / "gripper" / "profile.txt").read_text().strip()
+        (folder / "manifest.json").write_text(json.dumps({
+            "seed": args.seed, "visibility": args.visibility, "spacing": args.spacing,
+            "condition": args.condition, "geometry_profile": profile,
+            "purpose": "local skillbook session", "api_calls": 0,
+        }, indent=2) + "\n")
+        with (folder / "turns.jsonl").open("x") as log:
+            def emit(request, result):
+                log.write(json.dumps({"request": request, "result": result}, ensure_ascii=False, allow_nan=False) + "\n")
+                log.flush()
+                print(json.dumps(result, ensure_ascii=False, allow_nan=False), flush=True)
+            emit(None, book.greeting())
+            for line in sys.stdin:
+                req = None
+                try:
+                    req = json.loads(line)
+                    result = book.step(req)
+                except (ValueError, TypeError, KeyError) as error:
+                    result = {"error": str(error)}
+                emit(req, result)
+                if result.get("terminal"):
+                    break
+    finally:
+        bench.camera.close()
+
+
+if __name__ == "__main__":
+    main()

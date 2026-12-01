@@ -215,4 +215,15 @@ async function load() {
     console.error("Sensor replay failed to load", error);
   } finally { ui.console.setAttribute("aria-busy","false"); }
 }
+setupSkillbookUI(
+  viewName => {
+    view=viewName;
+    document.querySelectorAll("[data-view]").forEach(button=>button.setAttribute("aria-pressed",String(button.dataset.view===view)));
+    if(frames.length) draw(index);
+  },
+  () => {
+    if(audio)audio.pause();
+    soundOn=false; updateListen();
+  }
+);
 load();

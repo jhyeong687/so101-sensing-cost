@@ -9,3 +9,4 @@ MUJOCO_LOG.TXT
 .env
 .env.*
 preview/github-pin.jpg
+local/
