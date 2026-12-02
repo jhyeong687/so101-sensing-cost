@@ -1,0 +1,17 @@
+{
+  "case": "2026130200-C",
+  "task": "thermal_window",
+  "recorded_outcome": "success",
+  "recorded_reason": "temperature_event_then_strip_dipped_and_raised",
+  "replayed_actions": 16,
+  "final_sim_s": 15.632,
+  "hypothetical_finish": true,
+  "hypothetical_reason": "temperature_event_then_strip_dipped_and_raised",
+  "diagnostics": {
+    "true_first_crossing_s": 2.9079999999999013,
+    "first_wet_s": 13.782000000001272,
+    "crossing_to_first_wet_s": 10.87400000000137,
+    "simulated_surface_C_at_first_wet": 26.0,
+    "longest_dip_s": 1.0100000000000007
+  }
+}

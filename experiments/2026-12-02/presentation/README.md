@@ -9,13 +9,13 @@
 | 단단한 통 | A | 성공 | 11 | 133,682 / 2,532 | 0.9149 | 38분 57초 | [재생](https://jhyeong687.github.io/so101-sensing-cost/research/?film=study/warm_transfer/2026130100-A#films) |
 | 단단한 통 | C | 성공 | 19 | 190,146 / 2,548 | 1.2700 | 60분 33초 | [재생](https://jhyeong687.github.io/so101-sensing-cost/research/?film=study/warm_transfer/2026130100-C#films) |
 | 순간 가열 시험지 | A | 성공 | 10 | 123,232 / 3,874 | 1.1408 | 70분 5초 | [재생](https://jhyeong687.github.io/so101-sensing-cost/research/?film=study/thermal_window/2026130200-A#films) |
-| 순간 가열 시험지 | C | 수집 중 | — | — | — | — | — |
+| 순간 가열 시험지 | C | 성공 | 16 | 164,095 / 5,916 | 1.3646 | 56분 31초 | [재생](https://jhyeong687.github.io/so101-sensing-cost/research/?film=study/thermal_window/2026130200-C#films) |
 | 스포이드 | A | 성공 | 7 | 83,380 / 933 | 0.5030 | 45분 27초 | [재생](https://jhyeong687.github.io/so101-sensing-cost/research/?film=study/dropper/2026130300-A#films) |
 | 스포이드 | C | 성공 | 15 | 153,197 / 2,201 | 1.0694 | 50분 38초 | [재생](https://jhyeong687.github.io/so101-sensing-cost/research/?film=study/dropper/2026130300-C#films) |
 | 얇은 캔 | A | 수집 중 | — | — | — | — | — |
 | 얇은 캔 | C | 성공 | 21 | 211,117 / 3,961 | 1.3260 | 99분 53초 | [재생](https://jhyeong687.github.io/so101-sensing-cost/research/?film=study/can_transfer/2026130400-C#films) |
 
-검증된 종료 기록 6 / 8회. 과제당 장면이 하나이므로 성공률 보존과 비용 절감률의 일반화는 후속 실험에서 검증한다.
+검증된 종료 기록 7 / 8회. 과제당 장면이 하나이므로 성공률 보존과 비용 절감률의 일반화는 후속 실험에서 검증한다.
 
 A는 매 판단에 RGB 3대, 손목 깊이, 열화상, 소리, 왼손·오른손 촉각을 받는다. C는 동일한 스킬북에서 필요할 때 관측을 요청한다. 모델은 두 조건 모두 다음 스킬과 종료를 직접 결정한다. 같은 이력 보존 규칙을 적용했다.
 

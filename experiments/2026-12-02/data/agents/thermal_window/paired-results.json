@@ -1,6 +1,6 @@
 {
   "assigned_pairs": 1,
-  "terminal_pairs": 0,
+  "terminal_pairs": 1,
   "arm_status": {
     "A": {
       "success": 1,
@@ -8,41 +8,67 @@
       "infrastructure": 0
     },
     "C": {
-      "success": 0,
-      "pending": 1,
+      "success": 1,
+      "pending": 0,
       "infrastructure": 0
     }
   },
   "operational_delta_bounds_over_assigned": [
-    -1.0,
+    0.0,
     0.0
   ],
   "robot_success_delta_bounds_if_interrupted_episodes_are_unknown": [
-    -1.0,
+    0.0,
     0.0
   ],
-  "terminal_pairs_with_no_infrastructure_termination": 0,
-  "both_successful": 0,
+  "terminal_pairs_with_no_infrastructure_termination": 1,
+  "both_successful": 1,
   "only_selective_successful": 0,
   "only_full_successful": 0,
   "neither_successful": 0,
-  "paired_success_difference_on_terminal_pairs": null,
+  "paired_success_difference_on_terminal_pairs": 0.0,
   "exploratory_exact_mcnemar_p": null,
-  "receipt_complete_pairs": 0,
-  "ratio_of_total_costs_on_receipt_complete_pairs_only": null,
+  "receipt_complete_pairs": 1,
+  "ratio_of_total_costs_on_receipt_complete_pairs_only": 1.1961332940631968,
   "mean_calls_on_terminal_pairs": {
-    "A": null,
-    "C": null
+    "A": 10,
+    "C": 16
   },
   "known_subtotals_on_terminal_pairs_usd": {
-    "A": 0,
-    "C": 0
+    "A": 1.140816,
+    "C": 1.364568
   },
   "missing_receipts_on_terminal_pairs": {
     "A": 0,
     "C": 0
   },
-  "break_even_unknown_C_minus_A_usd_on_terminal_pairs": null,
-  "overall_price_reduction": null,
-  "pairs": []
+  "break_even_unknown_C_minus_A_usd_on_terminal_pairs": -0.22375199999999995,
+  "overall_price_reduction": -0.1961332940631968,
+  "pairs": [
+    {
+      "seed": 2026130200,
+      "thermal_profile": "early_hot",
+      "task": "thermal_window",
+      "success_A": true,
+      "success_C": true,
+      "call_ratio_C_over_A": 1.6,
+      "estimate_ratio_C_over_A": 1.1961332940631968,
+      "estimate_ratio_C_over_A_at_uncached_read_rate": 1.3581506570735333,
+      "per_call_estimate_ratio_C_over_A": 0.747583308789498,
+      "calls_A": 10,
+      "outcome_A": "success",
+      "reason_A": "temperature_event_then_strip_dipped_and_raised",
+      "estimated_usd_A": 1.140816,
+      "usage_receipts_A": 10,
+      "known_estimated_subtotal_usd_A": 1.140816,
+      "estimated_usd_at_uncached_read_rate_A": 1.140816,
+      "calls_C": 16,
+      "outcome_C": "success",
+      "reason_C": "temperature_event_then_strip_dipped_and_raised",
+      "estimated_usd_C": 1.364568,
+      "usage_receipts_C": 16,
+      "known_estimated_subtotal_usd_C": 1.364568,
+      "estimated_usd_at_uncached_read_rate_C": 1.5494
+    }
+  ]
 }

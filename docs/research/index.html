@@ -65,10 +65,11 @@
     <p><a href="https://github.com/jhyeong687/so101-sensing-cost/tree/main/experiments/2026-12-02/presentation">과제별 비교표와 영상 ↗</a></p>
     <p id="paper-status" role="status">공개된 실행 기록을 읽는 중입니다.</p>
     <div id="paper-metrics" hidden class="paper-table"><table>
-      <caption>발표용 파일럿은 과제마다 같은 장면을 두 조건에서 한 번씩 수행한다. 총 4쌍, 8회다. 성공의 분모에는 종료한 에피소드가 들어간다. 대시는 아직 종료된 실행이 없다는 뜻이다.</caption>
-      <thead><tr><th>과제</th><th>전체 센서 성공</th><th>선택형 성공</th><th>완료한 짝</th><th>수신 사용 기록 / 호출</th><th>확인된 환산비</th></tr></thead><tbody id="paper-conditions"></tbody>
+      <caption>과제마다 같은 장면을 두 조건에서 한 번씩 수행한다. 비용은 종료까지의 토큰을 공개 API 단가로 환산한 USD다. 비용 변화는 전체 센서(A)를 기준으로 하며, 양수는 선택 관측(C)이 더 비쌌다는 뜻이다.</caption>
+      <thead><tr><th>과제</th><th>A 전체 센서</th><th>C 선택 관측</th><th>A 환산비</th><th>C 환산비</th><th>비용 변화</th><th>사용 기록 / 호출</th></tr></thead><tbody id="paper-conditions"></tbody>
     </table></div>
-    <p>각 행에서 호출 수를 누르면 어떤 감각이 전달됐고 모델이 무슨 행동을 골랐는지 확인할 수 있다. 원격 추론 동안 물리 시계는 멈춘다. 주 실험에는 판단별 대기시간 제한이 없다. 사용량은 호출별 사용 기록이 도착하면 기록하며, 사용 기록이 누락된 에피소드의 총액은 미상으로 둔다.</p>
+    <p>호출 수를 누르면 각 판단에 전달한 감각과 모델이 선택한 행동을 볼 수 있다. 원격 추론 동안 물리 시계는 멈춘다. 응답을 기다린 시간은 아래 표에 그대로 기록했다. 종료와 모든 호출의 사용량이 확인된 에피소드에만 총액을 표시한다.</p>
+    <details><summary>시험지 과제의 작은 열화상이 실제로 전달됐나요?</summary><p>선택 관측에서 모델은 컵 중앙만 요청했다. 시뮬레이션 3.25초에 얻은 4 × 4픽셀은 같은 시각 전체 열화상(32 × 24)의 중앙 16픽셀과 모두 일치했다. 5번째 판단에는 이 이미지와 중앙값 34.65 °C가 관측 이력으로 다시 들어갔다. 모델은 그리퍼 간격 10.414 mm를 명령했다. 이미지와 숫자가 각각 판단에 얼마나 기여했는지는 이 실행만으로 구분할 수 없다. <a href="https://github.com/jhyeong687/so101-sensing-cost/blob/main/experiments/2026-12-02/data/agents/thermal_window/call-005-thermal-crop.json">5번째 호출 입력·응답 대조 기록 ↗</a></p></details>
     <h3>호출별 응답 대기</h3>
     <label>과제와 실행 <select id="wait-case" aria-label="응답 대기를 볼 실행"></select></label>
     <div class="paper-table"><table><caption>공개 집계 시각에 저장한 원장 · 대기는 호출별 실제 경과 타이머</caption><thead><tr><th>호출</th><th>스킬 · 상태</th><th>응답 대기</th><th>MuJoCo 전 → 후</th><th>입력 / 출력 토큰</th></tr></thead><tbody id="wait-rows"></tbody></table></div>

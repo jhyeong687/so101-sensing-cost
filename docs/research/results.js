@@ -2,7 +2,10 @@
 (async () => {
   const field = id => document.getElementById(id);
   const names = {warm_transfer:"단단한 통 이송", thermal_window:"가열 시험지", dropper:"스포이드 분주", can_transfer:"얇은 캔 이송"};
-  const grade = arm => arm.terminal ? arm.wins + " / " + arm.terminal : "—";
+  const grade = arm => arm.terminal ? (arm.wins ? "성공" : arm.infra ? "실행 중단" : "실패") : "미종료";
+  const completeCost = arm => arm.terminal === 1 && arm.complete_prices === 1 && Number.isFinite(arm.mean_usd);
+  const dollars = value => "$" + value.toFixed(3);
+  const delta = new Intl.NumberFormat("ko-KR", {style:"percent", signDisplay:"exceptZero", maximumFractionDigits:1});
   try {
     const response = await fetch("data/agent-study.json");
     if (!response.ok) throw Error("data");
@@ -10,7 +13,11 @@
     const sum = metric => records.reduce((n,r) => n+r[metric],0);
     for (const row of records) {
       const tr = field("paper-conditions").insertRow();
-      const cells = [names[row.task],grade(row.conditions.A),grade(row.conditions.C),row.pairs+" / "+row.matched.assigned_pairs];
+      const {A, C} = row.conditions;
+      const ratio = row.matched.ratio_of_total_costs_on_receipt_complete_pairs_only;
+      const cells = [names[row.task], grade(A), grade(C),
+        completeCost(A) ? dollars(A.mean_usd) : "—", completeCost(C) ? dollars(C.mean_usd) : "—",
+        Number.isFinite(ratio) ? delta.format(ratio - 1) : "—"];
       for (const value of cells) tr.insertCell().textContent = value;
       const usage = tr.insertCell();
       if (row.attempted) {
@@ -19,7 +26,6 @@
         link.textContent = row.received+" / "+row.attempted;
         usage.append(link);
       } else usage.textContent="0 / 0";
-      tr.insertCell().textContent=row.received?"$"+row.confirmed_equivalent_usd.toFixed(3):"—";
     }
     const cases=new Map();
     for(const task of records)for(const call of task.wait_ledger||[]){
@@ -41,7 +47,13 @@
     selector.addEventListener("change",redrawWaits);redrawWaits();
     const timestamp = new Intl.DateTimeFormat("ko-KR",{dateStyle:"medium",timeStyle:"short",timeZone:"Asia/Seoul"}).format(new Date(records[0].snapshot_utc));
     field("paper-status").textContent=timestamp+" KST 공개 기록 · "+sum("planned")+"회 배정 · "+sum("started")+"회 시작 · "+sum("terminal")+"회 종료";
-    field("paper-findings").textContent="같은 장면에서 두 조건이 모두 종료된 짝은 "+sum("pairs")+" / "+(sum("planned")/2)+"개다. 관측을 아끼는 효과는 재질문과 조작 실패에 든 호출까지 포함해 평가한다.";
+    if (records.length === 4 && records.every(r => completeCost(r.conditions.A) && completeCost(r.conditions.C))) {
+      const total = (arm, metric) => records.reduce((n,r) => n + r.conditions[arm][metric], 0);
+      const a = total("A", "mean_usd"), c = total("C", "mean_usd");
+      field("paper-findings").textContent = "네 장면에서 전체 센서는 "+total("A","wins")+"회, 선택 관측은 "+total("C","wins")+"회 성공했다. 네 에피소드의 합산 환산비는 각각 "+dollars(a)+"와 "+dollars(c)+"였다. 과제별 표에는 재질문과 실패한 명령에 든 비용도 포함한다.";
+    } else {
+      field("paper-findings").textContent="같은 장면에서 두 조건이 모두 종료된 짝은 "+sum("pairs")+" / "+(sum("planned")/2)+"개다. 재질문과 조작 실패에 든 호출도 총비용에 포함한다.";
+    }
     field("paper-metrics").hidden=false;
   } catch {
     field("paper-status").textContent="집계 파일을 열 수 없습니다. 아래 데이터와 재현 링크에서 원자료를 볼 수 있습니다.";

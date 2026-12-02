@@ -1,17 +1,17 @@
 {
   "task": "thermal_window",
-  "snapshot_utc": "2026-12-02T11:43:17+00:00",
+  "snapshot_utc": "2026-12-02T11:54:19+00:00",
   "planned": 2,
   "registered": 24,
   "started": 2,
-  "terminal": 1,
-  "pairs": 0,
-  "attempted": 19,
-  "received": 18,
-  "pending": 1,
-  "confirmed_equivalent_usd": 1.86436,
-  "input_tokens": 205285,
-  "output_tokens": 5552,
+  "terminal": 2,
+  "pairs": 1,
+  "attempted": 26,
+  "received": 26,
+  "pending": 0,
+  "confirmed_equivalent_usd": 2.505384,
+  "input_tokens": 287327,
+  "output_tokens": 9790,
   "conditions": {
     "A": {
       "terminal": 1,
@@ -25,18 +25,20 @@
       }
     },
     "C": {
-      "terminal": 0,
-      "wins": 0,
-      "complete_prices": 0,
-      "mean_usd": null,
-      "usd_per_success": null,
+      "terminal": 1,
+      "wins": 1,
+      "complete_prices": 1,
+      "mean_usd": 1.364568,
+      "usd_per_success": 1.364568,
       "infra": 0,
-      "end_reasons": {}
+      "end_reasons": {
+        "temperature_event_then_strip_dipped_and_raised": 1
+      }
     }
   },
   "matched": {
     "assigned_pairs": 1,
-    "terminal_pairs": 0,
+    "terminal_pairs": 1,
     "arm_status": {
       "A": {
         "success": 1,
@@ -44,43 +46,69 @@
         "infrastructure": 0
       },
       "C": {
-        "success": 0,
-        "pending": 1,
+        "success": 1,
+        "pending": 0,
         "infrastructure": 0
       }
     },
     "operational_delta_bounds_over_assigned": [
-      -1.0,
+      0.0,
       0.0
     ],
     "robot_success_delta_bounds_if_interrupted_episodes_are_unknown": [
-      -1.0,
+      0.0,
       0.0
     ],
-    "terminal_pairs_with_no_infrastructure_termination": 0,
-    "both_successful": 0,
+    "terminal_pairs_with_no_infrastructure_termination": 1,
+    "both_successful": 1,
     "only_selective_successful": 0,
     "only_full_successful": 0,
     "neither_successful": 0,
-    "paired_success_difference_on_terminal_pairs": null,
+    "paired_success_difference_on_terminal_pairs": 0.0,
     "exploratory_exact_mcnemar_p": null,
-    "receipt_complete_pairs": 0,
-    "ratio_of_total_costs_on_receipt_complete_pairs_only": null,
+    "receipt_complete_pairs": 1,
+    "ratio_of_total_costs_on_receipt_complete_pairs_only": 1.1961332940631968,
     "mean_calls_on_terminal_pairs": {
-      "A": null,
-      "C": null
+      "A": 10,
+      "C": 16
     },
     "known_subtotals_on_terminal_pairs_usd": {
-      "A": 0,
-      "C": 0
+      "A": 1.140816,
+      "C": 1.364568
     },
     "missing_receipts_on_terminal_pairs": {
       "A": 0,
       "C": 0
     },
-    "break_even_unknown_C_minus_A_usd_on_terminal_pairs": null,
-    "overall_price_reduction": null,
-    "pairs": []
+    "break_even_unknown_C_minus_A_usd_on_terminal_pairs": -0.22375199999999995,
+    "overall_price_reduction": -0.1961332940631968,
+    "pairs": [
+      {
+        "seed": 2026130200,
+        "thermal_profile": "early_hot",
+        "task": "thermal_window",
+        "success_A": true,
+        "success_C": true,
+        "call_ratio_C_over_A": 1.6,
+        "estimate_ratio_C_over_A": 1.1961332940631968,
+        "estimate_ratio_C_over_A_at_uncached_read_rate": 1.3581506570735333,
+        "per_call_estimate_ratio_C_over_A": 0.747583308789498,
+        "calls_A": 10,
+        "outcome_A": "success",
+        "reason_A": "temperature_event_then_strip_dipped_and_raised",
+        "estimated_usd_A": 1.140816,
+        "usage_receipts_A": 10,
+        "known_estimated_subtotal_usd_A": 1.140816,
+        "estimated_usd_at_uncached_read_rate_A": 1.140816,
+        "calls_C": 16,
+        "outcome_C": "success",
+        "reason_C": "temperature_event_then_strip_dipped_and_raised",
+        "estimated_usd_C": 1.364568,
+        "usage_receipts_C": 16,
+        "known_estimated_subtotal_usd_C": 1.364568,
+        "estimated_usd_at_uncached_read_rate_C": 1.5494
+      }
+    ]
   },
   "wait_ledger": [
     {
@@ -338,15 +366,113 @@
     {
       "case": "2026130200-C",
       "call": 9,
-      "action": "",
-      "outcome": "in_flight",
-      "response_wall_s": null,
-      "sim_before_s": null,
-      "sim_after_s": null,
+      "action": "move",
+      "outcome": "returned",
+      "response_wall_s": 84.13025366701186,
+      "sim_before_s": 12.0,
+      "sim_after_s": 13.068,
       "submitted_utc": "2026-12-02T11:42:56.496279+00:00",
-      "finished_utc": null,
-      "input": null,
-      "output": null,
+      "finished_utc": "2026-12-02T11:44:20.629988+00:00",
+      "input": 10380,
+      "output": 1978,
+      "execution_error": ""
+    },
+    {
+      "case": "2026130200-C",
+      "call": 10,
+      "action": "look_left",
+      "outcome": "returned",
+      "response_wall_s": 14.306190416915342,
+      "sim_before_s": 13.068,
+      "sim_after_s": 13.318,
+      "submitted_utc": "2026-12-02T11:44:21.003416+00:00",
+      "finished_utc": "2026-12-02T11:44:35.312761+00:00",
+      "input": 9971,
+      "output": 201,
+      "execution_error": ""
+    },
+    {
+      "case": "2026130200-C",
+      "call": 11,
+      "action": "move",
+      "outcome": "returned",
+      "response_wall_s": 64.73455337481573,
+      "sim_before_s": 13.318,
+      "sim_after_s": 14.1,
+      "submitted_utc": "2026-12-02T11:44:35.585418+00:00",
+      "finished_utc": "2026-12-02T11:45:40.324233+00:00",
+      "input": 10375,
+      "output": 1099,
+      "execution_error": ""
+    },
+    {
+      "case": "2026130200-C",
+      "call": 12,
+      "action": "look_left",
+      "outcome": "returned",
+      "response_wall_s": 15.31594733404927,
+      "sim_before_s": 14.1,
+      "sim_after_s": 14.35,
+      "submitted_utc": "2026-12-02T11:45:40.735866+00:00",
+      "finished_utc": "2026-12-02T11:45:56.053588+00:00",
+      "input": 10386,
+      "output": 189,
+      "execution_error": ""
+    },
+    {
+      "case": "2026130200-C",
+      "call": 13,
+      "action": "look_left",
+      "outcome": "returned",
+      "response_wall_s": 27.858488082885742,
+      "sim_before_s": 14.35,
+      "sim_after_s": 14.6,
+      "submitted_utc": "2026-12-02T11:45:56.260479+00:00",
+      "finished_utc": "2026-12-02T11:46:24.120967+00:00",
+      "input": 10327,
+      "output": 310,
+      "execution_error": ""
+    },
+    {
+      "case": "2026130200-C",
+      "call": 14,
+      "action": "move",
+      "outcome": "returned",
+      "response_wall_s": 411.86723079090007,
+      "sim_before_s": 14.6,
+      "sim_after_s": 15.382,
+      "submitted_utc": "2026-12-02T11:46:24.321857+00:00",
+      "finished_utc": "2026-12-02T11:53:16.199982+00:00",
+      "input": 10308,
+      "output": 184,
+      "execution_error": ""
+    },
+    {
+      "case": "2026130200-C",
+      "call": 15,
+      "action": "look_left",
+      "outcome": "returned",
+      "response_wall_s": 20.364754665875807,
+      "sim_before_s": 15.382,
+      "sim_after_s": 15.632,
+      "submitted_utc": "2026-12-02T11:53:16.666219+00:00",
+      "finished_utc": "2026-12-02T11:53:37.034147+00:00",
+      "input": 10148,
+      "output": 129,
+      "execution_error": ""
+    },
+    {
+      "case": "2026130200-C",
+      "call": 16,
+      "action": "finish",
+      "outcome": "returned",
+      "response_wall_s": 18.520562290912494,
+      "sim_before_s": 15.632,
+      "sim_after_s": 15.632,
+      "submitted_utc": "2026-12-02T11:53:37.289524+00:00",
+      "finished_utc": "2026-12-02T11:53:55.811557+00:00",
+      "input": 10147,
+      "output": 148,
       "execution_error": ""
     }
   ]
