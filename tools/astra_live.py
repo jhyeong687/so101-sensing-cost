@@ -150,12 +150,21 @@ def task_overview(folder):
     latest_activity = 0.
     receipts = input_tokens = output_tokens = terminal = 0
     rows = active_plan(folder, spec)
+    conditions = {}
     for row in rows:
+        arm = conditions.setdefault(row["condition"], {"planned":0, "started":0, "outcomes":[], "open":0})
+        arm["planned"] += 1
         case = folder / f"{row['seed']}-{row['condition']}"
         attempts = case / "attempts.jsonl"
         if not attempts.exists():
             continue
-        terminal += (case / "result.json").is_file()
+        arm["started"] += 1
+        outcome = read_json(case/"result.json")
+        if outcome:
+            terminal += 1
+            arm["outcomes"].append(outcome["outcome"])
+        else:
+            arm["open"] += 1
         latest_activity = max(latest_activity, attempts.stat().st_mtime)
         for turn in records(case / "turns.jsonl"):
             usage = turn.get("usage")
@@ -163,7 +172,7 @@ def task_overview(folder):
                 receipts += 1
                 input_tokens += usage["input_tokens"]
                 output_tokens += usage["output_tokens"]
-    return dict(name=folder.name, task=spec["task"], planned=len(rows), terminal=terminal,
+    return dict(name=folder.name, task=spec["task"], planned=len(rows), terminal=terminal, conditions=conditions,
                 input_tokens=input_tokens, output_tokens=output_tokens, receipts=receipts,
                 running=running(folder, None), latest_activity=latest_activity)
 

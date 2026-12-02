@@ -18,14 +18,18 @@ thead{color:#c6d7c1;background:#19201a}th,td{text-align:left;border-bottom:1px s
 .well{overflow:auto}.error{color:#edc39b}.space{margin:0 0 8px}.scope{font-size:11px}.choice{font:13px ui-monospace,monospace}
 </style>
 <main>
-<h1>Astra 실험 모니터</h1><p class="subtitle">SO-ARM101 · MuJoCo</p><label for="run">실험 과제 </label><select id="run" style="font:inherit;padding:5px"></select>
+<h1>Astra 실험 모니터</h1><p class="subtitle">SO-ARM101 · MuJoCo</p><h2>과제별 실험 상태</h2>
+<p id="study-progress" class="space" role="status"></p>
+<div class="well"><table aria-label="과제별 전체 센서와 선택 관측 상태"><thead><tr><th scope="col">과제</th><th scope="col">A · 전체 센서</th><th scope="col">C · 선택 관측</th></tr></thead><tbody id="arm-states"></tbody></table></div>
+<p class="sub">A는 매 판단에 8개 센서 채널을 받고, C는 Astra가 관측 스킬을 고릅니다.</p>
+<label for="run">자세히 볼 과제 </label><select id="run" style="font:inherit;padding:5px"></select>
 <p class="status" id="status" role="status">실험에 연결 중</p>
 <h2 id="case">현재 에피소드</h2>
 <div class="metrics">
-<div class="metric"><small>에피소드 입력</small><b id="input">—</b><small id="cache"></small></div>
-<div class="metric"><small>에피소드 출력</small><b id="output">—</b><small id="reason"></small></div>
-<div class="metric"><small>선택한 과제 전체 토큰</small><b id="total">—</b><small id="call-count"></small></div>
-<div class="metric"><small>에피소드 API 환산</small><b id="cost">—</b><small id="cost-note">Standard 공개 단가</small></div>
+<div class="metric"><small>현재 조건 · 누적 입력</small><b id="input">—</b><small id="cache"></small></div>
+<div class="metric"><small>현재 조건 · 누적 출력</small><b id="output">—</b><small id="reason"></small></div>
+<div class="metric"><small>이 과제의 A + C · 입력·출력 합계</small><b id="total">—</b><small id="call-count"></small></div>
+<div class="metric"><small>현재 조건 · API 단가 환산액</small><b id="cost">—</b><small id="cost-note">Standard 공개 단가</small></div>
 </div>
 <p class="scope">토큰은 각 호출의 사용 기록이 도착하면 합산합니다. 응답을 기다리는 동안의 사용량은 미집계 상태입니다.</p>
 <h2>이번 호출에 실은 감각</h2><p id="sent" class="space">입력 기록 대기</p><p id="retained" class="sub space"></p>
@@ -51,9 +55,16 @@ const get=id=>document.getElementById(id), num=v=>Number.isFinite(v)?v.toLocaleS
 const span=v=>Number.isFinite(v)?v.toFixed(2)+" s":"—";
 const labels={A:"전체 센서",B:"고정 센서",C:"단계별 선택",D:"선택과 기억"};
 const taskNames={warm_transfer:"단단한 통 이송",can_transfer:"얇은 캔 이송",thermal_window:"순간 가열 시험지",dropper:"스포이드 한 방울"};
-let selectedRun="";
-get("run").addEventListener("change",e=>{selectedRun=e.target.value;});
+let selectedRun=sessionStorage.getItem("selected-run")||"";
+get("run").addEventListener("change",e=>{selectedRun=e.target.value;sessionStorage.setItem("selected-run",selectedRun);});
 const outcomes={success:"성공",failed:"실패",timeout:"상한 종료",infrastructure_error:"인프라 오류"};
+function armState(arm,running){
+ if(!arm)return "배정 없음";
+ if(arm.open)return running?"진행 중":"미종료";
+ if(!arm.started)return "시작 전";
+ if(arm.planned===1 && arm.outcomes.length)return outcomes[arm.outcomes[0]]||arm.outcomes[0];
+ return arm.outcomes.length+"/"+arm.planned+" 종료";
+}
 function value(id,text){const e=get(id);if(e.textContent!==text)e.textContent=text;}
 function photo(id,frame) {
  const img=get(id);
@@ -100,24 +111,36 @@ async function refresh(){
   if(!response.url.endsWith(selectedRun?"?run="+encodeURIComponent(selectedRun):"/state"))return;
   if(s.waiting){value("status","실험 시작 대기");return;}
   const chooser=get("run");
-  const key=JSON.stringify(s.runs.map(r=>[r.name,r.terminal,r.planned]));
-  if(chooser.dataset.key!==key){
-   chooser.replaceChildren(new Option("최근 진행 과제 자동 표시",""),...s.runs.map(r=>new Option((taskNames[r.task]||r.task)+" · "+r.terminal+"/"+r.planned,r.name)));
-   chooser.dataset.key=key;
+  const names=JSON.stringify(s.runs.map(r=>r.name));
+  if(chooser.dataset.names!==names){
+   chooser.replaceChildren(new Option("최근 요청한 과제 자동 표시",""),...s.runs.map(r=>new Option("",r.name)));
+   chooser.dataset.names=names;
   }
+  const states=s.runs.map(r=>[taskNames[r.task]||r.task,armState(r.conditions.A,r.running),armState(r.conditions.C,r.running)]);
+  for(let i=0;i<states.length;i++){
+   const [label,a,c]=states[i], option=chooser.options[i+1], display=label+" · A "+a+" / C "+c;
+   if(option.text!==display)option.text=display;
+  }
+  rows("arm-states",states);
+  const allArms=s.runs.flatMap(r=>Object.values(r.conditions));
+  const total=allArms.reduce((n,a)=>n+a.planned,0), terminal=allArms.reduce((n,a)=>n+a.outcomes.length,0);
+  const started=allArms.reduce((n,a)=>n+a.started,0);
+  const live=s.runs.filter(r=>r.running).reduce((n,r)=>n+Object.values(r.conditions).reduce((m,a)=>m+a.open,0),0);
+  const interrupted=started-terminal-live;
+  value("study-progress","총 "+total+"회 · 종료 "+terminal+"회 · 진행 중 "+live+"회 · 시작 전 "+(total-started)+"회"+(interrupted?" · 미종료 "+interrupted+"회":""));
   chooser.value=selectedRun;
   rows("cohorts",s.runs.map(r=>[taskNames[r.task]||r.task,r.running?"진행 중":r.terminal===r.planned?"종료":"대기",r.terminal+" / "+r.planned,num(r.receipts),num(r.receipts?r.input_tokens:null),num(r.receipts?r.output_tokens:null)]));
   lastTouch=s.tactile;peakTouch=s.peak_touch;touch(get("touch-view").value==="peak"?peakTouch:lastTouch);
   const e=s.latest, u=e?.usage;
   const done=s.episodes.filter(e=>e.outcome).length;
-  const waiting=e?.pending && s.running?" · 모델 응답 대기 "+Math.max(0,Math.floor(Date.now()/1000-e.pending_since))+"초":"";
+  const waiting=e?.pending && s.running?" · "+(e.calls+1)+"번째 응답 대기 "+waitDuration(Math.max(0,Date.now()/1000-e.pending_since)):"";
   value("status",(s.engineering?"계측 점검":"짝지은 파일럿")+" · "+s.effort+" · "+done+" / "+s.planned+" 종료 · "+(s.running?"실행 중":done===s.planned?"수집 완료":"다음 실행 대기")+waiting+(s.decision_timeout_s==null?" · 응답 대기시간 제한 없음":""));
   if(!e){
    value("case",taskNames[s.task]+" · 첫 실행 대기");
    for(const field of ["input","output","total","cost","sent","retained","latest-action","call-count","cache","reason","cost-note"])value(field,"—");
    photo("rgb",null);photo("heat",null);rows("turns",[]);rows("episodes",[]);return;
   }
-  value("case",(taskNames[s.task]||s.task)+" · "+labels[e.condition]+" · 시드 "+e.seed);
+  value("case",(taskNames[s.task]||s.task)+" · "+e.condition+" "+labels[e.condition]+" · 시드 "+e.seed);
   value("input",num(e.reported?u.input_tokens:null)); value("output",num(e.reported?u.output_tokens:null));
   value("cache",e.reported?"캐시 읽기 "+num(u.cached_input_tokens)+" · 쓰기 "+num(u.cache_write_input_tokens):(e.outcome?"사용 기록 미수신":"사용 기록 대기"));
   value("reason",e.reported?"출력 중 추론 "+num(u.reasoning_output_tokens):(e.outcome?"사용 기록 미수신":"사용 기록 대기"));
@@ -126,7 +149,7 @@ async function refresh(){
   value("cost",Number.isFinite(e.estimate)?"$"+e.estimate.toFixed(4):(e.outcome?"사용 기록 미수신":"사용 기록 대기"));
   const input=s.last_input;
   const channel={rgb_left:"왼쪽 RGB",rgb_right:"오른쪽 RGB",wrist_rgb:"손목 RGB",depth:"깊이",thermal:"열화상",audio:"소리",touch_left:"왼쪽 촉각",touch_right:"오른쪽 촉각"};
-  value("sent",input?"#"+input.index+" · 최신 관측 · "+(input.fresh.map(x=>channel[x]||x).join(" / ")||"없음"):"입력 기록 대기");
+  value("sent",input?"#"+input.index+" · 최신 관측 "+input.fresh.length+"채널 · "+(input.fresh.map(x=>channel[x]||x).join(" / ")||"없음"):"입력 기록 대기");
   value("retained",input?"이력에서 다시 실은 관측 · "+(input.history.map(x=>channel[x]||x).join(" / ")||"없음"):"");
   value("cost-note",(e.cost_complete&&!e.pending?"":"확인된 호출만 · ")+"공개 단가 기준");
   photo("rgb",s.frames.rgb_left||s.frames.rgb_right||s.frames.wrist_rgb);photo("heat",s.frames.thermal);
