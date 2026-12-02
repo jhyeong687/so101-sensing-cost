@@ -1,0 +1,49 @@
+/* The experiment film opens the story. Instrument readings share its record and clock. */
+#top.pilot-hero {display:block;width:min(90vw,1310px);padding:clamp(15px,2.1vw,32px) 0 0}
+#top .pilot-run {border:0;background:transparent}
+#top .hero-sensors {position:relative;display:block;isolation:isolate;overflow:hidden;background:#121713}
+#top .pilot-camera {width:100%;aspect-ratio:16/8.1}
+#top .pilot-camera :is(img,video) {width:163.6364%;left:-2.8409%;top:-28%}
+#top .film-title {position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;pointer-events:none;padding:clamp(18px,3.8vw,58px);background:linear-gradient(0deg,rgba(5,11,9,.95),rgba(6,12,10,.62) 22%,transparent 59%)}
+#top .film-title h1 {color:#f2f5ec;font-weight:550;letter-spacing:-.05em;font-size:clamp(32px,4.25vw,67px);line-height:1.05;text-wrap:balance;max-width:80%}
+.film-title p {font:clamp(10px,.95vw,13px) var(--mono,monospace);color:#d8e5d9;margin-bottom:12px}.film-title p span {color:#afdf7f;margin:0 3px}
+#top .hero-pads {position:absolute;right:2%;top:4%;width:clamp(150px,22%,280px);padding:7px 4px 0;background:rgba(10,20,15,.92);border:1px solid #486047}
+#top .pads-enlarged .hero-pads {width:min(48%,500px)}
+#top .hero-pads {transition:width .22s ease}
+#top .run-tabs {border:0;gap:clamp(8px,2vw,25px);padding:7px 0}
+#top .run-tabs a {border-top:2px solid #3c493f;text-align:left;box-shadow:none;padding:8px 0 3px;position:relative}
+#top .run-tabs a[aria-current=true] {border-color:#819664;color:#e2eccf}
+#top .run-tabs a[aria-current=true]::before {content:"";position:absolute;top:-2px;left:0;height:2px;width:var(--progress,0%);background:var(--lime)}
+.cover-credits {display:flex;align-items:center;justify-content:space-between;gap:16px;border-block:1px solid var(--line);padding:16px 0}
+.cover-credits .pilot-authors {margin:0;font:clamp(13px,1vw,16px)/1.7 var(--sans,sans-serif);color:var(--ink)}
+.pilot-authors sup {color:var(--lime);font-size:.68em}.pilot-authors small {display:block;font-size:12px;color:var(--muted)}
+.cover-resources {display:flex;gap:6px;flex-wrap:wrap}.cover-resources .button {padding:7px 11px;font-size:13px}
+#top .hero-force {border-top:0}.hero-decisions {background:#151c18}
+.home-reading {display:grid;grid-template-columns:160px minmax(0,940px);justify-content:center;align-items:start;gap:clamp(18px,4.2vw,68px);padding-block:clamp(44px,6vw,90px)}
+.story-contents {position:sticky;top:80px}.story-contents strong {display:block;font-size:14px;margin:0 0 13px}
+.story-contents a {display:block;padding:6px 10px;border-left:1px solid var(--line);color:var(--muted);font-size:13px}
+.story-contents a:hover,.story-contents a[aria-current=location] {color:var(--lime);border-left-color:var(--lime)}
+.home-chapters {min-width:0}.home-chapters>section+section {border-top:1px solid var(--line);margin-top:40px;padding-top:32px}
+.home-chapters h2 {font-size:clamp(25px,2.8vw,42px);letter-spacing:-.055em;margin-bottom:15px}
+.home-chapters p {font-size:clamp(15px,1.25vw,18px);line-height:1.78;color:#b7c5bd;max-width:71ch;margin:0 0 12px;word-break:keep-all}
+.home-chapters p strong {color:#e6ede5}.home-chapters p a {color:#d0edae;text-decoration:underline;text-underline-offset:3px}
+.home-chapters .pilot-stats {margin-top:20px}.home-chapters .pilot-stats strong {font-size:clamp(25px,2.6vw,40px)}
+.home-chapters .section-head {display:block;margin-bottom:18px}
+.loop-steps {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));list-style:none;padding:0;margin:18px 0;border-block:1px solid var(--line)}
+.loop-steps li {padding:10px 6px 10px 0}.loop-steps li:not(:last-child) strong::after {content:" →";color:var(--lime);font-weight:400}.loop-steps strong,.loop-steps span {display:block}.loop-steps span {font-size:12px;color:var(--muted)}
+@media(max-width:900px){.home-reading {display:block}.story-contents {position:static;margin:0 0 26px}.story-contents strong {margin-bottom:5px}.story-contents nav {display:flex;flex-wrap:wrap;gap:4px 12px}.story-contents a {border:0;padding:3px 0}.cover-credits {align-items:flex-start;flex-direction:column}}
+@media(max-width:600px){#top.pilot-hero {width:92vw}#top .pilot-camera {aspect-ratio:4/3}#top .pilot-camera :is(img,video) {width:218.182%;left:-20.4545%;top:-22.7273%}
+ #top .film-title {padding:13px}#top .film-title h1 {max-width:100%;font-size:clamp(23px,6.0vw,34px)}.film-title p {margin-bottom:5px;font-size:9px}
+ #top .hero-pads {top:3%;right:2%;width:32%;padding:2px}#top .pads-enlarged .hero-pads {width:61%}.hero-pad-tools span {display:none}.hero-pad-tools button {font-size:10px}
+ #top .run-tabs {gap:10px}#top .run-tabs a {font-size:12px}.cover-credits {padding:10px 0;gap:8px}
+ .home-reading {padding-top:29px}.home-chapters .pilot-stats strong {font-size:22px}.loop-steps {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(prefers-reduced-motion:reduce){#top .hero-pads {transition:none}}
+
+.film-call {position:absolute;z-index:1;top:4%;left:2%;max-width:51%;background:rgba(13,21,16,.92);border-left:2px solid var(--lime);color:#e3eddf;padding:8px 11px}
+.film-call a,.film-call a>* {display:block}.film-call a:hover b {text-decoration:underline}
+.film-call span,.film-call small {font:11px/1.5 var(--mono,monospace);color:#bfcdbe}
+.film-call b {font-size:clamp(14px,1.3vw,20px);line-height:1.5}
+.film-call button {display:block;color:#c6efa3;background:transparent;border:none;padding:3px 3px 0 0;font:12px/1.5 var(--sans,sans-serif);cursor:pointer}
+#top .cover-credits .pilot-authors {font-family:var(--sans,sans-serif)}
+@media(max-width:600px){.film-call {padding:4px 7px;top:3%}.film-call span,.film-call small {font-size:9px}.film-call b {font-size:12px}.film-call button {font-size:11px}}

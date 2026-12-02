@@ -3,21 +3,18 @@
 \usepackage[numbers]{natbib}
 \usepackage{multicol}
 \usepackage{graphicx,booktabs}
-\usepackage{CJKutf8}
 \usepackage[bookmarks=true,hidelinks,unicode]{hyperref}
 \hypersetup{pdftitle={Selective Sensing and the Cost of Completing a Robot Task},
-  pdfauthor={이진형, 김도원, 박시아, 승현, 최동근}}
+  pdfauthor={Jinhyeong Lee, Dowon Kim, Sia Park, Seunghyeon Park, Donggeun Choi}}
 \newcommand{\degC}{$^{\circ}$C}
 \newcommand{\site}{https://jhyeong687.github.io/so101-sensing-cost}
 \newcommand{\repo}{https://github.com/jhyeong687/so101-sensing-cost}
 \newcommand{\equalmark}{\textsuperscript{*}}
 \begin{document}
-\begin{CJK*}{UTF8}{nanummj}
 \title{Selective Sensing and the Cost of Completing a Robot Task\\ A Four-Scene Paired Pilot on the SO-ARM101}
-\author{\authorblockN{이진형\equalmark\quad 김도원\equalmark\quad 박시아\equalmark\quad 승현\equalmark\quad 최동근\equalmark}
+\author{\authorblockN{Jinhyeong Lee\equalmark\quad Dowon Kim\equalmark\quad Sia Park\equalmark\quad Seunghyeon Park\equalmark\quad Donggeun Choi\equalmark}
 \authorblockA{\equalmark All five authors contributed equally and share first authorship.}}
 \maketitle
-\end{CJK*}
 \begin{abstract}
 When a remote model can choose which sensor to read, a cheaper decision can create an extra round trip. We compare two observation interfaces for GPT-6.2 Astra at xhigh reasoning effort. A person supplies one goal. The model chooses observations, motion, grip and termination. Four scenes each ran once with every channel supplied at each decision (A) and once with explicit sensor requests (C). Both interfaces completed all four scenes. C reduced the mean estimated price of one decision by 20.6\%, yet used 71 decisions against A's 41. Across the four assignments the estimated cost rose from \$3.6604 to \$5.0299 (+37.4\%). These are token-based estimates from subscription runs. Four pairs support a description of those executions and leave population success and cost unresolved.
 \end{abstract}

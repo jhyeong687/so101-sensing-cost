@@ -4,7 +4,7 @@ This four-scene paired pilot compares complete SO-ARM101 episodes. Each of four 
 
 [Read the PDF](../docs/research/manuscript.pdf) · [한국어 해설과 실행 영상](https://jhyeong687.github.io/so101-sensing-cost/research/) · [Frozen episode ledgers](../experiments/2026-12-02/)
 
-**공동 제1저자**　이진형 · 김도원 · 박시아 · 승현 · 최동근 (동등 기여)
+**공동 제1저자**　Jinhyeong Lee · Dowon Kim · Sia Park · Seunghyeon Park · Donggeun Choi (동등 기여)
 
 The downloadable source ZIP includes the LaTeX article, bibliography, conference class and all eight print figures. After extracting the ZIP, run `sh build.sh` in that directory or set `manuscript.tex` as the main document in Overleaf. The figure-generation scripts and raw evidence are in the repository.
 
@@ -14,7 +14,7 @@ The named public manuscript uses the conference class bundled with the [official
 
 ## Rebuild
 
-Run these commands from the repository root. The pre-rendered figures under this directory are sufficient to compile the report with a TeX distribution that includes pdfLaTeX, BibTeX, natbib, CJKutf8, nanumtype1 and the standard graphics packages.
+Run these commands from the repository root. The pre-rendered figures under this directory are sufficient to compile the report with a TeX distribution that includes pdfLaTeX, BibTeX, natbib and the standard graphics packages.
 
     sh paper/build.sh
     cp paper/manuscript.pdf docs/research/manuscript.pdf
