@@ -1,25 +1,27 @@
 {
   "task": "warm_transfer",
-  "snapshot_utc": "2026-12-02T08:54:34+00:00",
+  "snapshot_utc": "2026-12-02T09:24:15+00:00",
   "planned": 24,
   "started": 1,
-  "terminal": 0,
+  "terminal": 1,
   "pairs": 0,
-  "attempted": 4,
-  "received": 3,
-  "pending": 1,
-  "confirmed_equivalent_usd": 0.2667632,
-  "input_tokens": 34785,
-  "output_tokens": 1074,
+  "attempted": 11,
+  "received": 11,
+  "pending": 0,
+  "confirmed_equivalent_usd": 0.9148896,
+  "input_tokens": 133682,
+  "output_tokens": 2532,
   "conditions": {
     "A": {
-      "terminal": 0,
-      "wins": 0,
-      "complete_prices": 0,
-      "mean_usd": null,
-      "usd_per_success": null,
+      "terminal": 1,
+      "wins": 1,
+      "complete_prices": 1,
+      "mean_usd": 0.9148896,
+      "usd_per_success": 0.9148896,
       "infra": 0,
-      "end_reasons": {}
+      "end_reasons": {
+        "success": 1
+      }
     },
     "C": {
       "terminal": 0,
@@ -36,8 +38,8 @@
     "terminal_pairs": 0,
     "arm_status": {
       "A": {
-        "success": 0,
-        "pending": 12,
+        "success": 1,
+        "pending": 11,
         "infrastructure": 0
       },
       "C": {
@@ -48,8 +50,13 @@
     },
     "operational_delta_bounds_over_assigned": [
       -1.0,
-      1.0
+      0.9166666666666666
     ],
+    "robot_success_delta_bounds_if_interrupted_episodes_are_unknown": [
+      -1.0,
+      0.9166666666666666
+    ],
+    "terminal_pairs_with_no_infrastructure_termination": 0,
     "both_successful": 0,
     "only_selective_successful": 0,
     "only_full_successful": 0,

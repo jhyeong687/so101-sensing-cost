@@ -1,16 +1,16 @@
 {
   "task": "dropper",
-  "snapshot_utc": "2026-12-02T08:54:34+00:00",
+  "snapshot_utc": "2026-12-02T09:24:15+00:00",
   "planned": 24,
-  "started": 0,
+  "started": 1,
   "terminal": 0,
   "pairs": 0,
-  "attempted": 0,
-  "received": 0,
-  "pending": 0,
-  "confirmed_equivalent_usd": 0.0,
-  "input_tokens": 0,
-  "output_tokens": 0,
+  "attempted": 3,
+  "received": 2,
+  "pending": 1,
+  "confirmed_equivalent_usd": 0.0790016,
+  "input_tokens": 18745,
+  "output_tokens": 123,
   "conditions": {
     "A": {
       "terminal": 0,
@@ -50,6 +50,11 @@
       -1.0,
       1.0
     ],
+    "robot_success_delta_bounds_if_interrupted_episodes_are_unknown": [
+      -1.0,
+      1.0
+    ],
+    "terminal_pairs_with_no_infrastructure_termination": 0,
     "both_successful": 0,
     "only_selective_successful": 0,
     "only_full_successful": 0,

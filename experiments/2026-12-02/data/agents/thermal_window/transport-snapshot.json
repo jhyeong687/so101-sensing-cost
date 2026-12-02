@@ -1,16 +1,16 @@
 {
   "task": "thermal_window",
-  "snapshot_utc": "2026-12-02T08:54:34+00:00",
+  "snapshot_utc": "2026-12-02T09:24:15+00:00",
   "planned": 24,
   "started": 1,
   "terminal": 0,
   "pairs": 0,
-  "attempted": 3,
-  "received": 2,
+  "attempted": 5,
+  "received": 4,
   "pending": 1,
-  "confirmed_equivalent_usd": 0.2138,
-  "input_tokens": 23170,
-  "output_tokens": 711,
+  "confirmed_equivalent_usd": 0.443992,
+  "input_tokens": 47294,
+  "output_tokens": 1641,
   "conditions": {
     "A": {
       "terminal": 0,
@@ -50,6 +50,11 @@
       -1.0,
       1.0
     ],
+    "robot_success_delta_bounds_if_interrupted_episodes_are_unknown": [
+      -1.0,
+      1.0
+    ],
+    "terminal_pairs_with_no_infrastructure_termination": 0,
     "both_successful": 0,
     "only_selective_successful": 0,
     "only_full_successful": 0,

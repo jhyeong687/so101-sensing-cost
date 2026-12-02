@@ -30,6 +30,9 @@ def contrast(plan, episodes):
     a, c = counts["A"], counts["C"]
     difference = c["success"] - a["success"]
     bounds = [(difference-a["pending"])/n, (difference+c["pending"])/n]
+    # The underlying robot outcome after an interrupted service call is unobserved.
+    uninterrupted_bounds = [(difference-a["pending"]-a["infrastructure"])/n,
+                            (difference+c["pending"]+c["infrastructure"])/n]
     pairs = matched(matched_profiles)
     for pair in pairs:
         group = by_seed[pair["seed"]]
@@ -54,6 +57,9 @@ def contrast(plan, episodes):
     return {
         "assigned_pairs": n, "terminal_pairs": len(pairs), "arm_status": counts,
         "operational_delta_bounds_over_assigned": bounds,
+        "robot_success_delta_bounds_if_interrupted_episodes_are_unknown": uninterrupted_bounds,
+        "terminal_pairs_with_no_infrastructure_termination":
+            sum(p["outcome_A"]!="infrastructure_error" and p["outcome_C"]!="infrastructure_error" for p in pairs),
         "both_successful": discordant[True, True], "only_selective_successful": gain,
         "only_full_successful": loss, "neither_successful": discordant[False, False],
         "paired_success_difference_on_terminal_pairs": (gain-loss)/len(pairs) if pairs else None,

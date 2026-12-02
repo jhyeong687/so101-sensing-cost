@@ -17,6 +17,11 @@
     -1.0,
     1.0
   ],
+  "robot_success_delta_bounds_if_interrupted_episodes_are_unknown": [
+    -1.0,
+    1.0
+  ],
+  "terminal_pairs_with_no_infrastructure_termination": 0,
   "both_successful": 0,
   "only_selective_successful": 0,
   "only_full_successful": 0,
