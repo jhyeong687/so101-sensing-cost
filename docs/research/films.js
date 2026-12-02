@@ -72,6 +72,11 @@
     const r=await fetch(name,options);if(!r.ok)throw Error("record");return r.json();
   }
   async function loadMovie(startAt=0){
+    const permalink = new URL(location.href);
+    permalink.searchParams.set("film", cases.value);
+    permalink.searchParams.set("clock", mode.value);
+    permalink.hash = "films";
+    id("film-link").href = permalink.href;
     mediaLoad?.abort(); mediaLoad=new AbortController();
     const signal=mediaLoad.signal;
     const url=root+cases.value+"/"+mode.value+".mp4";
@@ -102,10 +107,6 @@
       const [data,raw]=await Promise.all([json(dir+"record.json",options),json(dir+"forces.json",options)]);
       if(options.signal.aborted)return;
       current=data;forces=raw;buildPads();
-      const permalink=new URL(location.href);
-      permalink.searchParams.set("film",cases.value);
-      permalink.hash="films";
-      id("film-link").href=permalink.href;
       const e=data.endpoint;
       id("film-status").textContent=(grades[e.recorded_outcome]||e.recorded_outcome)+" · "+data.events.length+
         "회 호출 · "+(data.real_clock.basis==="utc"?"UTC 기록 경과 ":"기록된 대기·로컬 시간 합 ")+duration(data.real_clock.duration_s)+
@@ -138,7 +139,9 @@
   cases.addEventListener("change",load);
   try{
     records=await json(root+"index.json");
-    const requested=new URL(location.href).searchParams.get("film");
+    const query = new URL(location.href).searchParams;
+    if (query.get("clock") === "episode") mode.value = "episode";
+    const requested=query.get("film");
     const record=records.find(r=>r.path===requested);
     if(record){
       id("film-cohort").value=record.cohort;

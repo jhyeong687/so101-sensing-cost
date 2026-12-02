@@ -8,7 +8,7 @@
   <title>Sensor Skillbook · SO-ARM101</title>
   <meta property="og:title" content="Sensor Skillbook">
   <meta property="og:description" content="Selective Sensing and API Cost in Robot Manipulation · SO-ARM101 연구와 센서별 스킬 탐색과 동기화 기록">
-  <meta property="og:image" content="https://jhyeong687.github.io/so101-sensing-cost/media/lab-tasks/warming.webp">
+  <meta property="og:image" content="https://jhyeong687.github.io/so101-sensing-cost/media/astra/study/can_transfer/2026130400-C/poster.webp">
   <link rel="stylesheet" href="style.css?v=visitor-review">
   <link rel="stylesheet" href="materials.css?v=visitor-review">
   <script src="tactile.js?v=solver-motion" defer></script>
@@ -17,6 +17,8 @@
   <script src="force-field.js?v=solver-motion" defer></script><script src="replay-media.js?v=visitor-review" defer></script><script src="materials.js?v=visitor-review" defer></script>
   <script src="app.js?v=visitor-review" defer></script>
   <link rel="stylesheet" href="task-demos.css?v=visitor-review">
+  <link rel="stylesheet" href="pilot.css">
+  <script defer src="pilot.js"></script>
   <script src="task-demos.js?v=visitor-review" defer></script>
 <script src="playback-speed.js" defer></script>
 </head>
@@ -24,41 +26,36 @@
 <a class="skip" href="#main">본문으로 이동</a>
 <header class="mast"><div class="wrap mast-in">
   <a class="brand" href="#top" aria-label="SO-ARM101 프로젝트 홈">SO-ARM101</a>
-  <nav aria-label="주요 메뉴"><a href="#observatory" aria-label="연구자용 전체 동기화 기록"><span class="full-nav">전체 동기화 기록</span><span class="short-nav">전체 기록</span></a><a href="#demos" aria-label="작업 시연">작업 시연</a><a href="#materials" aria-label="작업별 센서 계측"><span class="full-nav">작업별 계측</span><span class="short-nav">계측</span></a><a href="#protocol" aria-label="실험 설계"><span class="full-nav">실험 설계</span><span class="short-nav">설계</span></a><a class="github" href="https://github.com/jhyeong687/so101-sensing-cost">GitHub <span aria-hidden="true">↗</span></a></nav>
+  <nav aria-label="주요 메뉴"><a href="#observatory">센서 기록</a><a href="research/">연구 결과</a><a href="research/#films">실행 영상</a><a class="github" href="https://github.com/jhyeong687/so101-sensing-cost">GitHub ↗</a></nav>
 </div></header>
 <main id="main">
-<section class="hero wrap" id="top">
-  <div class="hero-copy">
+<section class="wrap pilot-hero" id="top">
+  <div class="pilot-intro">
+    <p class="pilot-byline">SO-ARM101 <span>/</span> MuJoCo <span>/</span> GPT-6.2 Astra</p>
     <h1 lang="en">Sensor <br>Skillbook</h1>
-    <p class="research-subtitle" lang="en">Selective Sensing and API Cost in Robot Manipulation</p>
-    <p class="lead">모든 센서를 매번 보내는 로봇의 작업 성공률을 유지하면서, 한 작업에 쓰는 총 API 비용을 얼마나 줄일 수 있을까?</p>
-    <div class="hero-actions"><a class="button lime" href="#observatory">전체 동기화 기록 보기</a><a class="button quiet" href="research/#films">Astra 실험 영상 보기</a></div>
+    <p class="pilot-question">로봇이 필요한 순간에 필요한 센서만 본다면, 작업 성공률을 유지하면서 비용을 얼마나 줄일 수 있을까?</p>
+    <p class="pilot-authors">이진형 · 김도원 · 박시아 · 승현 · 최동근 <span>공동 제1저자</span></p>
+    <div class="pilot-actions"><a class="button lime" href="#observatory">센서 동기화 기록</a><a class="button quiet" href="research/manuscript.pdf">논문 PDF ↓</a></div>
+    <a class="pilot-reading" href="research/">파일럿 결과와 후속 실험 계획 <span aria-hidden="true">↗</span></a>
   </div>
-  <section class="task-board" id="demos" aria-label="작업 시연">
-    <div class="task-options" role="group" aria-label="로봇 작업">
-      <button type="button" data-task="thermal_strip" aria-pressed="true">온도 조건부 시험지</button>
-      <button type="button" data-task="dropper" aria-pressed="false">스포이드 분주</button>
-      <button type="button" data-task="can" aria-pressed="false">금속 캔 파지</button>
+  <figure class="pilot-run"><div class="run-tabs" aria-label="실험 장면 선택"><a href="research/?film=study/can_transfer/2026130400-C&amp;clock=episode#films" data-source="media/astra/study/can_transfer/2026130400-C/poster.webp" data-title="얇은 캔 이송" data-time="8.45" data-alt="빨간 캔을 잡은 그리퍼와 트레이" aria-current="true">얇은 캔</a>
+<a href="research/?film=study/warm_transfer/2026130100-C&amp;clock=episode#films" data-source="media/astra/study/warm_transfer/2026130100-C/poster.webp" data-title="따뜻한 통 이송" data-time="4.61" data-alt="단단한 시료통을 양쪽 손끝으로 잡은 그리퍼">단단한 통</a>
+<a href="research/?film=study/thermal_window/2026130200-C&amp;clock=episode#films" data-source="media/astra/study/thermal_window/2026130200-C/poster.webp" data-title="순간 가열 시험지" data-time="12.30" data-alt="컵 옆에서 시험지를 잡고 있는 그리퍼">시험지</a>
+<a href="research/?film=study/dropper/2026130300-C&amp;clock=episode#films" data-source="media/astra/study/dropper/2026130300-C/poster.webp" data-title="스포이드 한 방울" data-time="3.79" data-alt="스포이드 조작부를 누르는 두 손끝">스포이드</a></div>
+    <div class="pilot-camera">
+      <img id="pilot-still" src="media/astra/study/can_transfer/2026130400-C/poster.webp" width="1152" height="608" alt="빨간 캔을 잡은 그리퍼와 트레이">
+      <video id="pilot-video" playsinline muted preload="none" hidden aria-label="선택한 Astra 실행의 MuJoCo 작업 카메라"></video>
     </div>
-    <div class="task-brief">
-      <p id="task-command">용액이 34 °C에 도달하면 시험지를 담갔다가 꺼내 줘. 12초까지 도달하지 않으면 기다린 뒤 완료해 줘.</p>
-      <div class="task-cases" id="task-cases" role="group" aria-label="같은 지시의 두 온도 조건">
-        <button type="button" data-case="warming" aria-pressed="true">34 °C 도달</button>
-        <button type="button" data-case="below" aria-pressed="false">12초까지 미도달</button>
-      </div>
-    </div>
-    <div data-speed-control="작업 시연"></div>
-<div class="task-video"><video id="task-film" controls playsinline preload="none" poster="media/lab-tasks/warming.webp" aria-label="용액이 34 °C에 도달해 시험지를 담그는 MuJoCo 시연"><source src="media/lab-tasks/warming.mp4" type="video/mp4"></video></div>
-    <div class="task-result"><strong id="task-result" role="status">4.00초 · 열화상 34.30 °C에서 진행 결정</strong><a id="task-data" href="media/lab-tasks/warming.json" download>계측 JSON</a></div>
-    <p class="task-now" id="task-now" hidden></p>
-    <div class="task-moments" id="task-moments" aria-label="영상 시점 이동"></div>
-    <div class="task-provenance"><span>MuJoCo · 스킬북 예시 실행</span><a id="task-material" href="?demo=warming&amp;material=warming#materials">이 시연의 센서 기록 보기 ↓</a></div>
-  </section>
+    <figcaption><div aria-live="polite"><strong id="pilot-name">얇은 캔 이송</strong><small id="pilot-time">선택 관측 · 양손 접촉 최대 · 8.45 s</small></div><div class="pilot-media-actions"><button type="button" id="pilot-preview">동작 재생</button><a id="pilot-watch" href="research/?film=study/can_transfer/2026130400-C&amp;clock=episode#films">전체 기록 ↗</a></div></figcaption>
+  </figure>
 </section>
-<div class="wrap"><dl class="spec-strip">
-<div><dt>로봇</dt><dd>SO-ARM101</dd></div><div><dt>본실험 모델</dt><dd>GPT-6.2 Astra</dd></div><div><dt>추론 강도</dt><dd>xhigh</dd></div><div><dt>비용 집계</dt><dd>에피소드 전체</dd></div>
-</dl></div>
+<div class="wrap pilot-stats" aria-label="네 장면 파일럿 결과">
+  <div><span>작업 성공 · 전체 / 선택</span><strong>4/4 <i>·</i> 4/4</strong><small>과제별 한 장면, 조건별 한 번</small></div>
+  <div><span>모델 호출 · 전체 → 선택</span><strong>41 <i>→</i> 71</strong><small>추가 호출 30회 중 관측 요청 차이 27회</small></div>
+  <div><span>네 작업의 합산 환산비</span><strong>+37.4%</strong><small>전체 $3.6604 → 선택 $5.0299</small></div>
+</div>
 
+<nav class="wrap home-index" aria-label="프로젝트 내용"><a href="#observatory">센서 동기화 기록 ↓</a><a href="#findings">그림으로 보는 결과 ↓</a><a href="research/#sound">캔 이송 소리 듣기 ↗</a><a href="research/#sim-to-real">실물 검증 계획 ↗</a></nav>
 <section class="section wrap" id="observatory" data-workspace="all">
   <div class="section-head" id="skillbook"><div><h2>센서 동기화 기록</h2></div><p>같은 순간의 카메라, 양쪽 손끝, 열화상과 소리를 함께 살펴보세요. 스킬북에서는 관측 스킬을 하나씩 열어 볼 수 있습니다.</p></div>
   <p class="book-origin">아래 기록은 얇은 금속 캔을 가볍게 들어 올린 뒤 내려놓고 다시 눌러 보는 15초 센서 점검입니다. <a href="#warm-title">따뜻한 통 파일럿의 초기 관측 ↓</a></p>
@@ -136,6 +133,39 @@
   </div>
   <p class="fixture-note"><strong>이 화면은 센서 점검 기록입니다.</strong> 두 캔의 도장면 초기 온도는 31.5 °C입니다. 순간 변형은 외피가 눌린 깊이이고, 잔류 변형은 하중을 풀어도 남는 모델의 변형량입니다. 따뜻한 통 식별 실험과 로봇 명령 실행은 로컬 스킬북에서 진행합니다. <a href="https://github.com/jhyeong687/so101-sensing-cost#readme">실행 방법 ↗</a></p>
   <p class="diagnostic-note">손목을 통에 가깝게 댈수록 깊이 카메라의 유효 픽셀이 줄 수 있습니다. <b>최대 접촉 시점</b>에서 손목 깊이와 두 패드의 압축력을 함께 보세요.</p><div class="downloads"><span>점검 기록 내려받기</span><a href="media/monitor/can-sensors/trace.json" download>4 Hz 스냅샷 ↓</a><a href="media/monitor/can.json" download>100 Hz 촉각·접촉점 ↓</a><a href="media/monitor/can-sensors/bench-raw.npz" download>원본 배열 NPZ ↓</a><a href="media/monitor/can-sensors/bench.wav" download>오디오 WAV ↓</a></div>
+</section>
+
+<section class="section wrap pilot-gallery" id="findings">
+  <div class="section-head"><h2>그래프로 읽는 파일럿</h2><p>네 장면에서 모델이 쓴 비용과 손끝에서 일어난 일을 같은 실행 기록으로 살펴볼 수 있습니다.</p></div>
+  <div class="gallery-grid">
+    <a href="research/#results"><img src="research/figures/paired-cost.svg" loading="lazy" alt="과제별 전체 센서와 선택 관측 비용 및 호출 수"><strong>과제별 비용과 호출 수 ↗</strong><span>가장 차이가 컸던 스포이드에서는 7회가 15회로 늘었습니다.</span></a>
+    <a href="research/#can-forces"><img src="research/figures/bilateral-grasp.svg" loading="lazy" alt="얇은 캔의 양손 힘 곡선과 8.45초의 패드 하중"><strong>캔을 들어 올린 양손의 힘 ↗</strong><span>8.45초의 접촉 위치를 100 Hz 촉각 기록에서 확인하세요.</span></a>
+    <a href="research/#sound"><img src="research/figures/sound-contact.svg" loading="lazy" alt="같은 캔 이송의 소리·주파수·촉각 기록"><strong>손끝과 소리를 함께 듣기 ↗</strong><span>모터와 접촉의 합성음을 듣고 같은 순간의 양손 하중을 확인하세요.</span></a>
+    <a href="research/#history"><img src="research/figures/history-payload.svg" loading="lazy" alt="이전 관측을 보존하는 방식에 따른 이미지 첨부 수"><strong>다음 판단에 남은 관측 ↗</strong><span>같은 요청에서 과거 이미지를 어디까지 다시 보내는지 비교했습니다.</span></a>
+  </div>
+</section>
+<section class="section wrap bench-demo" id="demos">
+  <div class="section-head"><h2 id="demo-head">스킬북 점검 시연</h2><p>같은 지시를 주고 온도나 그립을 바꾼 장면입니다. 여기서는 정해 둔 절차로 센서를 점검했습니다. Astra가 스스로 결정한 여덟 실행은 <a href="research/#films">실험 영상</a>에서 볼 수 있습니다.</p></div>
+<section class="task-board" aria-labelledby="demo-head">
+    <div class="task-options" role="group" aria-label="로봇 작업">
+      <button type="button" data-task="thermal_strip" aria-pressed="true">온도 조건부 시험지</button>
+      <button type="button" data-task="dropper" aria-pressed="false">스포이드 분주</button>
+      <button type="button" data-task="can" aria-pressed="false">금속 캔 파지</button>
+    </div>
+    <div class="task-brief">
+      <p id="task-command">용액이 34 °C에 도달하면 시험지를 담갔다가 꺼내 줘. 12초까지 도달하지 않으면 기다린 뒤 완료해 줘.</p>
+      <div class="task-cases" id="task-cases" role="group" aria-label="같은 지시의 두 온도 조건">
+        <button type="button" data-case="warming" aria-pressed="true">34 °C 도달</button>
+        <button type="button" data-case="below" aria-pressed="false">12초까지 미도달</button>
+      </div>
+    </div>
+    <div data-speed-control="작업 시연"></div>
+<div class="task-video"><video id="task-film" controls playsinline preload="none" poster="media/lab-tasks/warming.webp" aria-label="용액이 34 °C에 도달해 시험지를 담그는 MuJoCo 시연"><source src="media/lab-tasks/warming.mp4" type="video/mp4"></video></div>
+    <div class="task-result"><strong id="task-result" role="status">4.00초 · 열화상 34.30 °C에서 진행 결정</strong><a id="task-data" href="media/lab-tasks/warming.json" download>계측 JSON</a></div>
+    <p class="task-now" id="task-now" hidden></p>
+    <div class="task-moments" id="task-moments" aria-label="영상 시점 이동"></div>
+    <div class="task-provenance"><span>MuJoCo · 스킬북 예시 실행</span><a id="task-material" href="?demo=warming&amp;material=warming#materials">이 시연의 센서 기록 보기 ↓</a></div>
+  </section>
 </section>
 
 <section class="wrap native-report" aria-labelledby="native-title">

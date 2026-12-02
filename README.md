@@ -6,6 +6,14 @@
 
 [프로젝트 페이지 · 센서 기록 재생](https://jhyeong687.github.io/so101-sensing-cost/) · [실험 설계](protocol/STUDY.ko.md) · [장비와 실물 보정](protocol/HARDWARE.ko.md) · [설계 변경 기록과 자산 출처](protocol/DESIGN-LOG.ko.md)
 
+**공동 제1저자**　이진형 · 김도원 · 박시아 · 승현 · 최동근 (동등 기여)
+
+## 네 장면 파일럿
+
+네 과제에서 같은 장면을 전체 센서와 선택 관측으로 한 번씩 실행했다. 두 조건 모두 4/4회 성공했다. 선택 관측에서 한 판단의 평균 환산비는 20.6% 낮았고, 종료까지의 호출은 41회에서 71회로 늘었다. 네 작업의 합산 비용은 $3.6604에서 $5.0299로 37.4% 올랐다. 구독 세션의 토큰 사용량을 공개 API 단가로 환산한 값이다. 과제당 한 장면이므로 성공률 유지 여부와 다른 장면에서의 비용 차이는 후속 실험에서 검증한다.
+
+[논문 PDF](https://jhyeong687.github.io/so101-sensing-cost/research/manuscript.pdf) · [그림과 한국어 결과 해설](https://jhyeong687.github.io/so101-sensing-cost/research/#results) · [8회 실행 영상과 대기 시간](https://jhyeong687.github.io/so101-sensing-cost/research/#films) · [심투리얼 계획](https://jhyeong687.github.io/so101-sensing-cost/research/#sim-to-real) · [논문과 그림 소스](paper/README.md)
+
 ![작업대의 SO-ARM101, 외부 열화상 스탠드와 마이크](docs/media/robot.webp)
 
 ## 현재 공개된 것

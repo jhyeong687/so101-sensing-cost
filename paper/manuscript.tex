@@ -1,0 +1,141 @@
+\documentclass[conference]{IEEEtran}
+\usepackage{times}
+\usepackage[numbers]{natbib}
+\usepackage{multicol}
+\usepackage{graphicx,booktabs}
+\usepackage{CJKutf8}
+\usepackage[bookmarks=true,hidelinks,unicode]{hyperref}
+\hypersetup{pdftitle={Selective Sensing and the Cost of Completing a Robot Task},
+  pdfauthor={이진형, 김도원, 박시아, 승현, 최동근}}
+\newcommand{\degC}{$^{\circ}$C}
+\newcommand{\site}{https://jhyeong687.github.io/so101-sensing-cost}
+\newcommand{\repo}{https://github.com/jhyeong687/so101-sensing-cost}
+\newcommand{\equalmark}{\textsuperscript{*}}
+\begin{document}
+\begin{CJK*}{UTF8}{nanummj}
+\title{Selective Sensing and the Cost of Completing a Robot Task\\ A Four-Scene Paired Pilot on the SO-ARM101}
+\author{\authorblockN{이진형\equalmark\quad 김도원\equalmark\quad 박시아\equalmark\quad 승현\equalmark\quad 최동근\equalmark}
+\authorblockA{\equalmark All five authors contributed equally and share first authorship.}}
+\maketitle
+\end{CJK*}
+\begin{abstract}
+When a remote model can choose which sensor to read, a cheaper decision can create an extra round trip. We compare two observation interfaces for GPT-6.2 Astra at xhigh reasoning effort. A person supplies one goal. The model chooses observations, motion, grip and termination. Four scenes each ran once with every channel supplied at each decision (A) and once with explicit sensor requests (C). Both interfaces completed all four scenes. C reduced the mean estimated price of one decision by 20.6\%, yet used 71 decisions against A's 41. Across the four assignments the estimated cost rose from \$3.6604 to \$5.0299 (+37.4\%). These are token-based estimates from subscription runs. Four pairs support a description of those executions and leave population success and cost unresolved.
+\end{abstract}
+\IEEEpeerreviewmaketitle
+
+\section{Research question}
+Suppose a robot has just closed its fingers around a warm can. A new tactile sample could confirm that the can is held, whereas another thermal image could repeat an earlier identification. Asking for the missing evidence can itself consume a model call. We ask whether selective sensing lowers the total price of completing an assigned task while preserving the success probability of an agent that receives every channel. The comparison depends jointly on which channels are sent, when they are acquired, and which earlier observations are sent again.
+
+\section{Experimental unit and controls}
+Each pair shares an initial scene, goal, physical success evaluator, model, controller and encoding. Figure~\ref{fig:tasks} shows the four scenes. The model emits one skill per decision. A local controller solves Cartesian end-effector targets by inverse kinematics and executes the grip command. The model can revise a plan after seeing an action result, finish, or give up. The simulator advances during local actions and holds its state while waiting for the model. Scene lengths therefore depend on decisions. Rejected commands and their usage stay in the episode.
+
+\begin{table}[!ht]
+\caption{Independent physical grades in the four paired scenes.}
+\centering\small
+\begin{tabular}{@{}p{.21\columnwidth}p{.69\columnwidth}@{}}\toprule
+Task & What the independent evaluator checks\\\midrule
+Rigid container & Only the warm target is upright in the tray, supported and released for a stable interval of 0.5 s.\\
+Thermal strip & If 34 \degC{} is reached within 12 s, dip for at least 0.5 s after the crossing and withdraw while grasped. Otherwise keep the strip dry through the deadline.\\
+Metered dropper & Land exactly one simulated drop within the receiver tolerance (5.5 mm radius), then release the spring-loaded controls.\\
+Thin can & Meet the transfer requirements and preserve both can shells. Residual indentation above 0.4 mm in either can fails the trial.\\\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!ht]
+\centering\includegraphics[width=\linewidth]{figures/task-scenes.pdf}
+\caption{The four selective-sensing executions at their peak bilateral contact. Each panel uses the simulator camera from the archived episode and its simulation clock.}
+\label{fig:tasks}
+\end{figure}
+
+\begin{figure*}[!t]
+\centering\includegraphics[width=\linewidth]{figures/paired-cost.pdf}
+\caption{Each segment joins two executions of the same scene. All eight passed their physical evaluator. The dropper had the largest relative cost increase (+112.6\%), from \$0.5030 to \$1.0694. The thermal strip had the smallest (+19.6\%).}
+\label{fig:paired-cost}
+\end{figure*}
+
+\textbf{Assignment.} An earlier plan covered 12 pairs per task. After two episodes had ended, the reporting scope was reduced to the first assigned pair of each task. A ran first for the rigid container and strip, C first for the can and dropper. The two transfer scenes contained visible labels and accessible targets. Scene difficulty has no replication within task. Separate engineering controls and seven earlier runs stopped by a 240 s deadline are excluded from the eight episodes. The paired pilot allowed unrestricted wall time for a model response. The decision-count limits remained 30 for transport and dispensing and 72 for the strip. Different tasks could run concurrently. Service latency and prompt-cache reuse may therefore depend on execution order.
+
+\textbf{Relationship to previous work.} GPT-GEAR studies robot control under different depth representations \cite{gear}. Contact Harness reports decision counts, token use and cache hits during contact-rich manipulation \cite{contact}. Tactile-ETA selects tactile changes within expert demonstrations \cite{eta}. ROMA uses interactions such as shaking an object to acquire evidence \cite{roma}. Here the experimental outcome is the complete cost of acting and looking again under one user goal.
+
+\section{Episode cost and the price of asking again}
+A receives three RGB views, wrist depth, thermal and audio representations, and sparse numeric forces from the two finger pads. C begins with the instruction, calibration and proprioception. It can call any of seven sensing skills, including one that reads both pads. Both conditions use the same five-turn history window and last-sample-per-channel retention. Each remote decision starts a fresh model call with an explicitly assembled input. The microphone channel is a feature image derived from synthesized motor and contact audio. Each tactile pad contributes three force components at 77 locations. A 100 Hz local tactile record and a 4 Hz thermal record can serve many model decisions or none. A local sample, a sample submitted to the model, and a remote decision are three distinct events.
+
+
+
+\begin{figure}[!ht]
+\centering\includegraphics[width=\linewidth]{figures/decision-mix.pdf}
+\caption{Decisions grouped by the skill returned. Observation requests rose from 2 to 29, accounting for 27 of the 30 extra decisions. The remaining commands increased from 39 to 42. This grouping assigns the whole call to its returned skill. A call can also contain earlier sensor evidence.}
+\label{fig:decision-mix}
+\end{figure}
+
+Figures~\ref{fig:paired-cost} and~\ref{fig:decision-mix} give the paired outcomes and their decomposition.
+
+\textbf{Accounting.} All 112 decisions returned usage. A accumulated 499,422 input and 10,401 output tokens. C accumulated 718,555 input and 14,626 output tokens. Cached input reads were 98,816 and 171,520 respectively. Let $U_t,R_t,W_t,O_t$ denote uncached input, cached reads, cache writes and total output at decision $t$, respectively. The input buckets are disjoint. The episode estimate in USD under the frozen Standard tariff for these context lengths is
+\begin{equation}
+\widehat K_e = 10^{-6}\sum_{t=1}^{T_e}
+ (8U_t + 0.40R_t + 10W_t + 40O_t).
+\end{equation}
+$T_e$ is the number of calls through termination, including rejected requests. For these four paired scenes $s$, the reported cost change is $\sum_s \widehat K_{s,C}/\sum_s \widehat K_{s,A}-1$. This weights a dollar equally across assignments. The mean decision price divides each condition's total by its own call count. Reasoning tokens are included in output. The rate was applied to subscription usage, so a direct API invoice remains unobserved. Removing the read discount gives \$4.4114 for A and \$6.3335 for C.
+
+\textbf{Where the increase occurred.} Observation-request decisions cost \$0.2023 in A and \$1.9283 in C. Other decisions cost \$3.4581 and \$3.1016 respectively. The average price per decision fell from \$0.0893 to \$0.0708. Ten commands in A and nine in C were rejected, including six IK rejections per arm and four versus three unsupported memory fields. The interface was subsequently corrected. Its effect on model behavior has yet to be measured.
+
+\section{What was seen, what was remembered, what moved}
+\begin{figure*}[!t]
+\centering\includegraphics[width=\linewidth]{figures/thermal-decision.pdf}
+\caption{The submitted thermal images at 3.25 s show the full $32\times24$ view and the requested $4\times4$ cup region. All sixteen crop pixels match the marked area, with a reported median of 34.65 \degC. At right, wet contact follows the first physical threshold crossing (2.908 s). Both simulated surfaces had cooled to 26.0 \degC{} at first wet contact.}
+\label{fig:thermal-decision}
+\end{figure*}
+
+For the thermal and tactile records in Figs.~\ref{fig:thermal-decision} and~\ref{fig:bilateral-grasp}, the replay clock follows the local simulation. In C, decision 5 received the earlier thermal crop, its median and two RGB views. It requested a 10.414 mm jaw gap. We can verify the submitted pixels and the resulting command. The separate contribution of image and number is unknown. A and C kept the strip immersed for 1.29 and 1.01 s. Their success establishes that they acted \emph{after} a qualifying event. Requiring immersion \emph{while hot} would give a different grade.
+
+\begin{figure*}[!t]
+\centering\includegraphics[width=\linewidth]{figures/bilateral-grasp.pdf}
+\caption{The selective thin-can episode. Traces sum compressive force over each pad's 77 points at 100 Hz. The maps project sensor locations onto the local pad plane at the maximum simultaneous grasp load (maximum of the smaller pad total). Marker area encodes point load on a shared scale. The replay archives all three force components.}
+\label{fig:bilateral-grasp}
+\end{figure*}
+
+\begin{figure*}[t]
+\centering\includegraphics[width=.93\linewidth]{figures/sound-contact.pdf}
+\caption{Waveform, short-time spectrum and bilateral pad loads from the selective thin-can replay. All three share simulation time. The soundtrack was decoded from the archived movie (mono AAC, 48 kHz). The spectrogram shows the lower 8 kHz, using a 1,024-sample Hann window and a 240-sample hop. Dotted lines mark peak bilateral contact.}
+\label{fig:sound}
+\end{figure*}
+\textbf{Sound available to the observer.} The thin-can C episode recorded synthesized motor and contact audio. Astra issued two bilateral tactile requests and no audio request. Both pad loads first exceeded 0.01 N at 3.13 s. Figure~\ref{fig:sound} places the sound next to these loads to distinguish environmental availability from model exposure. Acoustic events alone do not establish plastic deformation. The can evaluator uses residual shell indentation. The online companion provides the soundtrack and a hash-verified audio feature image submitted in decision 6 of the full-sensor condition.
+
+\textbf{What persisted across calls.} In C, 58 of 71 requests carried earlier raw observations. In 38 these were the only raw sensor evidence. Rebuilding the same prompt sequence offline yielded 1,116 / 246 / 246 image attachments in A, and 117 / 94 / 23 in C, when retaining all available history images, the latest per channel as run, or no historical images, respectively. Figure~\ref{fig:memory} shows the resulting payload composition. They cannot determine how the agent would act with a different memory.
+
+\begin{figure*}[t]
+\centering\includegraphics[width=.94\linewidth]{figures/history-payload.pdf}
+\caption{Offline repackaging under three retention rules, with the recorded decisions fixed. The horizontal axes have different ranges. A receives the latest available bundle each time. C obtains new sensor evidence when requested. Counts are image attachments accumulated over 41 and 71 decisions, respectively.}
+\label{fig:memory}
+\end{figure*}
+
+\textbf{A temporal control.} In 48 balanced heating scenes, sending frames at 3.5 and 8.5 s identified 48/48 events or non-events on the original schedule and 24/48 after a 1.5 s shift. A known cup region monitored locally at 4 Hz, forwarding the first crossing or the deadline frame, scored 48/48 in both. In independent controller-only tests on 24 fresh seeds, the same fixed pair passed 24/24 then 12/24 physical trials. The local trigger passed 24/24 on each schedule. These assays used zero Astra calls.
+
+\section{Tests that can distinguish competing explanations}
+\begin{figure}[!ht]
+\centering\includegraphics[width=\linewidth]{figures/decision-clocks.pdf}
+\caption{Model wait and simulated episode duration for the same eight assignments, shown on separate, labeled scales. For the selective can transfer the calls accumulated 99.8 minutes of waiting while the episode advanced 11.1 simulated seconds. In a physical experiment the object continues to evolve during each wait.}
+\label{fig:clocks}
+\end{figure}
+
+\textbf{Separate the cost of a question from the value of its answer.} Compare A and C with a third interface that lets Astra name the channels to return at the end of a motion. Keep the controller, sensor representations, schema and termination rule fixed. Compare also with a fixed channel subset chosen on development scenes. Record requested channels, acquisition time, age on receipt, rejections, retries and terminal grade.
+
+\textbf{Vary time and memory independently.} On the strip task vary pulse timing, duration, cup position and occlusion. Score crossing the threshold and immersing the strip while hot as separate instructions. Compare periodic transmission, model-chosen acquisition times and a locally monitored event. Count both frames acquired and frames forwarded. In a separate experiment retain raw observations, timestamped summaries, or facts with explicit invalidation. Move the previously identified object in some trials and leave it still in others to test when re-observation becomes necessary.
+
+\textbf{Specify a decision rule before collecting the next batch.} Freeze new scenes and code, balance condition order within task, and choose the acceptable loss in success before seeing outcomes. Use independent held-out scenes to estimate the paired success difference and a paired scene-level interval for the ratio of total costs. Include every assigned episode, failures and retries. Report missing receipts, remote wait, sensor age and simulated motion time separately. Size the next study for the chosen success margin and scene variability. Eight pilot successes cannot establish noninferiority or a general cost ranking.
+
+\section{Sim-to-real validation}
+\textbf{Register and calibrate first.} Mount the fixed thermal camera and an RGB reference on a common fixture. Compare image locations at several depths. Measure apparent temperature against a reference probe on water and a high-emissivity patch on metal, including partial occlusion. Acquire both thermal subpages and log timestamps. On both tactile pads, apply known normal and shear loads at center and edges. Measure axis signs, offsets, hysteresis and changes to a sacrificial can's shell profile. Record idle, motor-only and contact audio separately.
+
+\textbf{Let the physical clock run.} Vessels can cool and objects can slip during remote inference (Fig.~\ref{fig:clocks}). Timestamp sensor acquisition, command return and motor motion separately. Start with low-speed water and inert fixtures, independently film the tray and log temperature through first wet contact. Apply the same stale-reading and local-stop rules to each interface. Repeat matched trials with randomized order across independent objects, varying surface finish, vessel spacing and spring stiffness. Hardware manipulation outcomes remain to be measured.
+
+\textbf{Data and reproducibility.} \href{\site/research/}{Interactive figures, usage and synchronized films}\enspace$\cdot$\enspace
+\href{\repo/tree/main/experiments/2026-12-02}{Episode ledgers, payloads and evaluators}\enspace$\cdot$\enspace
+\href{\repo/tree/main/paper}{Report source}. Eight motion films have matching wall-clock versions with measured remote waits. The simulator, scripted engineering controls and model-run episodes are identified separately.
+
+\section{Conclusion}
+In four matched scenes, requesting one observation at a time preserved the observed count of successful completions and increased total estimated cost. The extra decisions were concentrated in requests for evidence. A controlled test that returns a chosen sensor with a motion result can assess whether that extra round trip explains the difference. Its effect across new scenes and on physical hardware remains open.
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+\end{document}

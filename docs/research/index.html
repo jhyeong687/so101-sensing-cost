@@ -5,10 +5,12 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#101212">
   <meta name="description" content="SO-ARM101 MuJoCo에서 센서를 선택하는 Astra의 작업 성공률과 에피소드당 비용을 비교합니다.">
-  <title>Selective Sensing and Episode Cost · Sensor Skillbook</title>
+  <title>로봇 작업 하나를 끝내는 비용 · Sensor Skillbook</title>
   <link rel="stylesheet" href="../style.css">
   <link rel="stylesheet" href="paper.css">
   <script defer src="results.js"></script>
+  <script defer src="sound.js"></script>
+  <script defer src="contents.js"></script>
 <script src="../playback-speed.js" defer></script>
 <script src="../force-field.js" defer></script><script src="films.js" defer></script>
 </head>
@@ -16,52 +18,30 @@
 <a class="skip" href="#study">본문으로 이동</a>
 <header class="mast"><div class="wrap mast-in">
   <a class="brand" href="../">Sensor Skillbook</a>
-  <nav aria-label="논문 메뉴"><a href="#methods">방법</a><a href="#results">결과</a><a href="#films">영상</a><a href="#data">자료</a></nav>
+  <nav aria-label="논문 메뉴"><a href="#results">결과</a><a href="#films">영상</a><a href="#sim-to-real">실물 검증</a><a href="#data">자료</a></nav>
 </div></header>
+<div class="reading-frame"><aside class="contents-rail"><strong>연구 목차</strong><nav aria-label="연구 목차"><a href="#abstract">연구 질문</a><a href="#results">네 과제의 비용</a><a href="#interpretation">열과 손끝의 기록</a><a href="#sound">캔 이송의 소리</a><a href="#films">Astra 실행 영상</a><a href="#methods">실험 방법</a><a href="#timed-sensing">관측 시점 대조</a><a href="#next-study">후속 실험</a><a href="#sim-to-real">실물 검증</a><a href="#data">자료와 소스</a></nav></aside>
 <main id="study" class="wrap paper">
   <header class="paper-title">
-    <h1 lang="en">Selective Sensing and<br>Episode Cost in Robot Manipulation</h1>
+    <p class="report-byline">SO-ARM101 · MuJoCo 파일럿 연구보고서 · 2026.12.02</p>
+    <h1>로봇 작업 하나를<br> 끝내는 비용</h1>
+    <p class="report-authors">이진형 · 김도원 · 박시아 · 승현 · 최동근 <span>공동 제1저자 · 동등 기여</span></p>
     <p class="paper-subtitle">같은 로봇 목표에서 필요한 센서만 요청하면 전체 작업 비용도 줄어들까?</p>
-    <div class="paper-actions"><a class="button lime" href="#results">실험 결과 보기</a><a class="button quiet" href="../#observatory">센서 기록 열기</a></div>
+    <div class="paper-actions"><a class="button lime" href="manuscript.pdf">논문 PDF ↓</a><a class="button quiet" href="#results">네 과제 비교</a><a class="button quiet" href="#films">실행 영상</a></div>
   </header>
+  <details class="jump-mobile"><summary>연구 목차</summary><nav aria-label="모바일 연구 목차"><a href="#abstract">연구 질문</a><a href="#results">네 과제의 비용</a><a href="#interpretation">열과 손끝의 기록</a><a href="#sound">캔 이송의 소리</a><a href="#films">Astra 실행 영상</a><a href="#methods">실험 방법</a><a href="#timed-sensing">관측 시점 대조</a><a href="#next-study">후속 실험</a><a href="#sim-to-real">실물 검증</a><a href="#data">자료와 소스</a></nav></details>
 
   <section class="paper-section" aria-labelledby="abstract">
     <h2 id="abstract">초록</h2>
     <p>모델이 관측을 고르면 한 판단의 입력은 작아질 수 있지만, 빠진 증거를 다시 요청하는 판단이 늘어날 수 있다. 이 연구는 SO-ARM101이 단단한 통과 얇은 캔을 옮기고, 용액 온도에 따라 시험지를 다루고, 스포이드로 한 방울을 떨어뜨리는 과제에서 <strong>전체 작업 성공률</strong>과 <strong>종료까지의 사용량</strong>을 함께 측정한다. GPT-6.2 Astra xhigh가 관측, Cartesian 목표, 그리퍼 간격과 종료를 정한다. 같은 시드에서 센서를 모두 전달하는 조건과 스킬북으로 하나씩 요청하는 조건을 비교한다.</p>
-    <p class="study-findings" id="paper-findings">짝지은 실행 결과가 수집되면 공개 데이터와 함께 보고한다.</p>
-  </section>
-
-  <section class="paper-section" id="methods" aria-labelledby="methods-title">
-    <h2 id="methods-title">방법</h2>
-    <p class="paper-goal">“따뜻한 통 하나만 트레이 안에 똑바로 세워 줘.”</p>
-    <div class="paper-columns">
-      <div><h3>장면과 성공 판정</h3><p>온도 표시 패치 유무와 통 간격을 교차시킨다. 모델은 픽셀, 점별 접촉력과 로봇 자세를 받는다. 독립 평가기는 0.5초 동안 따뜻한 통의 트레이 내 배치, 바닥 지지, 기립 안정성, 그리퍼 분리와 다른 통의 위치를 확인한다.</p></div>
-      <div><h3>두 전송 조건</h3><p><strong>A 전체 센서</strong>는 매 판단에 최신 채널을 모두 받는다. <strong>C 단계별 선택</strong>은 스킬북에서 필요할 때 관측을 하나 요청한다. 같은 모델·스킬·IK를 쓰고, 직전 응답과 앞선 최대 다섯 턴을 공통 규칙으로 보존한다.</p></div>
-    </div>
-    <h3>사전 물리 검증</h3>
-    <p>평가용 목표 좌표를 사용한 별도 제어 시험에서 12개 장면 모두 배치 성공 판정을 통과했다. 들어 올린 높이는 42.91–43.19 mm였고, 기록한 목표 지점에서 TCP 오차는 최대 2.52 mm였다. 이 수치는 센서 선택 정책의 성적과 분리해 기록했다. <a href="data/transport-calibration.json" download>물리 검증 원자료 ↓</a></p>
-    <p>구독 세션이 보고한 입력·캐시 읽기·캐시 쓰기·출력 토큰을 모아 Standard API 단가로 환산한다. 관측을 다시 요청하거나 명령이 실패한 호출도 합산한다. 추론 토큰은 출력 합계에 포함한다. <a href="https://developers.openai.com/api/docs/models/gpt-6.2-astra">Astra 단가 ↗</a></p>
-    <details><summary>손끝 가운데의 접촉 검증</summary><p>MuJoCo에서 양쪽 패드 각각의 아홉 위치를 세 가지 하중으로 눌렀습니다. 가운데에 0.30 N을 가하면 77점 중 30·39·48번이 반응했습니다. 보드의 0.1 N 단위로 변환하면 39번에만 값이 남습니다. <a href="https://github.com/jhyeong687/so101-sensing-cost/blob/main/experiments/2026-12-02/data/pad-loads.json">54회 하중 검사 원자료 ↗</a></p></details>
-  </section>
-
-  <section class="paper-section" id="timed-sensing" aria-labelledby="timed-title">
-    <h2 id="timed-title">마지막 온도가 같다면, 언제 봐야 할까?</h2>
-    <p>시험지 지시는 하나다. 12초 안에 컵이 한 번이라도 34 °C에 닿으면 시험지를 담갔다 꺼내고, 그동안 닿지 않으면 마른 상태로 둔다. 이른 가열과 늦은 가열에 각각 기준 도달·미달 장면을 만들었다.</p>
-    <figure class="thermal-check">
-      <a href="data/thermal-cohorts.png"><img src="data/thermal-cohorts.png" loading="lazy" width="2070" height="660" alt="48개 장면의 중앙 온도 곡선. 가열 시각을 1.5초 옮기면 고정 관측 시각 두 곳이 모든 고온 구간을 빗나간다."></a>
-      <figcaption>고정 열화상 중앙 4 × 4 픽셀의 중앙값. 같은 48개 장면의 가열 시각을 1.5초씩 옮겨 다시 측정했다.</figcaption>
-    </figure>
-    <p>매번 48장을 읽으면 두 시간 조건에서 각각 48/48개를 판별했다. 3.5초와 8.5초에만 보내면 원래 조건에서 48/48개, 가열 시각이 바뀌면 24/48개를 맞혔다. 로컬에서 기준 도달을 감시해 첫 도달 또는 마감 때 한 장을 보내면 두 조건 모두 48/48개였다.</p>
-    <h3>실제로 시험지를 담갔다 꺼낼 수 있었나</h3>
-    <p>별도의 24개 시드에서 열 판독 이후 공통 파지·침지 동작을 실행했다. 같은 장면을 매번 초기화해 4개 관측 방식과 2개 시간 조건, 총 192회 조작을 검사했다.</p>
-    <div class="paper-table"><table><caption>고정 제어기의 물리 성공 횟수 / 장면 수 · Astra 호출 0회</caption>
-      <thead><tr><th>열 관측 방식</th><th>원래 가열 시각</th><th>시각 이동</th></tr></thead>
-      <tbody><tr><td>매 프레임, 도달하면 동작</td><td>24 / 24</td><td>24 / 24</td></tr><tr><td>마감에 한 번</td><td>12 / 24</td><td>12 / 24</td></tr><tr><td>고정 두 시점</td><td>24 / 24</td><td>12 / 24</td></tr><tr><td>로컬 기준 감시</td><td>24 / 24</td><td>24 / 24</td></tr></tbody></table></div>
-    <p><a href="https://github.com/jhyeong687/so101-sensing-cost/blob/main/experiments/2026-12-02/data/strip-policy-grades.csv">192회 물리 판정과 실제 침지 시간 ↗</a></p>
+    <div class="read-example"><h3>같은 지시를 받은 두 로봇</h3><p><strong>A · 전체 센서</strong>는 그리퍼를 닫은 다음 판단에서 카메라 세 대, 깊이, 양손 촉각, 열화상, 소리를 함께 받는다. <strong>C · 선택 관측</strong>은 필요한 감각을 스킬북에서 요청한다. 손끝을 확인하고 싶으면 한 번의 판단을 써서 양손 촉각을 얻고, 다음 판단에서 들어 올릴지 정할 수 있다. 이때 추가로 쓴 판단도 작업 비용에 들어간다.</p></div>
+    <p class="study-findings" id="paper-findings">네 과제의 첫 장면에서 두 조건 모두 4/4회 성공했다. 합산 환산비는 전체 센서 $3.6604, 선택 관측 $5.0299였다. 과제당 한 쌍으로 성공률 유지 여부를 판정하기는 어렵다.</p>
   </section>
 
   <section class="paper-section" id="results" aria-labelledby="results-title">
-    <h2 id="results-title">Astra가 직접 수행한 조작</h2>
+    <h2 id="results-title">Astra가 직접 수행한 네 과제</h2>
+    <p class="result-lede">선택 관측은 한 번의 판단을 평균 20.6% 싸게 만들었다. 작업을 끝내기까지 판단 횟수가 늘면서 네 과제의 비용 합계는 37.4% 높아졌다.</p>
+    <figure class="result-plate"><a href="figures/paired-cost.svg" aria-label="과제별 전체 센서와 선택 관측의 에피소드 환산비 및 호출 수 · 그림 확대"><img src="figures/paired-cost.svg" alt="과제별 전체 센서와 선택 관측의 에피소드 환산비 및 호출 수" loading="lazy"></a><figcaption>같은 행의 두 점은 같은 장면이다. 네 과제 모두 선택 관측에서 비용이 늘었다. 차이가 가장 컸던 스포이드에서는 7회 호출이 15회가 되며 $0.5030에서 $1.0694로 올랐다. <a href="https://github.com/jhyeong687/so101-sensing-cost/blob/main/experiments/2026-12-02/presentation/comparison.csv">원자료 ↗</a></figcaption></figure>
     <p><a href="https://github.com/jhyeong687/so101-sensing-cost/tree/main/experiments/2026-12-02/presentation">과제별 비교표와 영상 ↗</a> · <a href="https://github.com/jhyeong687/so101-sensing-cost/releases/download/pilot-four-pairs-20261202/Sensor-Skillbook-4pairs.zip">실험 전체 ZIP 받기 ↓</a></p>
     <p id="paper-status" role="status">공개된 실행 기록을 읽는 중입니다.</p>
     <div id="paper-metrics" hidden class="paper-table"><table>
@@ -69,6 +49,8 @@
       <thead><tr><th>과제</th><th>A 전체 센서</th><th>C 선택 관측</th><th>A 환산비</th><th>C 환산비</th><th>비용 변화</th><th>사용 기록 / 호출</th></tr></thead><tbody id="paper-conditions"></tbody>
     </table></div>
     <p>호출 수를 누르면 각 판단에 전달한 감각과 모델이 선택한 행동을 볼 수 있다. 원격 추론 동안 물리 시계는 멈춘다. 응답을 기다린 시간은 아래 표에 그대로 기록했다. 종료와 모든 호출의 사용량이 확인된 에피소드에만 총액을 표시한다.</p>
+    <h3>관측을 다시 묻는 데 든 비용</h3>
+    <figure class="result-plate"><a href="figures/decision-mix.svg" aria-label="관측 요청과 기타 명령으로 나눈 호출 수 및 환산비 · 그림 확대"><img src="figures/decision-mix.svg" alt="관측 요청과 기타 명령으로 나눈 호출 수 및 환산비" loading="lazy"></a><figcaption>초록색은 관측을 요청한 판단이다. 네 장면을 합치면 관측 요청은 2회에서 29회, 이동·파지·종료는 39회에서 42회로 바뀌었다. 막대는 그 판단 전체의 비용을 선택한 스킬에 따라 분류한다. <a href="https://github.com/jhyeong687/so101-sensing-cost/blob/main/experiments/2026-12-02/data/call-decomposition.csv">원자료 ↗</a></figcaption></figure>
     <details><summary>선택 관측에서 30번 더 호출한 이유</summary>
       <p>전체 센서 조건은 관측을 2번, 선택 관측 조건은 29번 요청했다. 추가 호출 30회 중 27회가 이 차이에 해당한다. 이동·그리퍼·종료 명령은 각각 39번과 42번이었다. 각 호출을 그때 선택한 스킬로 분류하면, 선택 관측에서 관측 요청의 합산 환산비는 $1.7260 높았고 나머지 명령의 합계는 $0.3565 낮았다. <a href="https://github.com/jhyeong687/so101-sensing-cost/blob/main/experiments/2026-12-02/README.md#선택-관측에서-호출이-늘어난-이유">관측 이력·명령 오류와 원자료 ↗</a></p>
     </details>
@@ -79,11 +61,31 @@
       </div>
       <p>선택 관측에서 모델은 컵 중앙만 요청했다. 시뮬레이션 3.25초에 얻은 4 × 4픽셀은 같은 시각 전체 열화상의 중앙 16픽셀과 모두 일치했다. 5번째 판단에는 이 이미지와 중앙값 34.65 °C가 관측 이력으로 다시 들어갔다. 모델은 그리퍼 간격 10.414 mm를 명령했다. 이미지와 숫자가 각각 판단에 얼마나 기여했는지는 이 실행만으로 구분할 수 없다. <a href="https://github.com/jhyeong687/so101-sensing-cost/blob/main/experiments/2026-12-02/data/agents/thermal_window/call-005-thermal-crop.json">5번째 호출 입력·응답 대조 기록 ↗</a></p>
     </details>
-    <h3>호출별 응답 대기</h3>
+    <h3>로봇 시간과 사람이 기다린 시간</h3>
+    <figure class="result-plate"><a href="figures/decision-clocks.svg"><img src="figures/decision-clocks.svg" loading="lazy" alt="네 과제에서 모델 응답을 기다린 시간은 분, 물체가 움직인 시뮬레이션 시간은 초 단위로 표시한 그래프"></a><figcaption>얇은 캔을 옮긴 선택 관측 실행은 시뮬레이션에서 11.1초 걸렸다. 모델 응답 대기를 합하면 99.8분이었다. 실제 물체는 그동안에도 식거나 미끄러질 수 있다. <a href="https://github.com/jhyeong687/so101-sensing-cost/blob/main/experiments/2026-12-02/presentation/comparison.csv">시간 원장 ↗</a></figcaption></figure>
+    <details class="wait-disclosure"><summary>호출별 응답 대기와 토큰</summary>
     <label>과제와 실행 <select id="wait-case" aria-label="응답 대기를 볼 실행"></select></label>
     <div class="paper-table"><table><caption>공개 집계 시각에 저장한 원장 · 대기는 호출별 실제 경과 타이머</caption><thead><tr><th>호출</th><th>스킬 · 상태</th><th>응답 대기</th><th>MuJoCo 전 → 후</th><th>입력 / 출력 토큰</th></tr></thead><tbody id="wait-rows"></tbody></table></div>
+    </details>
     <details><summary>초기 4분 제한에서 일어난 일</summary>
     <p>기존 운영 파일럿에서 7개 에피소드가 응답 시간 초과로 종료됐다. 첫 통 이송은 동작 9개를 재현했을 때 이미 기립·배치·해제 판정을 통과했지만 모델의 완료 선언이 없었다. 이 7회는 보존했으며, 대기 제한을 없앤 뒤 새 시드에서 시작한 위 집계와 별도로 공개한다. <a href="https://github.com/jhyeong687/so101-sensing-cost/tree/main/experiments/2026-12-02/data/deadline-pilot">기존 입력·사용 기록·종료 상태 ↗</a></p></details>
+  </section>
+
+  <section class="paper-section" id="interpretation" aria-labelledby="limits-title">
+    <h2 id="limits-title">열을 본 순간과 실제로 닿은 순간</h2>
+    <p>시험지 지시는 “12초 안에 34 °C에 도달한 적이 있으면 담갔다 꺼내 줘”였다. 두 실행 모두 그 지시를 충족했다. 같은 장면에서도 “34 °C 이상인 동안 담가 줘”라는 지시로 바꾸면 첫 침지 시점의 판정은 달라진다.</p>
+    <figure class="result-plate"><a href="figures/thermal-decision.svg" aria-label="시험지 실행에서 실제 전송한 열화상과 양 조건의 첫 침지 시각 · 그림 확대"><img src="figures/thermal-decision.svg" alt="시험지 실행에서 실제 전송한 열화상과 양 조건의 첫 침지 시각" loading="lazy"></a><figcaption>3.25초의 컵 중앙은 34.65 °C였다. 시뮬레이션에서 시험지가 처음 젖은 시점은 전체 센서 8.16초, 선택 관측 13.78초였다. 두 경우 모두 이때의 용액 표면은 26.0 °C였다. <a href="https://github.com/jhyeong687/so101-sensing-cost/blob/main/experiments/2026-12-02/data/agents/thermal_window/endpoint-checks">원자료 ↗</a></figcaption></figure><p><a href="?film=study/thermal_window/2026130200-C&amp;clock=episode#films">시험지 실행의 판단과 동작 보기 ↗</a></p>
+    <h3 id="can-forces">얇은 캔은 양손 어디에 닿았을까?</h3>
+    <figure class="result-plate"><a href="figures/bilateral-grasp.svg" aria-label="얇은 캔 이송 중 손끝의 법선력 시계열과 8.45초의 양쪽 패드 분포 · 그림 확대"><img src="figures/bilateral-grasp.svg" alt="얇은 캔 이송 중 손끝의 법선력 시계열과 8.45초의 양쪽 패드 분포" loading="lazy"></a><figcaption>선택 관측 실행을 물리적으로 재현했다. 왼쪽 곡선은 양손의 100 Hz 법선 압축력이다. 오른쪽 두 지도는 8.45초의 패드를 같은 방향으로 펼쳐 보여 준다. 각 원의 면적은 해당 지점의 하중에 비례한다. <a href="../media/astra/study/can_transfer/2026130400-C/sensors.npz">원자료 ↗</a></figcaption></figure><p><a href="?film=study/can_transfer/2026130400-C&amp;clock=episode#films">센서·카메라 동기화 실행 보기 ↗</a></p>
+    <h3 id="sound">캔을 옮기는 동안 무슨 소리가 났을까?</h3>
+    <figure class="result-plate"><a href="figures/sound-contact.svg"><img src="figures/sound-contact.svg" loading="lazy" alt="같은 캔 이송의 합성 음향 파형, 0~8 kHz 주파수 분포와 양손 압축력. 8.45초가 점선으로 표시되어 있다."></a><figcaption>위부터 음량의 순간 변화, 주파수별 크기, 양손의 힘이다. 점선은 양손 접촉이 가장 강했던 8.45초다. 가로축은 모두 시뮬레이션 시간이다. 영상에 실린 합성음에는 모터와 접촉 성분이 함께 들어간다. 소리만으로 캔의 변형을 판정할 수 없다. <a href="../media/astra/study/can_transfer/2026130400-C/episode.mp4">동기화 영상 ↗</a></figcaption></figure>
+    <div class="audio-study"><div class="sound-head"><strong>실행 음원 듣기</strong><span>MuJoCo <output id="recorded-sim-time">0.25 s</output></span></div>
+    <audio id="recorded-sound" data-start="0.25" controls preload="metadata" aria-label="얇은 캔 선택 관측 실행의 48 kHz 합성음" src="data/can-selective.m4a"></audio>
+    <div class="sound-buttons"><button type="button" data-sound-time="0.25">처음부터</button><button type="button" data-sound-time="3.13">첫 양손 하중 · 3.13초</button><button type="button" data-sound-time="8.45" id="listen-peak">최대 접촉 · 8.45초</button></div>
+    <p>양손 하중이 각각 0.01 N을 처음 넘은 시점과 최대 접촉 시점을 골라 들을 수 있다. 이 선택 관측 실행에서 Astra는 소리 듣기를 요청하지 않았다.</p></div>
+    <details><summary>Astra에 전달된 소리 입력 보기</summary><div class="audio-input"><img src="data/can-full-call6-audio.png" width="90" height="257" loading="lazy" alt="전체 센서 조건 여섯 번째 모델 호출에 첨부된 원본 음향 특징 영상"><p>전체 센서 조건의 여섯 번째 호출에 첨부한 음향 특징 영상이다. 해당 호출은 그리퍼 간격 30 mm를 요청했다. 연구자는 위에서 선택 조건의 전체 음원을 들을 수 있고, 모델이 실제로 받은 이미지와 응답은 호출별 원장에서 확인할 수 있다. <a href="https://github.com/jhyeong687/so101-sensing-cost/tree/main/experiments/2026-12-02/data/agents/can_transfer">입력·응답 원본 ↗</a></p></div></details>
+    <p>시뮬레이션의 온도는 표면 방사율, 가림과 픽셀 혼합을 반영한 모사값이다. 조작과 열 판독의 실물 정확도는 하드웨어에서 따로 검증해야 한다. 환산비는 공개 단가를 적용한 추정치다. 동일한 API 배포의 청구액을 얻으려면 해당 배포에서 별도로 같은 실험을 실행해 사용 기록과 대조한다.</p>
+    <details><summary>뜨거울 때 시험지를 담글 수 있었나?</summary><p>첫 Astra 실행에서는 34 °C 도달을 확인했고, 시험지가 닿았을 때 용액은 26.0 °C였습니다. 별도로 모델 호출 없이 48회 물리 시험을 했습니다. 가열된 네 장면 중 열 신호를 받은 뒤 시험지를 집으면 0개, 먼저 컵 옆에 준비해 두면 2개에서 34 °C 이상일 때 닿았습니다. 준비한 경우에도 2초 대기를 더하면 0개였습니다. <a href="https://github.com/jhyeong687/so101-sensing-cost/blob/main/experiments/2026-12-02/data/hot-entry.jsonl">위치·시각·온도 기록 ↗</a></p></details>
   </section>
 
   <section class="paper-section episode-films" id="films" aria-labelledby="films-title">
@@ -109,15 +111,59 @@
     </div>
   </section>
 
-  <section class="paper-section" aria-labelledby="limits-title">
-    <h2 id="limits-title">해석 범위</h2>
-    <p>시뮬레이션의 온도는 표면 방사율, 가림과 픽셀 혼합을 반영한 모사값이다. 조작과 열 판독의 실물 정확도는 하드웨어에서 따로 검증해야 한다. 환산비는 공개 단가를 적용한 추정치다. 동일한 API 배포의 청구액을 얻으려면 해당 배포에서 별도로 같은 실험을 실행해 사용 기록과 대조한다.</p>
-    <details><summary>뜨거울 때 시험지를 담글 수 있었나?</summary><p>첫 Astra 실행에서는 34 °C 도달을 확인했고, 시험지가 닿았을 때 용액은 26.0 °C였습니다. 별도로 모델 호출 없이 48회 물리 시험을 했습니다. 가열된 네 장면 중 열 신호를 받은 뒤 시험지를 집으면 0개, 먼저 컵 옆에 준비해 두면 2개에서 34 °C 이상일 때 닿았습니다. 준비한 경우에도 2초 대기를 더하면 0개였습니다. <a href="https://github.com/jhyeong687/so101-sensing-cost/blob/main/experiments/2026-12-02/data/hot-entry.jsonl">위치·시각·온도 기록 ↗</a></p></details>
+  <section class="paper-section" id="methods" aria-labelledby="methods-title">
+    <h2 id="methods-title">방법</h2>
+    <p class="paper-goal">“따뜻한 통 하나만 트레이 안에 똑바로 세워 줘.”</p>
+    <div class="paper-columns">
+      <div><h3>장면과 성공 판정</h3><p>후속 이송 실험에서는 온도 표시 패치 유무와 통 간격을 교차한다. 이번 파일럿의 두 이송 장면에는 표시가 있었고 통 사이 간격이 넓었다. 모델은 픽셀, 점별 접촉력과 로봇 자세를 받는다. 독립 평가기는 0.5초 동안 따뜻한 통의 트레이 내 배치, 바닥 지지, 기립 안정성, 그리퍼 분리와 다른 통의 위치를 확인한다.</p></div>
+      <div><h3>두 전송 조건</h3><p><strong>A 전체 센서</strong>는 매 판단에 최신 채널을 모두 받는다. <strong>C 단계별 선택</strong>은 스킬북에서 필요할 때 관측을 하나 요청한다. 같은 모델·스킬·IK를 쓰고, 직전 응답과 앞선 최대 다섯 턴을 공통 규칙으로 보존한다.</p></div>
+    </div>
+    <h3>무엇을 한 번으로 셌을까?</h3><p>센서가 현장에서 찍은 프레임 수, 그중 모델에 보낸 관측 수, 모델을 불러 판단을 받은 횟수는 각각 기록한다. 예를 들어 촉각은 초당 100회 읽지만 그 기록을 항상 100회 전송하는 것은 아니다. 논문의 비용 단위는 한 과제를 배정받아 끝낼 때까지 사용한 모든 호출의 합이다. 두 조건의 합산 비용 차이는 네 장면의 선택 관측 비용 합계를 전체 센서 비용 합계로 나눠 계산했다.</p>
+    <h3>사전 물리 검증</h3>
+    <p>평가용 목표 좌표를 사용한 별도 제어 시험에서 12개 장면 모두 배치 성공 판정을 통과했다. 들어 올린 높이는 42.91–43.19 mm였고, 기록한 목표 지점에서 TCP 오차는 최대 2.52 mm였다. 이 수치는 센서 선택 정책의 성적과 분리해 기록했다. <a href="data/transport-calibration.json" download>물리 검증 원자료 ↓</a></p>
+    <p>구독 세션이 보고한 입력·캐시 읽기·캐시 쓰기·출력 토큰을 모아 Standard API 단가로 환산한다. 관측을 다시 요청하거나 명령이 실패한 호출도 합산한다. 추론 토큰은 출력 합계에 포함한다. <a href="https://developers.openai.com/api/docs/models/gpt-6.2-astra">Astra 단가 ↗</a></p>
+    <details><summary>손끝 가운데의 접촉 검증</summary><p>MuJoCo에서 양쪽 패드 각각의 아홉 위치를 세 가지 하중으로 눌렀습니다. 가운데에 0.30 N을 가하면 77점 중 30·39·48번이 반응했습니다. 보드의 0.1 N 단위로 변환하면 39번에만 값이 남습니다. <a href="https://github.com/jhyeong687/so101-sensing-cost/blob/main/experiments/2026-12-02/data/pad-loads.json">54회 하중 검사 원자료 ↗</a></p></details>
   </section>
+
+  <section class="paper-section" id="timed-sensing" aria-labelledby="timed-title">
+    <h2 id="timed-title">마지막 온도가 같다면, 언제 봐야 할까?</h2>
+    <p>시험지 지시는 하나다. 12초 안에 컵이 한 번이라도 34 °C에 닿으면 시험지를 담갔다 꺼내고, 그동안 닿지 않으면 마른 상태로 둔다. 이른 가열과 늦은 가열에 각각 기준 도달·미달 장면을 만들었다.</p>
+    <figure class="thermal-check">
+      <a href="data/thermal-cohorts.png"><img src="data/thermal-cohorts.png" loading="lazy" width="2070" height="660" alt="48개 장면의 중앙 온도 곡선. 가열 시각을 1.5초 옮기면 고정 관측 시각 두 곳이 모든 고온 구간을 빗나간다."></a>
+      <figcaption>고정 열화상 중앙 4 × 4 픽셀의 중앙값. 같은 48개 장면의 가열 시각을 1.5초씩 옮겨 다시 측정했다.</figcaption>
+    </figure>
+    <p>매번 48장을 읽으면 두 시간 조건에서 각각 48/48개를 판별했다. 3.5초와 8.5초에만 보내면 원래 조건에서 48/48개, 가열 시각이 바뀌면 24/48개를 맞혔다. 로컬에서 기준 도달을 감시해 첫 도달 또는 마감 때 한 장을 보내면 두 조건 모두 48/48개였다.</p>
+    <h3>실제로 시험지를 담갔다 꺼낼 수 있었나</h3>
+    <p>별도의 24개 시드에서 열 판독 이후 공통 파지·침지 동작을 실행했다. 같은 장면을 매번 초기화해 4개 관측 방식과 2개 시간 조건, 총 192회 조작을 검사했다.</p>
+    <div class="paper-table"><table><caption>고정 제어기의 물리 성공 횟수 / 장면 수 · Astra 호출 0회</caption>
+      <thead><tr><th>열 관측 방식</th><th>원래 가열 시각</th><th>시각 이동</th></tr></thead>
+      <tbody><tr><td>매 프레임, 도달하면 동작</td><td>24 / 24</td><td>24 / 24</td></tr><tr><td>마감에 한 번</td><td>12 / 24</td><td>12 / 24</td></tr><tr><td>고정 두 시점</td><td>24 / 24</td><td>12 / 24</td></tr><tr><td>로컬 기준 감시</td><td>24 / 24</td><td>24 / 24</td></tr></tbody></table></div>
+    <p><a href="https://github.com/jhyeong687/so101-sensing-cost/blob/main/experiments/2026-12-02/data/strip-policy-grades.csv">192회 물리 판정과 실제 침지 시간 ↗</a></p>
+  </section>
+
+  <section class="paper-section" id="next-study">
+    <h2>다음 실험에서 분리할 세 가지</h2>
+    <div class="study-questions">
+      <article><h3>어떤 센서를 볼까?</h3><p>전체 센서와 한 번에 하나를 묻는 스킬북에 새 조건을 추가한다. 이동 명령에 “도착하면 양손 촉각을 돌려줘”처럼 다음 관측을 함께 지정한다. 같은 정보를 얻는 데 왕복을 한 번 줄이면 과제 총비용도 내려가는지 측정한다. 장면마다 달리 고르는 선택의 가치는 고정 센서 조합과 비교한다.</p></article>
+      <article><h3>언제 볼까?</h3><p>가열 시작 시각·지속 시간·컵 위치를 바꾼 새 장면에서 주기 전송, 모델이 고른 시점, 현장 임계치 감시를 비교한다. 로컬에서 읽은 프레임과 모델에 보낸 프레임을 각각 센다. 뜨거워진 이력을 알아야 하는 지시와 뜨거울 때 행동해야 하는 지시에 별도의 성공 기준을 둔다.</p></article>
+      <article><h3>무엇을 기억할까?</h3><p>선택 관측의 71회 중 58회에는 과거 원본이 다시 들어갔다. 그중 38회는 이후에 찍은 원본 없이 이전 관측만 담았다. 물체가 그대로 있는 장면과 자리가 바뀐 장면을 짝지어, 마지막 원본·시각이 붙은 요약·변화가 생기면 폐기하는 사실 기억을 비교한다.</p></article>
+    </div>
+    <figure class="result-plate" id="history"><a href="figures/history-payload.svg"><img src="figures/history-payload.svg" loading="lazy" alt="이전 이미지를 저장하는 세 방식에 따른 첨부 수. 선택 관측은 117장, 94장, 23장이다."></a><figcaption>같은 112개 요청을 다시 구성했다. 위에서부터 전체 이력, 채널별 마지막 원본, 과거 원본 제외 순이다. 두 그래프의 가로축 범위는 다르다. 이력 정책을 바꾼 모델 호출은 하지 않았으므로 여기서 확인한 값은 이미지 첨부 수다. <a href="https://github.com/jhyeong687/so101-sensing-cost/blob/main/experiments/2026-12-02/data/four-pair-memory-replay.csv">336개 구성 기록 ↗</a></figcaption></figure>
+    <p><strong>비교 기준.</strong> 이번에는 더 큰 실험을 계획한 뒤 두 실행 종료 시점에 과제별 첫 쌍으로 공개 범위를 줄였다. 다음 실험은 허용할 성공률 차이와 필요한 장면 수를 결과를 보기 전에 결정한다. 새 장면에서 실행 순서를 균형 있게 배정하고, 짝지은 성공률 차이와 합산 비용 비율에 구간 추정치를 붙인다. 실패·재시도와 사용 기록 누락을 모두 남긴다.</p>
+  </section>
+  <section class="paper-section" id="sim-to-real">
+    <h2>실물에서 먼저 검증할 것</h2>
+    <p>이번 여덟 실행의 물리 결과는 MuJoCo에서 얻었다. 실제 로봇에서는 모델의 답을 기다리는 동안에도 컵은 식고, 그리퍼에 걸린 하중은 달라진다.</p>
+    <div class="field-plan"><h3>센서 정렬</h3><p>고정 RGB·열화상에 같은 표적을 여러 거리에서 놓고 픽셀 오차를 기록한다. 물과 금속 표면의 온도는 독립 온도계와 비교한다. 두 손끝은 중앙·가장자리에 알려진 법선·전단 하중을 가해 좌표축과 힘의 오차를 확인한다.</p>
+    <h3>시간과 물체 상태</h3><p>센서 취득, 응답 도착, 동작 시작을 각각 기록한다. 시험지가 닿는 순간의 실제 수온, 캔을 놓은 뒤 남은 변형, 모터만 구동할 때와 접촉할 때의 소리를 따로 측정한다.</p>
+    <h3>짝지은 실물 실행</h3><p>물과 저속 조작으로 시작해 센서 보정값과 정지 기준을 고정한다. 독립 카메라·온도계로 결과를 판정하고, 표면 재질·간격·스프링 강성이 다른 새 장면에서 두 조건을 같은 기준으로 비교한다. <a href="https://github.com/jhyeong687/so101-sensing-cost/blob/main/protocol/HARDWARE.ko.md">장비와 실물 보정 계획 ↗</a></p></div>
+  </section>
+
 
   <section class="paper-section" id="data" aria-labelledby="data-title">
     <h2 id="data-title">데이터와 재현</h2>
     <ul class="paper-links">
+      <li><a href="manuscript.pdf">영문 파일럿 연구보고서 PDF ↓</a> · <a href="manuscript-source.zip">편집용 LaTeX ZIP ↓</a> · <a href="https://github.com/jhyeong687/so101-sensing-cost/tree/main/paper">논문·그림 생성 소스 ↗</a></li>
       <li><a href="https://github.com/jhyeong687/so101-sensing-cost/blob/main/protocol/DECISION-WAIT.ko.md">대기 규칙과 시드 배정 ↗</a></li>
       <li><a href="https://github.com/jhyeong687/so101-sensing-cost/blob/main/tools/run_astra_study.py">폐루프 실행기 ↗</a></li>
       <li><a href="https://github.com/jhyeong687/so101-sensing-cost/blob/main/tools/summarize_astra_study.py">사용량과 비용 집계 코드 ↗</a></li>
@@ -125,7 +171,7 @@
       <li><a href="https://github.com/jhyeong687/so101-sensing-cost/tree/main/experiments/2026-12-02/data/agents">네 과제의 배정표와 원본 입력·응답 ZIP ↗</a></li>
     </ul>
   </section>
-</main>
+</main></div>
 <footer><div class="wrap"><a class="brand" href="../">Sensor Skillbook</a><span>SO-ARM101 · MuJoCo</span><a href="https://github.com/jhyeong687/so101-sensing-cost">GitHub ↗</a></div></footer>
 </body>
 </html>
