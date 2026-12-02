@@ -32,7 +32,7 @@
     <h1 lang="en">Sensor <br>Skillbook</h1>
     <p class="research-subtitle" lang="en">Selective Sensing and API Cost in Robot Manipulation</p>
     <p class="lead">모든 센서를 매번 보내는 로봇의 작업 성공률을 유지하면서, 한 작업에 쓰는 총 API 비용을 얼마나 줄일 수 있을까?</p>
-    <div class="hero-actions"><a class="button lime" href="#observatory">전체 동기화 기록 보기</a><a class="button quiet" href="#protocol">실험 설계 보기</a></div>
+    <div class="hero-actions"><a class="button lime" href="#observatory">전체 동기화 기록 보기</a><a class="button quiet" href="research/#films">Astra 실험 영상 보기</a></div>
   </div>
   <section class="task-board" id="demos" aria-label="작업 시연">
     <div class="task-options" role="group" aria-label="로봇 작업">
@@ -226,7 +226,7 @@
     <div class="method-row" role="row"><strong role="cell">단계별 선택</strong><p role="cell">판단 한 번에 관측 스킬 하나 또는 행동 하나를 고릅니다. 동작을 실행한 뒤 추가 정보가 필요하면 다음 판단에서 관측을 요청합니다.</p></div>
     <div class="method-row" role="row"><strong role="cell">단계별 선택 + 기억</strong><p role="cell">한 번에 하나씩 선택하며, 출처와 유효성 조건을 가진 짧은 사실 기록을 다음 판단에 전달합니다. 갱신·재질문 비용도 합산합니다.</p></div>
   </div>
-  <div class="evaluation"><article><h3>언제 성공인가</h3><p>모델이 완료를 선언하면 독립 평가기가 따뜻한 통의 식별, 트레이 내부 배치, 기립 안정성, 그리퍼 분리와 다른 통의 위치를 확인합니다.</p></article><article><h3>비용은 어떻게 비교하나</h3><p>첫 지시부터 종료까지 전체 호출의 비캐시 입력·캐시 입력·출력 비용을 더합니다. 포기·실패 비용도 포함합니다. 본실험 전에 성공률의 허용 차이를 정하고 같은 시드에서 비용 절감률을 비교합니다.</p></article><article><h3>현재 연구 단계</h3><p>공개된 수치는 환경 점검 기록입니다. Astra의 작업 성공률, 에피소드당 비용과 절감률은 독립 시드로 실행한 뒤 보고합니다.</p></article></div>
+  <div class="evaluation"><article><h3>언제 성공인가</h3><p>모델이 완료를 선언하면 독립 평가기가 따뜻한 통의 식별, 트레이 내부 배치, 기립 안정성, 그리퍼 분리와 다른 통의 위치를 확인합니다.</p></article><article><h3>비용은 어떻게 비교하나</h3><p>첫 지시부터 종료까지 전체 호출의 비캐시 입력·캐시 입력·출력 비용을 더합니다. 포기·실패 비용도 포함합니다. 본실험 전에 성공률의 허용 차이를 정하고 같은 시드에서 비용 절감률을 비교합니다.</p></article><article><h3>현재 연구 단계</h3><p>네 과제에서 같은 장면을 전체 센서와 선택 관측 조건에 배정했습니다. 종료한 에피소드의 성공 여부, 모델 응답 대기와 토큰을 공개합니다. <a href="research/#results">과제별 진행 상황 ↗</a></p></article></div>
 <p class="bundle-note">관측과 다음 동작을 한 호출에 묶는 방식은 후속 비교 조건으로 둡니다.</p>
 <p class="bundle-note">원본 PaXini Hand_UI로 가상 보드 데이터의 3축 벡터 69,300개를 대조했습니다. 복호화가 다른 성분은 0개였습니다. <a href="bench.html">촉각 모니터에서 측정점과 양자화 오차 보기</a></p>
 <div class="archive"><h3>설계 기록과 재현 자료</h3><p>과제와 성공 판정, 센서 선택 근거, 측정 규칙의 변경 이력을 저장소에 남깁니다.</p><div><a href="https://github.com/jhyeong687/so101-sensing-cost#readme">환경 실행 방법 ↗</a><a href="https://github.com/jhyeong687/so101-sensing-cost/blob/main/environment/skillbook.py">로컬 스킬북 ↗</a><a href="https://github.com/jhyeong687/so101-sensing-cost/blob/main/protocol/STUDY.ko.md">실험 계획서 ↗</a><a href="https://github.com/jhyeong687/so101-sensing-cost/blob/main/protocol/LAB-TASKS.ko.md">작업 시연과 실물 교정 ↗</a><a href="https://github.com/jhyeong687/so101-sensing-cost/blob/main/protocol/HARDWARE.ko.md">하드웨어 설정 ↗</a><a href="https://github.com/jhyeong687/so101-sensing-cost/blob/main/protocol/DESIGN-LOG.ko.md">설계 결정 이력 ↗</a></div></div>

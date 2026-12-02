@@ -1,0 +1,1542 @@
+{
+  "scope": "MuJoCo-only mechanical control; independently reset at each load and location",
+  "guide": "1.5 mm radius sphere, gravity on normal-only slide, 0.4 s settling",
+  "wire": "synthetic board distributed-force field, 0.1 N per count; independent of aggregate channel",
+  "mujoco": "3.17.0",
+  "max_force_error_N": 2.8828322584661947e-07,
+  "max_centroid_error_mm": 0.6511779363285336,
+  "trials": [
+    {
+      "pad": "left",
+      "probe_axis_xy_mm": [
+        -7.0,
+        4.0
+      ],
+      "weight_N": 0.03,
+      "solver_contact_xy_mm": [
+        -6.593058969904738,
+        3.9999999999999845
+      ],
+      "pressure_centroid_xy_mm": [
+        -6.901961380738353,
+        4.535949957955532
+      ],
+      "centroid_error_mm": 0.6185976534480008,
+      "continuous_sum_Fz_N": 0.02999999135314075,
+      "force_error_N": 8.646859249450412e-09,
+      "point_ids": [
+        10,
+        18,
+        19
+      ],
+      "wire_nonzero_normal_ids": [],
+      "wire_distributed_sum_Fz_N": 0.0
+    },
+    {
+      "pad": "left",
+      "probe_axis_xy_mm": [
+        -7.0,
+        4.0
+      ],
+      "weight_N": 0.3,
+      "solver_contact_xy_mm": [
+        -6.593058969904739,
+        3.9999999999999853
+      ],
+      "pressure_centroid_xy_mm": [
+        -6.901961380738353,
+        4.535949957955534
+      ],
+      "centroid_error_mm": 0.6185976534480011,
+      "continuous_sum_Fz_N": 0.29999991353140754,
+      "force_error_N": 8.646859245287075e-08,
+      "point_ids": [
+        10,
+        18,
+        19
+      ],
+      "wire_nonzero_normal_ids": [
+        10,
+        18,
+        19
+      ],
+      "wire_distributed_sum_Fz_N": 0.4
+    },
+    {
+      "pad": "left",
+      "probe_axis_xy_mm": [
+        -7.0,
+        4.0
+      ],
+      "weight_N": 1.0,
+      "solver_contact_xy_mm": [
+        -6.593058969904739,
+        3.9999999999999853
+      ],
+      "pressure_centroid_xy_mm": [
+        -6.901961380738353,
+        4.535949957955534
+      ],
+      "centroid_error_mm": 0.6185976534480011,
+      "continuous_sum_Fz_N": 0.9999997117713586,
+      "force_error_N": 2.8822864139854687e-07,
+      "point_ids": [
+        10,
+        18,
+        19
+      ],
+      "wire_nonzero_normal_ids": [
+        10,
+        18,
+        19
+      ],
+      "wire_distributed_sum_Fz_N": 1.0
+    },
+    {
+      "pad": "left",
+      "probe_axis_xy_mm": [
+        0.0,
+        4.0
+      ],
+      "weight_N": 0.03,
+      "solver_contact_xy_mm": [
+        -9.28357537994926e-15,
+        3.9999999999999853
+      ],
+      "pressure_centroid_xy_mm": [
+        -0.47306190916243923,
+        4.4474875806775716
+      ],
+      "centroid_error_mm": 0.6511779363285295,
+      "continuous_sum_Fz_N": 0.029999999982555835,
+      "force_error_N": 1.744416416871175e-11,
+      "point_ids": [
+        28,
+        36,
+        37
+      ],
+      "wire_nonzero_normal_ids": [],
+      "wire_distributed_sum_Fz_N": 0.0
+    },
+    {
+      "pad": "left",
+      "probe_axis_xy_mm": [
+        0.0,
+        4.0
+      ],
+      "weight_N": 0.3,
+      "solver_contact_xy_mm": [
+        -9.28357537994926e-15,
+        3.9999999999999853
+      ],
+      "pressure_centroid_xy_mm": [
+        -0.47306190916243923,
+        4.4474875806775716
+      ],
+      "centroid_error_mm": 0.6511779363285295,
+      "continuous_sum_Fz_N": 0.29999999982555836,
+      "force_error_N": 1.744416278093297e-10,
+      "point_ids": [
+        28,
+        36,
+        37
+      ],
+      "wire_nonzero_normal_ids": [
+        36,
+        37
+      ],
+      "wire_distributed_sum_Fz_N": 0.30000000000000004
+    },
+    {
+      "pad": "left",
+      "probe_axis_xy_mm": [
+        0.0,
+        4.0
+      ],
+      "weight_N": 1.0,
+      "solver_contact_xy_mm": [
+        -9.28357537994926e-15,
+        3.9999999999999853
+      ],
+      "pressure_centroid_xy_mm": [
+        -0.47306190916243923,
+        4.447487580677571
+      ],
+      "centroid_error_mm": 0.6511779363285288,
+      "continuous_sum_Fz_N": 0.9999999994185281,
+      "force_error_N": 5.814718706531607e-10,
+      "point_ids": [
+        28,
+        36,
+        37
+      ],
+      "wire_nonzero_normal_ids": [
+        28,
+        36,
+        37
+      ],
+      "wire_distributed_sum_Fz_N": 0.9
+    },
+    {
+      "pad": "left",
+      "probe_axis_xy_mm": [
+        7.0,
+        4.0
+      ],
+      "weight_N": 0.03,
+      "solver_contact_xy_mm": [
+        6.593058969874693,
+        3.9999999999999853
+      ],
+      "pressure_centroid_xy_mm": [
+        6.901961380729665,
+        4.535949957953655
+      ],
+      "centroid_error_mm": 0.6185976534570381,
+      "continuous_sum_Fz_N": 0.02999999135381503,
+      "force_error_N": 8.646184969374193e-09,
+      "point_ids": [
+        59,
+        60,
+        66
+      ],
+      "wire_nonzero_normal_ids": [],
+      "wire_distributed_sum_Fz_N": 0.0
+    },
+    {
+      "pad": "left",
+      "probe_axis_xy_mm": [
+        7.0,
+        4.0
+      ],
+      "weight_N": 0.3,
+      "solver_contact_xy_mm": [
+        6.593058969874693,
+        3.9999999999999853
+      ],
+      "pressure_centroid_xy_mm": [
+        6.901961380729665,
+        4.535949957953655
+      ],
+      "centroid_error_mm": 0.6185976534570381,
+      "continuous_sum_Fz_N": 0.2999999135381503,
+      "force_error_N": 8.646184967986414e-08,
+      "point_ids": [
+        59,
+        60,
+        66
+      ],
+      "wire_nonzero_normal_ids": [
+        59,
+        60,
+        66
+      ],
+      "wire_distributed_sum_Fz_N": 0.4
+    },
+    {
+      "pad": "left",
+      "probe_axis_xy_mm": [
+        7.0,
+        4.0
+      ],
+      "weight_N": 1.0,
+      "solver_contact_xy_mm": [
+        6.593058969874693,
+        3.9999999999999853
+      ],
+      "pressure_centroid_xy_mm": [
+        6.901961380729665,
+        4.535949957953655
+      ],
+      "centroid_error_mm": 0.6185976534570381,
+      "continuous_sum_Fz_N": 0.9999997117938346,
+      "force_error_N": 2.8820616537750254e-07,
+      "point_ids": [
+        59,
+        60,
+        66
+      ],
+      "wire_nonzero_normal_ids": [
+        59,
+        60,
+        66
+      ],
+      "wire_distributed_sum_Fz_N": 1.0
+    },
+    {
+      "pad": "left",
+      "probe_axis_xy_mm": [
+        -7.0,
+        14.4
+      ],
+      "weight_N": 0.03,
+      "solver_contact_xy_mm": [
+        -6.593058969868339,
+        14.399999999999979
+      ],
+      "pressure_centroid_xy_mm": [
+        -6.415467529793401,
+        13.882851437345876
+      ],
+      "centroid_error_mm": 0.5467918758020234,
+      "continuous_sum_Fz_N": 0.02999999135395811,
+      "force_error_N": 8.646041889381895e-09,
+      "point_ids": [
+        12,
+        21,
+        30
+      ],
+      "wire_nonzero_normal_ids": [],
+      "wire_distributed_sum_Fz_N": 0.0
+    },
+    {
+      "pad": "left",
+      "probe_axis_xy_mm": [
+        -7.0,
+        14.4
+      ],
+      "weight_N": 0.3,
+      "solver_contact_xy_mm": [
+        -6.593058969868339,
+        14.399999999999979
+      ],
+      "pressure_centroid_xy_mm": [
+        -6.4154675297934,
+        13.882851437345874
+      ],
+      "centroid_error_mm": 0.5467918758020254,
+      "continuous_sum_Fz_N": 0.2999999135395812,
+      "force_error_N": 8.646041876891886e-08,
+      "point_ids": [
+        12,
+        21,
+        30
+      ],
+      "wire_nonzero_normal_ids": [
+        21
+      ],
+      "wire_distributed_sum_Fz_N": 0.3
+    },
+    {
+      "pad": "left",
+      "probe_axis_xy_mm": [
+        -7.0,
+        14.4
+      ],
+      "weight_N": 1.0,
+      "solver_contact_xy_mm": [
+        -6.593058969868339,
+        14.399999999999979
+      ],
+      "pressure_centroid_xy_mm": [
+        -6.4154675297934,
+        13.882851437345874
+      ],
+      "centroid_error_mm": 0.5467918758020254,
+      "continuous_sum_Fz_N": 0.999999711798604,
+      "force_error_N": 2.8820139597041106e-07,
+      "point_ids": [
+        12,
+        21,
+        30
+      ],
+      "wire_nonzero_normal_ids": [
+        12,
+        21,
+        30
+      ],
+      "wire_distributed_sum_Fz_N": 1.1
+    },
+    {
+      "pad": "left",
+      "probe_axis_xy_mm": [
+        0.0,
+        14.4
+      ],
+      "weight_N": 0.03,
+      "solver_contact_xy_mm": [
+        -9.191089930278041e-15,
+        14.39999999999998
+      ],
+      "pressure_centroid_xy_mm": [
+        -2.072644022317969e-15,
+        13.828342188298857
+      ],
+      "centroid_error_mm": 0.5716578117011242,
+      "continuous_sum_Fz_N": 0.02999999998255584,
+      "force_error_N": 1.7444157229817847e-11,
+      "point_ids": [
+        30,
+        39,
+        48
+      ],
+      "wire_nonzero_normal_ids": [],
+      "wire_distributed_sum_Fz_N": 0.0
+    },
+    {
+      "pad": "left",
+      "probe_axis_xy_mm": [
+        0.0,
+        14.4
+      ],
+      "weight_N": 0.3,
+      "solver_contact_xy_mm": [
+        -9.191089930278041e-15,
+        14.39999999999998
+      ],
+      "pressure_centroid_xy_mm": [
+        -2.094685557859164e-15,
+        13.828342188298857
+      ],
+      "centroid_error_mm": 0.5716578117011242,
+      "continuous_sum_Fz_N": 0.2999999998255584,
+      "force_error_N": 1.7444157229817847e-10,
+      "point_ids": [
+        30,
+        39,
+        48
+      ],
+      "wire_nonzero_normal_ids": [
+        39
+      ],
+      "wire_distributed_sum_Fz_N": 0.3
+    },
+    {
+      "pad": "left",
+      "probe_axis_xy_mm": [
+        0.0,
+        14.4
+      ],
+      "weight_N": 1.0,
+      "solver_contact_xy_mm": [
+        -9.191089930278041e-15,
+        14.39999999999998
+      ],
+      "pressure_centroid_xy_mm": [
+        -2.0675805035470266e-15,
+        13.828342188298857
+      ],
+      "centroid_error_mm": 0.5716578117011242,
+      "continuous_sum_Fz_N": 0.9999999994185282,
+      "force_error_N": 5.814717596308583e-10,
+      "point_ids": [
+        30,
+        39,
+        48
+      ],
+      "wire_nonzero_normal_ids": [
+        30,
+        39,
+        48
+      ],
+      "wire_distributed_sum_Fz_N": 1.1
+    },
+    {
+      "pad": "left",
+      "probe_axis_xy_mm": [
+        7.0,
+        14.4
+      ],
+      "weight_N": 0.03,
+      "solver_contact_xy_mm": [
+        6.593058969977551,
+        14.399999999999983
+      ],
+      "pressure_centroid_xy_mm": [
+        6.415467529826485,
+        13.882851437353498
+      ],
+      "centroid_error_mm": 0.546791875819543,
+      "continuous_sum_Fz_N": 0.029999991351505183,
+      "force_error_N": 8.648494816132501e-09,
+      "point_ids": [
+        48,
+        54,
+        68
+      ],
+      "wire_nonzero_normal_ids": [],
+      "wire_distributed_sum_Fz_N": 0.0
+    },
+    {
+      "pad": "left",
+      "probe_axis_xy_mm": [
+        7.0,
+        14.4
+      ],
+      "weight_N": 0.3,
+      "solver_contact_xy_mm": [
+        6.593058969977551,
+        14.399999999999983
+      ],
+      "pressure_centroid_xy_mm": [
+        6.4154675298264845,
+        13.882851437353498
+      ],
+      "centroid_error_mm": 0.5467918758195432,
+      "continuous_sum_Fz_N": 0.2999999135150518,
+      "force_error_N": 8.648494820295838e-08,
+      "point_ids": [
+        48,
+        54,
+        68
+      ],
+      "wire_nonzero_normal_ids": [
+        54
+      ],
+      "wire_distributed_sum_Fz_N": 0.3
+    },
+    {
+      "pad": "left",
+      "probe_axis_xy_mm": [
+        7.0,
+        14.4
+      ],
+      "weight_N": 1.0,
+      "solver_contact_xy_mm": [
+        6.593058969977551,
+        14.399999999999983
+      ],
+      "pressure_centroid_xy_mm": [
+        6.415467529826485,
+        13.882851437353498
+      ],
+      "centroid_error_mm": 0.546791875819543,
+      "continuous_sum_Fz_N": 0.999999711716839,
+      "force_error_N": 2.8828316100959483e-07,
+      "point_ids": [
+        48,
+        54,
+        68
+      ],
+      "wire_nonzero_normal_ids": [
+        48,
+        54,
+        68
+      ],
+      "wire_distributed_sum_Fz_N": 1.1
+    },
+    {
+      "pad": "left",
+      "probe_axis_xy_mm": [
+        -7.0,
+        24.8
+      ],
+      "weight_N": 0.03,
+      "solver_contact_xy_mm": [
+        -6.593058969878675,
+        24.799999999999976
+      ],
+      "pressure_centroid_xy_mm": [
+        -6.881710884342547,
+        24.4663516615553
+      ],
+      "centroid_error_mm": 0.44118152893174334,
+      "continuous_sum_Fz_N": 0.02999999135372601,
+      "force_error_N": 8.646273988444086e-09,
+      "point_ids": [
+        14,
+        23,
+        24
+      ],
+      "wire_nonzero_normal_ids": [],
+      "wire_distributed_sum_Fz_N": 0.0
+    },
+    {
+      "pad": "left",
+      "probe_axis_xy_mm": [
+        -7.0,
+        24.8
+      ],
+      "weight_N": 0.3,
+      "solver_contact_xy_mm": [
+        -6.593058969878675,
+        24.799999999999976
+      ],
+      "pressure_centroid_xy_mm": [
+        -6.881710884342548,
+        24.466351661555304
+      ],
+      "centroid_error_mm": 0.44118152893174123,
+      "continuous_sum_Fz_N": 0.2999999135372602,
+      "force_error_N": 8.646273980117414e-08,
+      "point_ids": [
+        14,
+        23,
+        24
+      ],
+      "wire_nonzero_normal_ids": [
+        14,
+        23,
+        24
+      ],
+      "wire_distributed_sum_Fz_N": 0.30000000000000004
+    },
+    {
+      "pad": "left",
+      "probe_axis_xy_mm": [
+        -7.0,
+        24.8
+      ],
+      "weight_N": 1.0,
+      "solver_contact_xy_mm": [
+        -6.593058969878675,
+        24.799999999999976
+      ],
+      "pressure_centroid_xy_mm": [
+        -6.881710884342548,
+        24.466351661555304
+      ],
+      "centroid_error_mm": 0.44118152893174123,
+      "continuous_sum_Fz_N": 0.9999997117908673,
+      "force_error_N": 2.8820913267058046e-07,
+      "point_ids": [
+        14,
+        23,
+        24
+      ],
+      "wire_nonzero_normal_ids": [
+        14,
+        23,
+        24
+      ],
+      "wire_distributed_sum_Fz_N": 1.0
+    },
+    {
+      "pad": "left",
+      "probe_axis_xy_mm": [
+        0.0,
+        24.8
+      ],
+      "weight_N": 0.03,
+      "solver_contact_xy_mm": [
+        -9.246752397571475e-15,
+        24.799999999999972
+      ],
+      "pressure_centroid_xy_mm": [
+        -0.463856511276878,
+        25.22343204922038
+      ],
+      "centroid_error_mm": 0.628058566823941,
+      "continuous_sum_Fz_N": 0.02999999998255585,
+      "force_error_N": 1.7444150290923943e-11,
+      "point_ids": [
+        33,
+        41,
+        42
+      ],
+      "wire_nonzero_normal_ids": [],
+      "wire_distributed_sum_Fz_N": 0.0
+    },
+    {
+      "pad": "left",
+      "probe_axis_xy_mm": [
+        0.0,
+        24.8
+      ],
+      "weight_N": 0.3,
+      "solver_contact_xy_mm": [
+        -9.246752397571475e-15,
+        24.799999999999972
+      ],
+      "pressure_centroid_xy_mm": [
+        -0.463856511276878,
+        25.22343204922038
+      ],
+      "centroid_error_mm": 0.628058566823941,
+      "continuous_sum_Fz_N": 0.29999999982555847,
+      "force_error_N": 1.7444151678702724e-10,
+      "point_ids": [
+        33,
+        41,
+        42
+      ],
+      "wire_nonzero_normal_ids": [
+        41,
+        42
+      ],
+      "wire_distributed_sum_Fz_N": 0.2
+    },
+    {
+      "pad": "left",
+      "probe_axis_xy_mm": [
+        0.0,
+        24.8
+      ],
+      "weight_N": 1.0,
+      "solver_contact_xy_mm": [
+        -9.246752397571475e-15,
+        24.799999999999972
+      ],
+      "pressure_centroid_xy_mm": [
+        -0.463856511276878,
+        25.22343204922038
+      ],
+      "centroid_error_mm": 0.628058566823941,
+      "continuous_sum_Fz_N": 0.9999999994185284,
+      "force_error_N": 5.814716486085558e-10,
+      "point_ids": [
+        33,
+        41,
+        42
+      ],
+      "wire_nonzero_normal_ids": [
+        33,
+        41,
+        42
+      ],
+      "wire_distributed_sum_Fz_N": 1.0
+    },
+    {
+      "pad": "left",
+      "probe_axis_xy_mm": [
+        7.0,
+        24.8
+      ],
+      "weight_N": 0.03,
+      "solver_contact_xy_mm": [
+        6.593058969904738,
+        24.799999999999976
+      ],
+      "pressure_centroid_xy_mm": [
+        6.881710884348933,
+        24.46635166155114
+      ],
+      "centroid_error_mm": 0.4411815289220156,
+      "continuous_sum_Fz_N": 0.029999991353140312,
+      "force_error_N": 8.646859686600727e-09,
+      "point_ids": [
+        56,
+        57,
+        70
+      ],
+      "wire_nonzero_normal_ids": [],
+      "wire_distributed_sum_Fz_N": 0.0
+    },
+    {
+      "pad": "left",
+      "probe_axis_xy_mm": [
+        7.0,
+        24.8
+      ],
+      "weight_N": 0.3,
+      "solver_contact_xy_mm": [
+        6.59305896990474,
+        24.799999999999983
+      ],
+      "pressure_centroid_xy_mm": [
+        6.881710884348932,
+        24.466351661551148
+      ],
+      "centroid_error_mm": 0.44118152892201395,
+      "continuous_sum_Fz_N": 0.29999991353140315,
+      "force_error_N": 8.64685968382517e-08,
+      "point_ids": [
+        56,
+        57,
+        70
+      ],
+      "wire_nonzero_normal_ids": [
+        56,
+        57,
+        70
+      ],
+      "wire_distributed_sum_Fz_N": 0.30000000000000004
+    },
+    {
+      "pad": "left",
+      "probe_axis_xy_mm": [
+        7.0,
+        24.8
+      ],
+      "weight_N": 1.0,
+      "solver_contact_xy_mm": [
+        6.59305896990474,
+        24.799999999999983
+      ],
+      "pressure_centroid_xy_mm": [
+        6.881710884348932,
+        24.46635166155115
+      ],
+      "centroid_error_mm": 0.44118152892201123,
+      "continuous_sum_Fz_N": 0.9999997117713437,
+      "force_error_N": 2.882286562755354e-07,
+      "point_ids": [
+        56,
+        57,
+        70
+      ],
+      "wire_nonzero_normal_ids": [
+        56,
+        57,
+        70
+      ],
+      "wire_distributed_sum_Fz_N": 1.0
+    },
+    {
+      "pad": "right",
+      "probe_axis_xy_mm": [
+        -7.0,
+        4.0
+      ],
+      "weight_N": 0.03,
+      "solver_contact_xy_mm": [
+        -6.593058969904821,
+        3.9999999999999862
+      ],
+      "pressure_centroid_xy_mm": [
+        -6.901961380738378,
+        4.53594995795554
+      ],
+      "centroid_error_mm": 0.6185976534479769,
+      "continuous_sum_Fz_N": 0.0299999913531388,
+      "force_error_N": 8.646861199279599e-09,
+      "point_ids": [
+        10,
+        18,
+        19
+      ],
+      "wire_nonzero_normal_ids": [],
+      "wire_distributed_sum_Fz_N": 0.0
+    },
+    {
+      "pad": "right",
+      "probe_axis_xy_mm": [
+        -7.0,
+        4.0
+      ],
+      "weight_N": 0.3,
+      "solver_contact_xy_mm": [
+        -6.593058969904835,
+        3.9999999999999862
+      ],
+      "pressure_centroid_xy_mm": [
+        -6.9019613807383795,
+        4.53594995795554
+      ],
+      "centroid_error_mm": 0.6185976534479711,
+      "continuous_sum_Fz_N": 0.299999913531388,
+      "force_error_N": 8.646861199279599e-08,
+      "point_ids": [
+        10,
+        18,
+        19
+      ],
+      "wire_nonzero_normal_ids": [
+        10,
+        18,
+        19
+      ],
+      "wire_distributed_sum_Fz_N": 0.4
+    },
+    {
+      "pad": "right",
+      "probe_axis_xy_mm": [
+        -7.0,
+        4.0
+      ],
+      "weight_N": 1.0,
+      "solver_contact_xy_mm": [
+        -6.593058969904835,
+        3.9999999999999862
+      ],
+      "pressure_centroid_xy_mm": [
+        -6.90196138073838,
+        4.535949957955541
+      ],
+      "centroid_error_mm": 0.6185976534479724,
+      "continuous_sum_Fz_N": 0.9999997117712931,
+      "force_error_N": 2.882287069017053e-07,
+      "point_ids": [
+        10,
+        18,
+        19
+      ],
+      "wire_nonzero_normal_ids": [
+        10,
+        18,
+        19
+      ],
+      "wire_distributed_sum_Fz_N": 1.0
+    },
+    {
+      "pad": "right",
+      "probe_axis_xy_mm": [
+        0.0,
+        4.0
+      ],
+      "weight_N": 0.03,
+      "solver_contact_xy_mm": [
+        -1.2021185132657478e-15,
+        3.9999999999999853
+      ],
+      "pressure_centroid_xy_mm": [
+        -0.4730619091624378,
+        4.447487580677571
+      ],
+      "centroid_error_mm": 0.6511779363285336,
+      "continuous_sum_Fz_N": 0.029999999982555852,
+      "force_error_N": 1.744414682147699e-11,
+      "point_ids": [
+        28,
+        36,
+        37
+      ],
+      "wire_nonzero_normal_ids": [],
+      "wire_distributed_sum_Fz_N": 0.0
+    },
+    {
+      "pad": "right",
+      "probe_axis_xy_mm": [
+        0.0,
+        4.0
+      ],
+      "weight_N": 0.3,
+      "solver_contact_xy_mm": [
+        -1.2021185132657478e-15,
+        3.9999999999999853
+      ],
+      "pressure_centroid_xy_mm": [
+        -0.4730619091624378,
+        4.447487580677571
+      ],
+      "centroid_error_mm": 0.6511779363285336,
+      "continuous_sum_Fz_N": 0.2999999998255586,
+      "force_error_N": 1.7444140576472478e-10,
+      "point_ids": [
+        28,
+        36,
+        37
+      ],
+      "wire_nonzero_normal_ids": [
+        36,
+        37
+      ],
+      "wire_distributed_sum_Fz_N": 0.30000000000000004
+    },
+    {
+      "pad": "right",
+      "probe_axis_xy_mm": [
+        0.0,
+        4.0
+      ],
+      "weight_N": 1.0,
+      "solver_contact_xy_mm": [
+        -1.2021185132657478e-15,
+        3.9999999999999853
+      ],
+      "pressure_centroid_xy_mm": [
+        -0.4730619091624378,
+        4.447487580677571
+      ],
+      "centroid_error_mm": 0.6511779363285336,
+      "continuous_sum_Fz_N": 0.9999999994185285,
+      "force_error_N": 5.814715375862534e-10,
+      "point_ids": [
+        28,
+        36,
+        37
+      ],
+      "wire_nonzero_normal_ids": [
+        28,
+        36,
+        37
+      ],
+      "wire_distributed_sum_Fz_N": 0.9
+    },
+    {
+      "pad": "right",
+      "probe_axis_xy_mm": [
+        7.0,
+        4.0
+      ],
+      "weight_N": 0.03,
+      "solver_contact_xy_mm": [
+        6.593058969874802,
+        3.999999999999987
+      ],
+      "pressure_centroid_xy_mm": [
+        6.901961380729696,
+        4.535949957953664
+      ],
+      "centroid_error_mm": 0.618597653457006,
+      "continuous_sum_Fz_N": 0.029999991353813045,
+      "force_error_N": 8.64618695389785e-09,
+      "point_ids": [
+        59,
+        60,
+        66
+      ],
+      "wire_nonzero_normal_ids": [],
+      "wire_distributed_sum_Fz_N": 0.0
+    },
+    {
+      "pad": "right",
+      "probe_axis_xy_mm": [
+        7.0,
+        4.0
+      ],
+      "weight_N": 0.3,
+      "solver_contact_xy_mm": [
+        6.593058969874802,
+        3.999999999999987
+      ],
+      "pressure_centroid_xy_mm": [
+        6.901961380729696,
+        4.535949957953664
+      ],
+      "centroid_error_mm": 0.618597653457006,
+      "continuous_sum_Fz_N": 0.2999999135381306,
+      "force_error_N": 8.646186938632283e-08,
+      "point_ids": [
+        59,
+        60,
+        66
+      ],
+      "wire_nonzero_normal_ids": [
+        59,
+        60,
+        66
+      ],
+      "wire_distributed_sum_Fz_N": 0.4
+    },
+    {
+      "pad": "right",
+      "probe_axis_xy_mm": [
+        7.0,
+        4.0
+      ],
+      "weight_N": 1.0,
+      "solver_contact_xy_mm": [
+        6.593058969874802,
+        3.999999999999987
+      ],
+      "pressure_centroid_xy_mm": [
+        6.901961380729696,
+        4.535949957953664
+      ],
+      "centroid_error_mm": 0.618597653457006,
+      "continuous_sum_Fz_N": 0.9999997117937686,
+      "force_error_N": 2.882062314357725e-07,
+      "point_ids": [
+        59,
+        60,
+        66
+      ],
+      "wire_nonzero_normal_ids": [
+        59,
+        60,
+        66
+      ],
+      "wire_distributed_sum_Fz_N": 1.0
+    },
+    {
+      "pad": "right",
+      "probe_axis_xy_mm": [
+        -7.0,
+        14.4
+      ],
+      "weight_N": 0.03,
+      "solver_contact_xy_mm": [
+        -6.593058969868419,
+        14.399999999999983
+      ],
+      "pressure_centroid_xy_mm": [
+        -6.415467529793425,
+        13.882851437345881
+      ],
+      "centroid_error_mm": 0.5467918758020403,
+      "continuous_sum_Fz_N": 0.029999991353956056,
+      "force_error_N": 8.64604394329449e-09,
+      "point_ids": [
+        12,
+        21,
+        30
+      ],
+      "wire_nonzero_normal_ids": [],
+      "wire_distributed_sum_Fz_N": 0.0
+    },
+    {
+      "pad": "right",
+      "probe_axis_xy_mm": [
+        -7.0,
+        14.4
+      ],
+      "weight_N": 0.3,
+      "solver_contact_xy_mm": [
+        -6.593058969868419,
+        14.399999999999983
+      ],
+      "pressure_centroid_xy_mm": [
+        -6.415467529793424,
+        13.88285143734588
+      ],
+      "centroid_error_mm": 0.5467918758020422,
+      "continuous_sum_Fz_N": 0.29999991353956057,
+      "force_error_N": 8.646043941906711e-08,
+      "point_ids": [
+        12,
+        21,
+        30
+      ],
+      "wire_nonzero_normal_ids": [
+        21
+      ],
+      "wire_distributed_sum_Fz_N": 0.3
+    },
+    {
+      "pad": "right",
+      "probe_axis_xy_mm": [
+        -7.0,
+        14.4
+      ],
+      "weight_N": 1.0,
+      "solver_contact_xy_mm": [
+        -6.593058969868419,
+        14.399999999999983
+      ],
+      "pressure_centroid_xy_mm": [
+        -6.415467529793425,
+        13.882851437345881
+      ],
+      "centroid_error_mm": 0.5467918758020403,
+      "continuous_sum_Fz_N": 0.9999997117985353,
+      "force_error_N": 2.882014646932163e-07,
+      "point_ids": [
+        12,
+        21,
+        30
+      ],
+      "wire_nonzero_normal_ids": [
+        12,
+        21,
+        30
+      ],
+      "wire_distributed_sum_Fz_N": 1.1
+    },
+    {
+      "pad": "right",
+      "probe_axis_xy_mm": [
+        0.0,
+        14.4
+      ],
+      "weight_N": 0.03,
+      "solver_contact_xy_mm": [
+        -1.202118513265748e-15,
+        14.399999999999983
+      ],
+      "pressure_centroid_xy_mm": [
+        -3.11407502081116e-16,
+        13.828342188298858
+      ],
+      "centroid_error_mm": 0.5716578117011242,
+      "continuous_sum_Fz_N": 0.029999999982555856,
+      "force_error_N": 1.744414335203004e-11,
+      "point_ids": [
+        30,
+        39,
+        48
+      ],
+      "wire_nonzero_normal_ids": [],
+      "wire_distributed_sum_Fz_N": 0.0
+    },
+    {
+      "pad": "right",
+      "probe_axis_xy_mm": [
+        0.0,
+        14.4
+      ],
+      "weight_N": 0.3,
+      "solver_contact_xy_mm": [
+        -1.202118513265748e-15,
+        14.399999999999983
+      ],
+      "pressure_centroid_xy_mm": [
+        -3.3851255639325363e-16,
+        13.828342188298858
+      ],
+      "centroid_error_mm": 0.5716578117011242,
+      "continuous_sum_Fz_N": 0.2999999998255585,
+      "force_error_N": 1.74441461275876e-10,
+      "point_ids": [
+        30,
+        39,
+        48
+      ],
+      "wire_nonzero_normal_ids": [
+        39
+      ],
+      "wire_distributed_sum_Fz_N": 0.3
+    },
+    {
+      "pad": "right",
+      "probe_axis_xy_mm": [
+        0.0,
+        14.4
+      ],
+      "weight_N": 1.0,
+      "solver_contact_xy_mm": [
+        -1.202118513265748e-15,
+        14.399999999999983
+      ],
+      "pressure_centroid_xy_mm": [
+        -3.11407502081116e-16,
+        13.828342188298858
+      ],
+      "centroid_error_mm": 0.5716578117011242,
+      "continuous_sum_Fz_N": 0.9999999994185287,
+      "force_error_N": 5.814713155416484e-10,
+      "point_ids": [
+        30,
+        39,
+        48
+      ],
+      "wire_nonzero_normal_ids": [
+        30,
+        39,
+        48
+      ],
+      "wire_distributed_sum_Fz_N": 1.1
+    },
+    {
+      "pad": "right",
+      "probe_axis_xy_mm": [
+        7.0,
+        14.4
+      ],
+      "weight_N": 0.03,
+      "solver_contact_xy_mm": [
+        6.593058969977636,
+        14.399999999999983
+      ],
+      "pressure_centroid_xy_mm": [
+        6.41546752982651,
+        13.882851437353503
+      ],
+      "centroid_error_mm": 0.5467918758195576,
+      "continuous_sum_Fz_N": 0.029999991351503233,
+      "force_error_N": 8.648496765961688e-09,
+      "point_ids": [
+        48,
+        54,
+        68
+      ],
+      "wire_nonzero_normal_ids": [],
+      "wire_distributed_sum_Fz_N": 0.0
+    },
+    {
+      "pad": "right",
+      "probe_axis_xy_mm": [
+        7.0,
+        14.4
+      ],
+      "weight_N": 0.3,
+      "solver_contact_xy_mm": [
+        6.593058969977636,
+        14.399999999999983
+      ],
+      "pressure_centroid_xy_mm": [
+        6.415467529826511,
+        13.882851437353505
+      ],
+      "centroid_error_mm": 0.5467918758195556,
+      "continuous_sum_Fz_N": 0.2999999135150323,
+      "force_error_N": 8.648496768737246e-08,
+      "point_ids": [
+        48,
+        54,
+        68
+      ],
+      "wire_nonzero_normal_ids": [
+        54
+      ],
+      "wire_distributed_sum_Fz_N": 0.3
+    },
+    {
+      "pad": "right",
+      "probe_axis_xy_mm": [
+        7.0,
+        14.4
+      ],
+      "weight_N": 1.0,
+      "solver_contact_xy_mm": [
+        6.593058969977636,
+        14.399999999999983
+      ],
+      "pressure_centroid_xy_mm": [
+        6.41546752982651,
+        13.882851437353503
+      ],
+      "centroid_error_mm": 0.5467918758195576,
+      "continuous_sum_Fz_N": 0.9999997117167742,
+      "force_error_N": 2.8828322584661947e-07,
+      "point_ids": [
+        48,
+        54,
+        68
+      ],
+      "wire_nonzero_normal_ids": [
+        48,
+        54,
+        68
+      ],
+      "wire_distributed_sum_Fz_N": 1.1
+    },
+    {
+      "pad": "right",
+      "probe_axis_xy_mm": [
+        -7.0,
+        24.8
+      ],
+      "weight_N": 0.03,
+      "solver_contact_xy_mm": [
+        -6.5930589698787445,
+        24.799999999999983
+      ],
+      "pressure_centroid_xy_mm": [
+        -6.881710884342564,
+        24.466351661555304
+      ],
+      "centroid_error_mm": 0.4411815289317117,
+      "continuous_sum_Fz_N": 0.029999991353724033,
+      "force_error_N": 8.646275966028849e-09,
+      "point_ids": [
+        14,
+        23,
+        24
+      ],
+      "wire_nonzero_normal_ids": [],
+      "wire_distributed_sum_Fz_N": 0.0
+    },
+    {
+      "pad": "right",
+      "probe_axis_xy_mm": [
+        -7.0,
+        24.8
+      ],
+      "weight_N": 0.3,
+      "solver_contact_xy_mm": [
+        -6.5930589698787445,
+        24.799999999999983
+      ],
+      "pressure_centroid_xy_mm": [
+        -6.881710884342564,
+        24.466351661555304
+      ],
+      "centroid_error_mm": 0.4411815289317117,
+      "continuous_sum_Fz_N": 0.29999991353724037,
+      "force_error_N": 8.646275961865513e-08,
+      "point_ids": [
+        14,
+        23,
+        24
+      ],
+      "wire_nonzero_normal_ids": [
+        14,
+        23,
+        24
+      ],
+      "wire_distributed_sum_Fz_N": 0.30000000000000004
+    },
+    {
+      "pad": "right",
+      "probe_axis_xy_mm": [
+        -7.0,
+        24.8
+      ],
+      "weight_N": 1.0,
+      "solver_contact_xy_mm": [
+        -6.5930589698787445,
+        24.799999999999983
+      ],
+      "pressure_centroid_xy_mm": [
+        -6.881710884342564,
+        24.466351661555304
+      ],
+      "centroid_error_mm": 0.4411815289317117,
+      "continuous_sum_Fz_N": 0.9999997117908014,
+      "force_error_N": 2.882091986178281e-07,
+      "point_ids": [
+        14,
+        23,
+        24
+      ],
+      "wire_nonzero_normal_ids": [
+        14,
+        23,
+        24
+      ],
+      "wire_distributed_sum_Fz_N": 1.0
+    },
+    {
+      "pad": "right",
+      "probe_axis_xy_mm": [
+        0.0,
+        24.8
+      ],
+      "weight_N": 0.03,
+      "solver_contact_xy_mm": [
+        -2.8957694128894655e-14,
+        24.799999999999976
+      ],
+      "pressure_centroid_xy_mm": [
+        -0.46385651127688166,
+        25.223432049220392
+      ],
+      "centroid_error_mm": 0.628058566823934,
+      "continuous_sum_Fz_N": 0.02999999998255586,
+      "force_error_N": 1.7444139882583087e-11,
+      "point_ids": [
+        33,
+        41,
+        42
+      ],
+      "wire_nonzero_normal_ids": [],
+      "wire_distributed_sum_Fz_N": 0.0
+    },
+    {
+      "pad": "right",
+      "probe_axis_xy_mm": [
+        0.0,
+        24.8
+      ],
+      "weight_N": 0.3,
+      "solver_contact_xy_mm": [
+        -2.8957694128894655e-14,
+        24.799999999999976
+      ],
+      "pressure_centroid_xy_mm": [
+        -0.46385651127688166,
+        25.223432049220392
+      ],
+      "centroid_error_mm": 0.628058566823934,
+      "continuous_sum_Fz_N": 0.2999999998255586,
+      "force_error_N": 1.7444140576472478e-10,
+      "point_ids": [
+        33,
+        41,
+        42
+      ],
+      "wire_nonzero_normal_ids": [
+        41,
+        42
+      ],
+      "wire_distributed_sum_Fz_N": 0.2
+    },
+    {
+      "pad": "right",
+      "probe_axis_xy_mm": [
+        0.0,
+        24.8
+      ],
+      "weight_N": 1.0,
+      "solver_contact_xy_mm": [
+        -2.8957694128894655e-14,
+        24.799999999999976
+      ],
+      "pressure_centroid_xy_mm": [
+        -0.46385651127688154,
+        25.22343204922039
+      ],
+      "centroid_error_mm": 0.6280585668239315,
+      "continuous_sum_Fz_N": 0.9999999994185288,
+      "force_error_N": 5.81471204519346e-10,
+      "point_ids": [
+        33,
+        41,
+        42
+      ],
+      "wire_nonzero_normal_ids": [
+        33,
+        41,
+        42
+      ],
+      "wire_distributed_sum_Fz_N": 1.0
+    },
+    {
+      "pad": "right",
+      "probe_axis_xy_mm": [
+        7.0,
+        24.8
+      ],
+      "weight_N": 0.03,
+      "solver_contact_xy_mm": [
+        6.593058969904833,
+        24.79999999999998
+      ],
+      "pressure_centroid_xy_mm": [
+        6.881710884348954,
+        24.466351661551126
+      ],
+      "centroid_error_mm": 0.4411815289219808,
+      "continuous_sum_Fz_N": 0.029999991353138335,
+      "force_error_N": 8.64686166418549e-09,
+      "point_ids": [
+        56,
+        57,
+        70
+      ],
+      "wire_nonzero_normal_ids": [],
+      "wire_distributed_sum_Fz_N": 0.0
+    },
+    {
+      "pad": "right",
+      "probe_axis_xy_mm": [
+        7.0,
+        24.8
+      ],
+      "weight_N": 0.3,
+      "solver_contact_xy_mm": [
+        6.593058969904833,
+        24.79999999999998
+      ],
+      "pressure_centroid_xy_mm": [
+        6.881710884348955,
+        24.46635166155113
+      ],
+      "centroid_error_mm": 0.44118152892197876,
+      "continuous_sum_Fz_N": 0.29999991353138344,
+      "force_error_N": 8.646861654471039e-08,
+      "point_ids": [
+        56,
+        57,
+        70
+      ],
+      "wire_nonzero_normal_ids": [
+        56,
+        57,
+        70
+      ],
+      "wire_distributed_sum_Fz_N": 0.30000000000000004
+    },
+    {
+      "pad": "right",
+      "probe_axis_xy_mm": [
+        7.0,
+        24.8
+      ],
+      "weight_N": 1.0,
+      "solver_contact_xy_mm": [
+        6.5930589699048054,
+        24.799999999999972
+      ],
+      "pressure_centroid_xy_mm": [
+        6.881710884348949,
+        24.46635166155112
+      ],
+      "centroid_error_mm": 0.44118152892199536,
+      "continuous_sum_Fz_N": 0.999999711771278,
+      "force_error_N": 2.8822872200073846e-07,
+      "point_ids": [
+        56,
+        57,
+        70
+      ],
+      "wire_nonzero_normal_ids": [
+        56,
+        57,
+        70
+      ],
+      "wire_distributed_sum_Fz_N": 1.0
+    }
+  ]
+}
