@@ -1,0 +1,71 @@
+{
+  "scope": "simulated native wrist depth at the first assigned reset in each task",
+  "distance": "camera-axis meters; axial range mask; no physical sensor accuracy estimate",
+  "mujoco": "3.17.0",
+  "tasks": {
+    "warm_transfer": {
+      "seed": 2026130100,
+      "sim_s": 0.25000000000000017,
+      "rays": 1092,
+      "valid_ray_pairs": 860,
+      "mask_mismatches": 0,
+      "native_valid_pixel_fraction": 0.7847140330188679,
+      "fx_px": 446.80277216952453,
+      "fy_px": 432.9714625314394,
+      "abs_error_mm": {
+        "median": 0.0004137909002527307,
+        "p95": 0.0010081686523374933,
+        "p99": 0.001134231036663824,
+        "max": 0.004500736938056749
+      }
+    },
+    "can_transfer": {
+      "seed": 2026130400,
+      "sim_s": 0.25000000000000017,
+      "rays": 1092,
+      "valid_ray_pairs": 854,
+      "mask_mismatches": 0,
+      "native_valid_pixel_fraction": 0.7792108883647799,
+      "fx_px": 446.80277216952453,
+      "fy_px": 432.9714625314394,
+      "abs_error_mm": {
+        "median": 0.0004089779834237639,
+        "p95": 0.0010023828644817319,
+        "p99": 0.0011274078714468283,
+        "max": 0.0011943173510997607
+      }
+    },
+    "thermal_window": {
+      "seed": 2026130200,
+      "sim_s": 0.25000000000000017,
+      "rays": 1092,
+      "valid_ray_pairs": 243,
+      "mask_mismatches": 0,
+      "native_valid_pixel_fraction": 0.2349032036163522,
+      "fx_px": 446.80277216952453,
+      "fy_px": 432.9714625314394,
+      "abs_error_mm": {
+        "median": 0.0002580964228449112,
+        "p95": 0.0008764790801640825,
+        "p99": 0.0012833879548901335,
+        "max": 0.008729149252401092
+      }
+    },
+    "dropper": {
+      "seed": 2026130300,
+      "sim_s": 0.25000000000000017,
+      "rays": 1092,
+      "valid_ray_pairs": 308,
+      "mask_mismatches": 0,
+      "native_valid_pixel_fraction": 0.27661654874213837,
+      "fx_px": 446.80277216952453,
+      "fy_px": 432.9714625314394,
+      "abs_error_mm": {
+        "median": 0.0003259463039750887,
+        "p95": 0.0012595271496815266,
+        "p99": 0.001597319361694716,
+        "max": 0.011223828992434903
+      }
+    }
+  }
+}

@@ -12,6 +12,9 @@ from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
 
+import numpy as np
+from PIL import Image
+
 from observation_exposure import exposure
 from paired_results import contrast
 from summarize_astra_study import episode, per_call
@@ -29,6 +32,29 @@ def write_csv(path, rows):
     if not rows: return
     with path.open("w",newline="") as f:
         w=csv.DictWriter(f,fieldnames=list(rows[0]));w.writeheader();w.writerows(rows)
+
+
+def latest_coverage(fresh, image_files, case):
+    # None means this request did not carry a new-slot sample from that sensor.
+    fields = {"latest_depth_valid_pixel_fraction": None}
+    if "depth" in fresh:
+        sample = fresh["depth"]
+        with Image.open(case/image_files[sample["attachment"]-1]) as image:
+            if "tile_px" in sample:
+                x,y,w,h = sample["tile_px"]
+                image = image.crop((x,y,x+w,y+h))
+            pixels = np.asarray(image.convert("RGB"))
+        fields["latest_depth_valid_pixel_fraction"] = float(np.any(pixels != sample["invalid_rgb"], axis=2).mean())
+    for side in ("left","right"):
+        sample = fresh.get("touch_"+side)
+        active = None
+        if sample is not None:
+            if "nonzero_index_Fx_Fy_Fz_N" in sample:
+                active = len(sample["nonzero_index_Fx_Fy_Fz_N"])
+            else:
+                active = sum(any(xyz) for xyz in sample["xyz_N"])
+        fields["latest_touch_"+side+"_active_points"] = active
+    return fields
 
 
 def collect(source, out, timestamp):
@@ -55,6 +81,7 @@ def collect(source, out, timestamp):
                 execution_error=result.get("error",""),fresh=" ".join(fresh),retained=" ".join(sorted(history)),
                 **{key:json.dumps(value,separators=(",",":")) for key,value in delivered.items()},
                 fresh_times_s=json.dumps({k:v["t_s"] for k,v in fresh.items()},separators=(",",":")),
+                **latest_coverage(fresh,attempt["image_files"],case),
                 attached_images=len(attempt["image_files"]),returned_channels=" ".join(result.get("sensors",{})),
                 local_heat_checks=sampling.get("frames_checked"),trigger_reason=sampling.get("reason"),
                 observed_roi_C=heat.get("cup_surface_roi_median_C"),submitted_utc=attempt.get("submitted_utc"),
