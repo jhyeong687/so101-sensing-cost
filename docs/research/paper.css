@@ -1,0 +1,36 @@
+.paper {max-width:1060px}
+.paper-title {padding:clamp(52px,8vw,122px) 0 clamp(35px,5vw,74px)}
+.paper-title h1 {font-weight:740;letter-spacing:-.071em;font-size:clamp(32px,6.5vw,84px);line-height:1.04}
+.paper-subtitle {margin-top:22px;font-size:clamp(16px,2.4vw,24px);line-height:1.5;color:var(--muted)}
+.paper-actions {display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.paper-section {padding:clamp(26px,4vw,58px) 0;border-top:1px solid var(--line)}
+.paper-section h2 {font-size:clamp(24px,3.7vw,46px);line-height:1.2;letter-spacing:-.06em;margin-bottom:16px}
+.paper-section h3 {font-size:clamp(16px,2vw,24px);margin:20px 0 8px}
+.paper-section p {max-width:82ch;font-size:16px;line-height:1.75;color:var(--muted);margin:0 0 13px}
+.paper-section p strong {color:var(--ink)}
+.paper-section a {color:#cbeca5;text-decoration:underline;text-underline-offset:3px}
+.paper-section .paper-goal,.paper-section .study-findings {border-left:2px solid var(--lime);padding-left:14px;color:var(--ink)}
+.paper-columns {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 30px;margin-bottom:12px}
+.paper-table {max-width:100%;overflow:auto;margin-top:10px}
+.paper-table table {width:100%;border-collapse:collapse;white-space:nowrap;font-variant-numeric:tabular-nums}
+.paper-table caption {caption-side:top;text-align:left;color:var(--muted);font-size:13px;margin-bottom:9px}
+.paper-table th,.paper-table td {padding:9px 13px;border-bottom:1px solid var(--line);text-align:left;font-size:14px}
+.paper-table thead {background:#1b241a;color:#dbedcd}
+.paper-table tbody tr:nth-child(even) {background:#171d17}
+.paper-links {padding-left:20px;line-height:1.9}
+.paper [hidden] {display:none}
+@media(max-width:640px) {
+  .paper-title h1 br {display:none}
+  .paper-columns {grid-template-columns:1fr;gap:3px}
+  .paper-section p {font-size:15px}
+}
+
+.paper-chart {margin:28px 0 18px;padding:14px 0;border-block:1px solid var(--line)}
+.paper-chart figcaption {display:flex;justify-content:space-between;gap:10px;font-weight:620;margin-bottom:10px}
+.paper-chart figcaption span {font:12px var(--mono);color:var(--muted)}
+.paper-bar {display:grid;grid-template-columns:minmax(85px,.72fr) minmax(46px,2fr) auto;align-items:center;gap:10px;font-size:13px}
+.paper-bar meter {width:100%;height:13px}
+.paper-bar meter::-webkit-meter-bar {border:0;border-radius:0;background:#222a23}
+.paper-bar meter::-webkit-meter-optimum-value {background:var(--lime)}
+.paper-bar meter::-moz-meter-bar {background:var(--lime)}
+.paper-bar b {font:600 13px var(--mono)}

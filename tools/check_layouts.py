@@ -9,7 +9,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "environment"))
 from kinematics import solve_ik
-from pilot import EpisodeKey, SPACING, VISIBILITY, mission, reset, terminal_grade
+from pilot import EpisodeKey, SPACING, VISIBILITY, mission, reset, terminal_grade, projected_box_overlaps_rect
 from sensors import ThermalCamera
 
 MASK = np.array([1, 1, 1, 0, 0, 0], np.uint8)
@@ -81,6 +81,12 @@ def grader_controls(key):
 
 
 def main():
+    # A turned box outside the tray corner has intersecting bounding rectangles
+    # without intersecting the tray itself. Both sides of the edge are tested.
+    tray_inner = np.ones(2)
+    projected_half_axes = .2 / np.sqrt(2) * np.array([[1, -1, 0], [1, 1, 0]])
+    assert not projected_box_overlaps_rect(np.array([1.17, 1.17]), projected_half_axes, tray_inner)
+    assert projected_box_overlaps_rect(np.array([1.12, 1.12]), projected_half_axes, tray_inner)
     layouts = rgb_diagnostic = 0
     min_pixels, min_gap = 768, np.inf
     warm_slots = set()

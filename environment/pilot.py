@@ -86,6 +86,16 @@ def cylinder_extent(radius, halfheight, axis):
     return radius * np.sqrt(np.maximum(0., 1. - u*u)) + halfheight * np.abs(u)
 
 
+def projected_box_overlaps_rect(center, half_axes, inner):
+    """Exact positive-area overlap of a projected oriented box and tray interior."""
+    # An orthographic box projection is a centrally symmetric polygon generated
+    # by the three projected half-axes. Test normals of its edges and the tray edges.
+    normals = np.column_stack((-half_axes[1], half_axes[0]))
+    normals = np.concatenate((np.eye(2), normals[np.linalg.norm(normals, axis=1) > 1e-12]))
+    span = np.abs(normals) @ inner + np.abs(normals @ half_axes).sum(axis=1)
+    return bool(np.all(np.abs(normals @ center) < span))
+
+
 def cylinder_overlaps_rect(center, axis, radius, half, inner):
     """Convex 2D intersection of a projected finite cylinder and a tray rectangle."""
     center = np.asarray(center)[:2]
@@ -157,6 +167,7 @@ def terminal_grade(model, data, task, dwell_s=.5):
     target_dof = model.jnt_dofadr[model.body(task.warm_body).jntadr[0]]
     for _ in range(int(np.ceil(dwell_s / model.opt.timestep))):
         mujoco.mj_step(model, probe)
+        mujoco.mj_forward(model, probe)
         R = probe.geom_xmat[tray].reshape(3, 3)
         def footprint(g):
             rot = R.T @ probe.geom_xmat[g].reshape(3, 3)
@@ -168,15 +179,17 @@ def terminal_grade(model, data, task, dwell_s=.5):
             else:
                 center = R.T @ (probe.geom_xpos[g] - probe.geom_xpos[tray])
                 extent = (np.abs(rot) @ model.geom_size[g])[:2]
-            return center[:2], extent, axis
-        center, extent, _ = footprint(target)
+            return center[:2], extent, rot
+        center, extent, target_rot = footprint(target)
         if np.any(abs(center) + extent > inner):
             return False, "target_outside"
-        center, extent, axis = footprint(distractor)
-        overlaps = np.all(abs(center) - extent < inner)
-        if overlaps and (not cylinder or cylinder_overlaps_rect(center, axis, r, half, inner)):
-            return False, "distractor_overlaps_tray"
-        if probe.geom_xmat[target, 8] < np.cos(np.radians(10)):
+        center, extent, rot = footprint(distractor)
+        if np.all(abs(center) - extent < inner):
+            overlaps = (cylinder_overlaps_rect(center, rot[:, 2], r, half, inner) if cylinder else
+                        projected_box_overlaps_rect(center, rot[:2] * model.geom_size[distractor], inner))
+            if overlaps:
+                return False, "distractor_overlaps_tray"
+        if target_rot[2, 2] < np.cos(np.radians(10)):
             return False, "tilted"
         contacts = [(int(c.geom1), int(c.geom2)) for c in probe.contact
                     if c.dist <= .0005 and (c.geom1 in target_geoms or c.geom2 in target_geoms)]

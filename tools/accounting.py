@@ -18,8 +18,16 @@ def estimate_call(usage, rates):
     input_tokens, cached, output = counts
     if cached > input_tokens:
         raise ValueError("Cached input exceeds input")
-    quantities = (input_tokens - cached, cached, output)
-    prices = [Decimal(str(rates[k])) for k in ("input", "cached_input", "output")]
+    write = usage.get("cache_write_input", 0 if "cache_write" not in rates else None)
+    if write is None:
+        return None
+    if type(write) is not int or write < 0 or cached + write > input_tokens:
+        raise ValueError("Cache reads and writes must be disjoint subsets of input")
+    if write and "cache_write" not in rates:
+        return None
+    quantities = (input_tokens - cached - write, cached, write, output)
+    prices = [Decimal(str(rate)) for rate in (rates["input"], rates["cached_input"],
+                                               rates.get("cache_write", 0), rates["output"])]
     if any(not p.is_finite() or p < 0 for p in prices):
         raise ValueError("Invalid USD rate")
     return sum(n * p for n, p in zip(quantities, prices)) / 1_000_000

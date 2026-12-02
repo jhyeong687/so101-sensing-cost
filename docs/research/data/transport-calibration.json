@@ -1,0 +1,127 @@
+{
+  "scope": "privileged actuator sanity check; independent calibration scenes",
+  "completed": 12,
+  "success": 12,
+  "episodes": [
+    {
+      "seed": 2026120250,
+      "visibility": "labelled",
+      "spacing": "open",
+      "success": true,
+      "reason": "success",
+      "lift_mm": 42.923476252424386,
+      "max_tcp_error_mm": 1.91,
+      "distractor_net_displacement_mm": 3.0046345933026305e-07
+    },
+    {
+      "seed": 2026120251,
+      "visibility": "labelled",
+      "spacing": "open",
+      "success": true,
+      "reason": "success",
+      "lift_mm": 43.03948344764161,
+      "max_tcp_error_mm": 2.4699999999999998,
+      "distractor_net_displacement_mm": 4.115175635789261e-07
+    },
+    {
+      "seed": 2026120252,
+      "visibility": "labelled",
+      "spacing": "open",
+      "success": true,
+      "reason": "success",
+      "lift_mm": 43.10981136459879,
+      "max_tcp_error_mm": 2.4699999999999998,
+      "distractor_net_displacement_mm": 4.063451361324395e-07
+    },
+    {
+      "seed": 2026120253,
+      "visibility": "labelled",
+      "spacing": "close",
+      "success": true,
+      "reason": "success",
+      "lift_mm": 43.13853765266547,
+      "max_tcp_error_mm": 2.48,
+      "distractor_net_displacement_mm": 3.932029657356367e-07
+    },
+    {
+      "seed": 2026120254,
+      "visibility": "labelled",
+      "spacing": "close",
+      "success": true,
+      "reason": "success",
+      "lift_mm": 42.91199048262337,
+      "max_tcp_error_mm": 1.88,
+      "distractor_net_displacement_mm": 3.7156369156154676e-07
+    },
+    {
+      "seed": 2026120255,
+      "visibility": "labelled",
+      "spacing": "close",
+      "success": true,
+      "reason": "success",
+      "lift_mm": 43.16660932289587,
+      "max_tcp_error_mm": 2.5,
+      "distractor_net_displacement_mm": 4.0319200571654145e-07
+    },
+    {
+      "seed": 2026120256,
+      "visibility": "thermal_only",
+      "spacing": "open",
+      "success": true,
+      "reason": "success",
+      "lift_mm": 43.03756086977199,
+      "max_tcp_error_mm": 2.4699999999999998,
+      "distractor_net_displacement_mm": 4.1590080125014953e-07
+    },
+    {
+      "seed": 2026120257,
+      "visibility": "thermal_only",
+      "spacing": "open",
+      "success": true,
+      "reason": "success",
+      "lift_mm": 43.05901469228893,
+      "max_tcp_error_mm": 2.4699999999999998,
+      "distractor_net_displacement_mm": 4.1435821013411573e-07
+    },
+    {
+      "seed": 2026120258,
+      "visibility": "thermal_only",
+      "spacing": "open",
+      "success": true,
+      "reason": "success",
+      "lift_mm": 42.9513146067393,
+      "max_tcp_error_mm": 2.11,
+      "distractor_net_displacement_mm": 3.8561130090840633e-07
+    },
+    {
+      "seed": 2026120259,
+      "visibility": "thermal_only",
+      "spacing": "close",
+      "success": true,
+      "reason": "success",
+      "lift_mm": 43.19096409444542,
+      "max_tcp_error_mm": 2.52,
+      "distractor_net_displacement_mm": 3.9850404427199947e-07
+    },
+    {
+      "seed": 2026120260,
+      "visibility": "thermal_only",
+      "spacing": "close",
+      "success": true,
+      "reason": "success",
+      "lift_mm": 42.9067742952783,
+      "max_tcp_error_mm": 1.9,
+      "distractor_net_displacement_mm": 3.7549361674860457e-07
+    },
+    {
+      "seed": 2026120261,
+      "visibility": "thermal_only",
+      "spacing": "close",
+      "success": true,
+      "reason": "success",
+      "lift_mm": 42.92507221615296,
+      "max_tcp_error_mm": 1.9300000000000002,
+      "distractor_net_displacement_mm": 3.6686681217167836e-07
+    }
+  ]
+}
