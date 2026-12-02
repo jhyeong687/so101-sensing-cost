@@ -24,6 +24,7 @@ from pilot import EpisodeKey, SPACING, VISIBILITY
 from lab_tasks import PULSE_PROFILES
 from pilot_console import Bench
 from skillbook import ACTIONS, OBSERVATIONS, Skillbook
+from tilt_skill import BoundedTiltSkillbook
 
 MODEL = "gpt-6.2-astra"
 EFFORT = "xhigh"
@@ -174,7 +175,7 @@ def prompt_payload(greeting, history, current, atlas_folder=None, history_media=
 
 
 class Astra:
-    def __init__(self, directory, timeout, task="warm_transfer", heat_timing="event", select_heat_detail=False):
+    def __init__(self, directory, timeout, task="warm_transfer", heat_timing="event", select_heat_detail=False, allow_tilt_range=False):
         self.directory = directory
         self.timeout = timeout or None
         schema = directory / "schema.json"
@@ -198,6 +199,8 @@ class Astra:
             instructions_text += ("The fixed tray center is (0.205, -0.076) m with top surface z=-0.00363 m. "
                                   + dimensions + "Their poses, identity and temperatures vary. "
                                   "Do not push the other container with the gripper.\n")
+        if allow_tilt_range:
+            properties["tilt_range_deg"]={"type":["array","null"],"items":{"type":"number"}}
         write_json(schema, {**SCHEMA, "properties": properties, "required": list(properties)})
         instructions.write_text(instructions_text)
         # Use the user's existing subscription and a separate, stateless session per decision.
@@ -275,7 +278,7 @@ class Astra:
         return audit
 
 
-def simulate(key, condition, folder, agent, call_limit, history_turns, image_mode, heat_timing="event", history_media="replay", select_heat_detail=False, sparse_touch=False):
+def simulate(key, condition, folder, agent, call_limit, history_turns, image_mode, heat_timing="event", history_media="replay", select_heat_detail=False, sparse_touch=False, allow_tilt_range=False):
     folder.mkdir()
     captures = folder / "observations"
     captures.mkdir()
@@ -284,7 +287,7 @@ def simulate(key, condition, folder, agent, call_limit, history_turns, image_mod
         atlases.mkdir()
     task = getattr(key, "task", None)
     bench = Bench(key, captures, task=task, thermal_profile=getattr(key, "fixture_profile", getattr(key, "thermal_profile", "warming")))
-    book = Skillbook(bench, condition, task, heat_timing, select_heat_detail)
+    book = (BoundedTiltSkillbook if allow_tilt_range else Skillbook)(bench, condition, task, heat_timing, select_heat_detail)
     outcome = {"outcome": "timeout", "reason": "call_limit"}
     try:
         greeting = book.greeting()
@@ -400,6 +403,7 @@ def main():
     parser.add_argument("--history-turns", type=int, default=5)
     parser.add_argument("--history-media", choices=("replay", "latest", "last_seen"), default="replay",
                         help="Replay past packets, only their timestamps, or the most recent sample per channel across the history window")
+    parser.add_argument("--allow-tilt-range",action="store_true",help="Expose an optional local IK interval chosen by the model")
     parser.add_argument("--sparse-touch", action="store_true", help="Losslessly omit all-zero taxels from each transmitted force array")
     parser.add_argument("--engineering", action="store_true", help="Exclude seen seeds from the held-out study")
     parser.add_argument("--resume", action="store_true", help="Continue at the next previously unstarted episode")
@@ -460,11 +464,13 @@ def main():
         "runner_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
         "plan": plan_rows,
     }
+    if args.allow_tilt_range:
+        manifest["allow_tilt_range"] = True
     if args.sparse_touch:
         manifest["sparse_touch"] = True
     with (folder / "run.lock").open("a") as lock, tempfile.TemporaryDirectory(prefix="astra-controller-") as work:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        agent = Astra(Path(work), args.decision_timeout, args.task, args.heat_timing, args.select_heat_detail)
+        agent = Astra(Path(work), args.decision_timeout, args.task, args.heat_timing, args.select_heat_detail,args.allow_tilt_range)
         manifest_path = folder / "manifest.json"
         if args.resume:
             existing = json.loads(manifest_path.read_text())
@@ -485,7 +491,7 @@ def main():
                     parser.error(f"{case.name} has a partial ledger. Retain it before any new attempt.")
                 continue
             result = simulate(key, condition, case, agent, args.call_limit, args.history_turns, args.image_mode,
-                              args.heat_timing, args.history_media, args.select_heat_detail, args.sparse_touch)
+                              args.heat_timing, args.history_media, args.select_heat_detail, args.sparse_touch,args.allow_tilt_range)
             if result["outcome"] == "infrastructure_error":
                 print("Stopped before subsequent episodes. Inspect the failed turn's log.", flush=True)
                 return 2
