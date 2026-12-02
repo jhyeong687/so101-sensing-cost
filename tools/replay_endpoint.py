@@ -60,7 +60,10 @@ def check(case, recorder=None):
                 detail=dict(release_s=bench.lab.released,landed_s=bench.lab.landed,
                             button_travel_mm=bench.lab.travel_mm,post_landing_rgb_available=received_rgb_after_landing)
             elif lab=="thermal_window":
-                detail=dict(true_first_crossing_s=bench.lab.first_crossing_s,first_wet_s=bench.lab.first_wet_s,
+                crossed, wet = bench.lab.first_crossing_s, bench.lab.first_wet_s
+                detail=dict(true_first_crossing_s=crossed, first_wet_s=wet,
+                            crossing_to_first_wet_s=wet-crossed if wet is not None and crossed is not None else None,
+                            simulated_surface_C_at_first_wet=bench.lab.celsius(wet) if wet is not None else None,
                             longest_dip_s=bench.lab.longest_dip_s)
             else:
                 detail=dict(target_center_m=bench.data.body(bench.mission.warm_body).xpos.tolist(),

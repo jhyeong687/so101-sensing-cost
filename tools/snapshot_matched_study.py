@@ -6,6 +6,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 import zipfile
 from collections import Counter
 from datetime import datetime, timezone
@@ -90,23 +91,50 @@ def collect(source, out, timestamp):
     return info
 
 
-def main():
-    p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--runs",type=Path,default=ROOT/"runs/wait-study")
-    p.add_argument("--out",type=Path,default=ROOT/"experiments/2026-12-02/data")
-    args=p.parse_args(); args.out.mkdir(parents=True,exist_ok=True)
+def snapshot(runs, output):
+    output.mkdir(parents=True, exist_ok=True)
     stamp=datetime.now(timezone.utc).isoformat(timespec="seconds")
     bundle={}
     with tempfile.TemporaryDirectory() as tmp:
         for task,label in TASKS.items():
-            out=args.out/"agents"/task
+            out=output/"agents"/task
             out.mkdir(parents=True,exist_ok=True);zip_path=out/"evidence.zip"
-            subprocess.run([sys.executable,str(ROOT/"tools/archive_astra_evidence.py"),str(args.runs/task),str(zip_path)],check=True)
+            subprocess.run([sys.executable,str(ROOT/"tools/archive_astra_evidence.py"),str(runs/task),str(zip_path)],check=True)
             source=Path(tmp)/task
             with zipfile.ZipFile(zip_path) as z:z.extractall(source)
             bundle[label]=collect(source,out,stamp)
-    write_json(args.out/"agent-study.json",bundle)
-    print(json.dumps({k:(v["terminal"],v["received"],v["attempted"]) for k,v in bundle.items()}))
+    write_json(output/"agent-study.json",bundle)
+    print(json.dumps({k:(v["terminal"],v["received"],v["attempted"]) for k,v in bundle.items()}),flush=True)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--runs", type=Path, default=ROOT/"runs/wait-study")
+    parser.add_argument("--out", type=Path, default=ROOT/"experiments/2026-12-02/data")
+    parser.add_argument("--watch", action="store_true", help="Save a new snapshot after each terminal episode")
+    parser.add_argument("--public-summary", type=Path, help="Also replace the static site's summary atomically")
+    args = parser.parse_args()
+    previous = None
+    assigned = {(task, f"{row['seed']}-{row['condition']}") for task in TASKS
+                for row in json.loads((args.runs/task/"manifest.json").read_text())["plan"]}
+    while True:
+        closed = {item for item in assigned if (args.runs/item[0]/item[1]/"result.json").is_file()}
+        if closed != previous:
+            try:
+                snapshot(args.runs, args.out)
+                if args.public_summary:
+                    args.public_summary.parent.mkdir(parents=True, exist_ok=True)
+                    with tempfile.NamedTemporaryFile(dir=args.public_summary.parent, delete=False) as tmp:
+                        tmp.write((args.out/"agent-study.json").read_bytes())
+                    Path(tmp.name).replace(args.public_summary)
+                previous = closed
+            except (OSError, ValueError, subprocess.CalledProcessError) as error:
+                if not args.watch:
+                    raise
+                print(f"Snapshot not published. Retaining the previous public copy; will retry: {error}", file=sys.stderr, flush=True)
+        if not args.watch or previous == assigned:
+            return
+        time.sleep(30)
 
 
 if __name__=="__main__":

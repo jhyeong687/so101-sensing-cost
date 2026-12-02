@@ -102,6 +102,10 @@
       const [data,raw]=await Promise.all([json(dir+"record.json",options),json(dir+"forces.json",options)]);
       if(options.signal.aborted)return;
       current=data;forces=raw;buildPads();
+      const permalink=new URL(location.href);
+      permalink.searchParams.set("film",cases.value);
+      permalink.hash="films";
+      id("film-link").href=permalink.href;
       const e=data.endpoint;
       id("film-status").textContent=(grades[e.recorded_outcome]||e.recorded_outcome)+" · "+data.events.length+
         "회 호출 · "+(data.real_clock.basis==="utc"?"UTC 기록 경과 ":"기록된 대기·로컬 시간 합 ")+duration(data.real_clock.duration_s)+
@@ -112,9 +116,10 @@
       await loadMovie();
     }catch{if(!options.signal.aborted)id("film-status").textContent="영상 기록을 열 수 없습니다.";}
   }
-  function selectCases(){
+  function selectCases(preferred){
     const filtered=records.filter(r=>r.cohort===id("film-cohort").value && r.task===id("film-task").value);
     cases.replaceChildren(...filtered.map(r=>new Option(r.case+" · "+(grades[r.outcome]||r.outcome),r.path)));
+    if(filtered.some(r=>r.path===preferred))cases.value=preferred;
     cases.disabled=!filtered.length;load();
   }
   mode.addEventListener("change",()=>{if(current){selectedCall=null;lastCall=null;loadMovie();}});
@@ -131,5 +136,14 @@
   for(const type of ["timeupdate","seeked","loadeddata","pause"])video.addEventListener(type,paint);
   for(const name of ["film-cohort","film-task"])id(name).addEventListener("change",selectCases);
   cases.addEventListener("change",load);
-  try{records=await json(root+"index.json");selectCases();}catch{id("film-status").textContent="영상 목록을 열 수 없습니다.";}
+  try{
+    records=await json(root+"index.json");
+    const requested=new URL(location.href).searchParams.get("film");
+    const record=records.find(r=>r.path===requested);
+    if(record){
+      id("film-cohort").value=record.cohort;
+      id("film-task").value=record.task;
+    }
+    selectCases(record?.path);
+  }catch{id("film-status").textContent="영상 목록을 열 수 없습니다.";}
 })();

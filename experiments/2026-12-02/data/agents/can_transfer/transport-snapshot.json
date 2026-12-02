@@ -1,13 +1,13 @@
 {
   "task": "can_transfer",
-  "snapshot_utc": "2026-12-02T09:44:31+00:00",
+  "snapshot_utc": "2026-12-02T09:52:53+00:00",
   "planned": 24,
-  "started": 0,
+  "started": 1,
   "terminal": 0,
   "pairs": 0,
-  "attempted": 0,
+  "attempted": 1,
   "received": 0,
-  "pending": 0,
+  "pending": 1,
   "confirmed_equivalent_usd": 0.0,
   "input_tokens": 0,
   "output_tokens": 0,
@@ -79,5 +79,20 @@
     "overall_price_reduction": null,
     "pairs": []
   },
-  "wait_ledger": []
+  "wait_ledger": [
+    {
+      "case": "2026130400-C",
+      "call": 1,
+      "action": "",
+      "outcome": "in_flight",
+      "response_wall_s": null,
+      "sim_before_s": null,
+      "sim_after_s": null,
+      "submitted_utc": "2026-12-02T09:52:44.504624+00:00",
+      "finished_utc": null,
+      "input": null,
+      "output": null,
+      "execution_error": ""
+    }
+  ]
 }

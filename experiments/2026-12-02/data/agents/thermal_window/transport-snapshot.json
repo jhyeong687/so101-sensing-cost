@@ -1,25 +1,27 @@
 {
   "task": "thermal_window",
-  "snapshot_utc": "2026-12-02T09:44:31+00:00",
+  "snapshot_utc": "2026-12-02T09:52:53+00:00",
   "planned": 24,
   "started": 1,
-  "terminal": 0,
+  "terminal": 1,
   "pairs": 0,
-  "attempted": 9,
-  "received": 8,
-  "pending": 1,
-  "confirmed_equivalent_usd": 0.895176,
-  "input_tokens": 97832,
-  "output_tokens": 2813,
+  "attempted": 10,
+  "received": 10,
+  "pending": 0,
+  "confirmed_equivalent_usd": 1.140816,
+  "input_tokens": 123232,
+  "output_tokens": 3874,
   "conditions": {
     "A": {
-      "terminal": 0,
-      "wins": 0,
-      "complete_prices": 0,
-      "mean_usd": null,
-      "usd_per_success": null,
+      "terminal": 1,
+      "wins": 1,
+      "complete_prices": 1,
+      "mean_usd": 1.140816,
+      "usd_per_success": 1.140816,
       "infra": 0,
-      "end_reasons": {}
+      "end_reasons": {
+        "temperature_event_then_strip_dipped_and_raised": 1
+      }
     },
     "C": {
       "terminal": 0,
@@ -36,8 +38,8 @@
     "terminal_pairs": 0,
     "arm_status": {
       "A": {
-        "success": 0,
-        "pending": 12,
+        "success": 1,
+        "pending": 11,
         "infrastructure": 0
       },
       "C": {
@@ -48,11 +50,11 @@
     },
     "operational_delta_bounds_over_assigned": [
       -1.0,
-      1.0
+      0.9166666666666666
     ],
     "robot_success_delta_bounds_if_interrupted_episodes_are_unknown": [
       -1.0,
-      1.0
+      0.9166666666666666
     ],
     "terminal_pairs_with_no_infrastructure_termination": 0,
     "both_successful": 0,
@@ -195,15 +197,29 @@
     {
       "case": "2026130200-A",
       "call": 9,
-      "action": "",
-      "outcome": "in_flight",
-      "response_wall_s": null,
-      "sim_before_s": null,
-      "sim_after_s": null,
+      "action": "move",
+      "outcome": "returned",
+      "response_wall_s": 574.7387314580847,
+      "sim_before_s": 9.25,
+      "sim_after_s": 10.056,
       "submitted_utc": "2026-12-02T09:42:24.829284+00:00",
-      "finished_utc": null,
-      "input": null,
-      "output": null,
+      "finished_utc": "2026-12-02T09:51:59.569959+00:00",
+      "input": 12698,
+      "output": 357,
+      "execution_error": ""
+    },
+    {
+      "case": "2026130200-A",
+      "call": 10,
+      "action": "finish",
+      "outcome": "returned",
+      "response_wall_s": 40.01590762496926,
+      "sim_before_s": 10.056,
+      "sim_after_s": 10.056,
+      "submitted_utc": "2026-12-02T09:52:00.193209+00:00",
+      "finished_utc": "2026-12-02T09:52:40.211183+00:00",
+      "input": 12702,
+      "output": 704,
       "execution_error": ""
     }
   ]

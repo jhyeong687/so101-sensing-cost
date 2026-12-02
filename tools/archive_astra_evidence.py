@@ -60,7 +60,12 @@ def main():
         target=Path(tmp)/"evidence.zip"
         with zipfile.ZipFile(target,"w",zipfile.ZIP_DEFLATED,compresslevel=3) as archive:
             for p in sorted(root.rglob("*")):
-                if p.is_file(): archive.write(p,p.relative_to(root))
+                if p.is_file():
+                    # Use stable member timestamps so an unchanged cohort has an identical archive.
+                    member = zipfile.ZipInfo(p.relative_to(root).as_posix())
+                    member.compress_type = zipfile.ZIP_DEFLATED
+                    member.external_attr = 0o100644 << 16
+                    archive.writestr(member, p.read_bytes(), compresslevel=3)
         target.replace(args.archive)
         print(json.dumps(stats),args.archive.stat().st_size)
 
