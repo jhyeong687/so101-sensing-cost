@@ -69,6 +69,9 @@
       <thead><tr><th>과제</th><th>A 전체 센서</th><th>C 선택 관측</th><th>A 환산비</th><th>C 환산비</th><th>비용 변화</th><th>사용 기록 / 호출</th></tr></thead><tbody id="paper-conditions"></tbody>
     </table></div>
     <p>호출 수를 누르면 각 판단에 전달한 감각과 모델이 선택한 행동을 볼 수 있다. 원격 추론 동안 물리 시계는 멈춘다. 응답을 기다린 시간은 아래 표에 그대로 기록했다. 종료와 모든 호출의 사용량이 확인된 에피소드에만 총액을 표시한다.</p>
+    <details><summary>선택 관측에서 30번 더 호출한 이유</summary>
+      <p>전체 센서 조건은 관측을 2번, 선택 관측 조건은 29번 요청했다. 추가 호출 30회 중 27회가 이 차이에 해당한다. 이동·그리퍼·종료 명령은 각각 39번과 42번이었다. 각 호출을 그때 선택한 스킬로 분류하면, 선택 관측에서 관측 요청의 합산 환산비는 $1.7260 높았고 나머지 명령의 합계는 $0.3565 낮았다. <a href="https://github.com/jhyeong687/so101-sensing-cost/blob/main/experiments/2026-12-02/README.md#선택-관측에서-호출이-늘어난-이유">관측 이력·명령 오류와 원자료 ↗</a></p>
+    </details>
     <details id="thermal-input"><summary>시험지 과제의 작은 열화상이 실제로 전달됐나요?</summary>
       <div class="thermal-pair">
         <figure><div class="thermal-crop-region"><img src="data/thermal-window-3p25-full.png" width="32" height="24" alt="컵 중앙에 표시한 네모가 선택 관측 영역인 전체 열화상"></div><figcaption>전체 센서(A) · 32 × 24픽셀</figcaption></figure>

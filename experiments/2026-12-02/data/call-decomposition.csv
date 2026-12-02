@@ -1,0 +1,9 @@
+task,seed,condition,observe_calls,other_calls,observe_usd,other_usd,with_raw_history,history_only,new_latest,repeated_latest,without_raw_sensors,rejected_calls,rejected_with_facts,rejected_ik
+can_transfer,2026130400,A,0,13,0,1.1017184,0,0,9,4,0,4,2,2
+can_transfer,2026130400,C,9,12,0.5478448,0.7781104,17,11,9,0,1,2,1,1
+dropper,2026130300,A,0,7,0,0.5029904,0,0,5,2,0,2,1,1
+dropper,2026130300,C,7,8,0.4854784,0.5839648,13,7,7,0,1,2,1,1
+thermal_window,2026130200,A,2,8,0.202288,0.938528,0,0,9,1,0,1,0,1
+thermal_window,2026130200,C,8,8,0.5628448,0.8017232,13,7,8,0,1,1,0,1
+warm_transfer,2026130100,A,0,11,0,0.9148896,0,0,8,3,0,3,1,2
+warm_transfer,2026130100,C,5,14,0.3321296,0.9378320,15,13,5,0,1,4,1,3
