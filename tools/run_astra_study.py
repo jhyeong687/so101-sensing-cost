@@ -27,7 +27,7 @@ from skillbook import ACTIONS, OBSERVATIONS, Skillbook
 
 MODEL = "gpt-6.2-astra"
 EFFORT = "xhigh"
-CANDIDATE_SKILLS = [*OBSERVATIONS, *ACTIONS, "select_kit"]
+SCHEMA_FILES = {"A": "schema.json", "C": "schema.json", "B": "schema-kit.json", "D": "schema-facts.json"}
 # The same instruction prefix is sent in every experimental condition.
 INSTRUCTIONS = """You are the closed-loop decision policy for a physical robot simulation.
 You receive a goal, commands, calibrated proprioception and sensor observations.
@@ -52,20 +52,13 @@ When an attachment contains several panels, each tile_px in the observation is
 [x, y, width, height] inside that image. Subtract the tile origin before using
 the sensor's optical calibration. Channel names are printed outside the tiles.
 """
-SCHEMA = {
-    "type": "object",
-    "properties": {
-        "skill": {"type": "string", "enum": CANDIDATE_SKILLS},
-        "xyz_m": {"type": ["array", "null"], "items": {"type": "number"}},
-        "tilt_deg": {"type": ["number", "null"]},
-        "roll_deg": {"type": ["number", "null"]},
-        "gap_mm": {"type": ["number", "null"]},
-        "choices": {"type": ["array", "null"], "items": {"type": "string", "enum": list(OBSERVATIONS)}},
-        "valid_facts": {"type": ["array", "null"], "items": {"type": "string"}},
-    },
-    "additionalProperties": False,
+COMMON_PROPERTIES = {
+    "skill": {"type": "string", "enum": [*OBSERVATIONS, *ACTIONS]},
+    "xyz_m": {"type": ["array", "null"], "items": {"type": "number"}},
+    "tilt_deg": {"type": ["number", "null"]},
+    "roll_deg": {"type": ["number", "null"]},
+    "gap_mm": {"type": ["number", "null"]},
 }
-SCHEMA["required"] = list(SCHEMA["properties"])
 
 
 @dataclass(frozen=True)
@@ -174,12 +167,17 @@ def prompt_payload(greeting, history, current, atlas_folder=None, history_media=
 
 
 class Astra:
-    def __init__(self, directory, timeout, task="warm_transfer", heat_timing="event", select_heat_detail=False):
+    def __init__(self, directory, timeout, task="warm_transfer", heat_timing="event", select_heat_detail=False, condition="A"):
         self.directory = directory
         self.timeout = timeout or None
-        schema = directory / "schema.json"
+        schema = directory / SCHEMA_FILES[condition]
         instructions = directory / "instructions.txt"
-        properties = dict(SCHEMA["properties"])
+        properties = dict(COMMON_PROPERTIES)
+        if condition == "B":
+            properties["skill"] = {"type": "string", "enum": [*OBSERVATIONS, *ACTIONS, "select_kit"]}
+            properties["choices"] = {"type": ["array", "null"], "items": {"type": "string", "enum": list(OBSERVATIONS)}}
+        if condition == "D":
+            properties["valid_facts"] = {"type": ["array", "null"], "items": {"type": "string"}}
         instructions_text = INSTRUCTIONS
         if task == "thermal_window":
             properties["at_s"] = {"type": ["number", "null"]}
@@ -198,7 +196,8 @@ class Astra:
             instructions_text += ("The fixed tray center is (0.205, -0.076) m with top surface z=-0.00363 m. "
                                   + dimensions + "Their poses, identity and temperatures vary. "
                                   "Do not push the other container with the gripper.\n")
-        write_json(schema, {**SCHEMA, "properties": properties, "required": list(properties)})
+        write_json(schema, {"type": "object", "properties": properties, "required": list(properties), "additionalProperties": False})
+        self.schema_sha256 = hashlib.sha256(schema.read_bytes()).hexdigest()
         instructions.write_text(instructions_text)
         # Use the user's existing subscription and a separate, stateless session per decision.
         # Do not expose the experiment tree, other trials, or operator logs as tools.
@@ -305,6 +304,7 @@ def simulate(key, condition, folder, agent, call_limit, history_turns, image_mod
             request_record = {
                 "submitted_utc": datetime.now(timezone.utc).isoformat(),
                 "index": idx+1, "prompt_sha256": hashlib.sha256(prompt.encode()).hexdigest(),
+                "response_schema_sha256": agent.schema_sha256,
                 "image_files": [str(img.relative_to(folder)) for img in images],
                 "image_sha256": [hashlib.sha256(img.read_bytes()).hexdigest() for img in images],
                 "retained_turns": len(history), "omitted_turns": len(public)-len(history),
@@ -458,13 +458,15 @@ def main():
         "environment_revision": subprocess.check_output(
             ["git", "rev-parse", "HEAD:environment"], cwd=ROOT, text=True).strip(),
         "runner_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+        "response_schema_files": {arm: SCHEMA_FILES[arm] for arm in args.condition},
         "plan": plan_rows,
     }
     if args.sparse_touch:
         manifest["sparse_touch"] = True
     with (folder / "run.lock").open("a") as lock, tempfile.TemporaryDirectory(prefix="astra-controller-") as work:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        agent = Astra(Path(work), args.decision_timeout, args.task, args.heat_timing, args.select_heat_detail)
+        agents = {arm: Astra(Path(work), args.decision_timeout, args.task, args.heat_timing,
+                            args.select_heat_detail, condition=arm) for arm in args.condition}
         manifest_path = folder / "manifest.json"
         if args.resume:
             existing = json.loads(manifest_path.read_text())
@@ -473,7 +475,7 @@ def main():
         else:
             manifest["created_utc"] = datetime.now(timezone.utc).isoformat()
             write_json(manifest_path, manifest)
-            for filename in ("instructions.txt", "schema.json"):
+            for filename in {"instructions.txt", *manifest["response_schema_files"].values()}:
                 (folder / filename).write_bytes((Path(work) / filename).read_bytes())
         if args.register_only:
             return 0
@@ -484,7 +486,7 @@ def main():
                 if not (case / "result.json").exists():
                     parser.error(f"{case.name} has a partial ledger. Retain it before any new attempt.")
                 continue
-            result = simulate(key, condition, case, agent, args.call_limit, args.history_turns, args.image_mode,
+            result = simulate(key, condition, case, agents[condition], args.call_limit, args.history_turns, args.image_mode,
                               args.heat_timing, args.history_media, args.select_heat_detail, args.sparse_touch)
             if result["outcome"] == "infrastructure_error":
                 print("Stopped before subsequent episodes. Inspect the failed turn's log.", flush=True)

@@ -32,7 +32,11 @@ def main():
             name=rel.as_posix()
             dest=root/rel; dest.parent.mkdir(parents=True,exist_ok=True); dest.write_bytes(content)
             checks[name]=hashlib.sha256(content).hexdigest()
-        for name in ("manifest.json","instructions.txt","schema.json"):
+        manifest = json.loads((folder / "manifest.json").read_text())
+        schema_files = set(manifest.get("response_schema_files", {"all": "schema.json"}).values())
+        if not schema_files.issubset(path.name for path in folder.glob("schema*.json")):
+            raise ValueError("A registered response schema is missing from the run directory")
+        for name in ("manifest.json", "instructions.txt", *sorted(schema_files)):
             save(Path(name),(folder/name).read_bytes())
         for case in sorted(folder.glob("*-?")):
             requests=case/"attempts.jsonl"

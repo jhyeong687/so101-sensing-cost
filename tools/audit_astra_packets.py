@@ -46,9 +46,17 @@ def audit(folder):
         current = local_raw(json.loads(initial.read_text()), case)
         history = []
         condition = case.name[-1]
+        schema_files = manifest.get("response_schema_files")
+        if schema_files is not None:
+            schema_name = schema_files[condition]
+            if schema_name != Path(schema_name).name:
+                raise ValueError(f"Invalid response schema path for {condition}")
+            schema_digest = hashlib.sha256((folder / schema_name).read_bytes()).hexdigest()
         for i, line in enumerate(attempts.read_text().splitlines()):
             attempt = json.loads(line)
             assert attempt["index"] == i + 1
+            if schema_files is not None and attempt.get("response_schema_sha256") != schema_digest:
+                raise ValueError(f"Response schema mismatch in {case.name}, call {i+1}")
             prompt = json.loads((case / f"prompt-{i+1:03d}.json").read_text())
             assert not PRIVATE.intersection(walk_keys(prompt))
             retained = history[-manifest["history_turns"]:] if condition != "D" else []
