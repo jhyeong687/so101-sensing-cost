@@ -90,13 +90,47 @@ def matched(rows):
         cost_c_no_discount = c["estimated_usd_at_uncached_read_rate"]
         no_discount_ratio = cost_c_no_discount / cost_a_no_discount if cost_a_no_discount and cost_c_no_discount is not None else None
         call_ratio = c["calls"] / a["calls"]
-        pairs.append({"seed": seed, "visibility": a["visibility"], "spacing": a["spacing"],
+        scene = {key: a[key] for key in ("visibility", "spacing", "thermal_profile", "task") if key in a}
+        pairs.append({"seed": seed, **scene,
                       "success_A": a["outcome"] == "success", "success_C": c["outcome"] == "success",
                       "call_ratio_C_over_A": call_ratio,
                       "estimate_ratio_C_over_A": ratio,
                       "estimate_ratio_C_over_A_at_uncached_read_rate": no_discount_ratio,
                       "per_call_estimate_ratio_C_over_A": None if ratio is None else ratio / call_ratio})
     return pairs
+
+
+def turn_rows(folder, rows):
+    for row in rows:
+        path = folder / f'{row["seed"]}-{row["condition"]}' / "turns.jsonl"
+        for line in path.read_text().splitlines():
+            call = json.loads(line)
+            usage = call.get("usage") or {}
+            estimated = per_call(usage)
+            action = call.get("action") or {}
+            sampling = call["result"].get("sampling", {})
+            yield {
+                "task": row.get("task", "warm_transfer"), "thermal_profile": row.get("thermal_profile"),
+                "seed": row["seed"], "condition": row["condition"], "call": call["index"],
+                "skill": action.get("skill"), "failure": call.get("failure"),
+                "requested_at_s": action.get("at_s"), "requested_roi_at_least_C": action.get("roi_at_least_C"),
+                "requested_heat_detail": action.get("detail"),
+                "sample_return_reason": sampling.get("reason"), "local_frames_checked": sampling.get("frames_checked"),
+                "motion_or_action_error": "error" in call["result"],
+                "returned_channels": ",".join(call["result"].get("sensors", {})),
+                "sent_image_count": len(call["image_files"]), "retained_turns": call["retained_turns"],
+                "simulation_before_s": call["simulation_before_s"],
+                "simulation_after_s": call["simulation_after_s"],
+                "model_wall_s": call["wall_s"], "local_wall_s": call["local_s"],
+                "input_tokens": usage.get("input_tokens"),
+                "cached_input_tokens": usage.get("cached_input_tokens"),
+                "cache_write_input_tokens": usage.get("cache_write_input_tokens"),
+                "output_tokens": usage.get("output_tokens"),
+                "reasoning_output_tokens": usage.get("reasoning_output_tokens"),
+                "estimated_usd": None if estimated is None else float(estimated),
+                "prompt_sha256": call["prompt_sha256"],
+            }
+
 
 
 def main():
@@ -111,6 +145,9 @@ def main():
         if row:
             rows.append(row)
     report = {
+        "task": manifest.get("task", "warm_transfer"), "heat_timing": manifest.get("heat_timing"),
+        "history_media": manifest.get("history_media", "replay"),
+        "select_heat_detail": manifest.get("select_heat_detail", False),
         "model": manifest["model"], "reasoning_effort": manifest["reasoning_effort"],
         "backend": manifest["backend"], "engineering": manifest["engineering"],
         "planned_episodes": len(manifest["plan"]), "completed_episodes": len(rows),
@@ -125,11 +162,12 @@ def main():
     if args.out:
         args.out.mkdir(parents=True, exist_ok=True)
         (args.out / "summary.json").write_text(serialized)
-        if rows:
-            with (args.out / "episodes.csv").open("w", newline="") as stream:
-                writer = csv.DictWriter(stream, fieldnames=list(rows[0]))
-                writer.writeheader()
-                writer.writerows(rows)
+        for filename, records in (("episodes.csv", rows), ("turns.csv", list(turn_rows(args.run, rows)))):
+            if records:
+                with (args.out / filename).open("w", newline="") as stream:
+                    writer = csv.DictWriter(stream, fieldnames=list(records[0]))
+                    writer.writeheader()
+                    writer.writerows(records)
 
 
 if __name__ == "__main__":

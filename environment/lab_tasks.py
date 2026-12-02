@@ -10,12 +10,15 @@ from sensors import read_taxels
 THRESHOLD_C = 34.
 WINDOW_S = 12.
 THERMAL_ROI = (slice(10, 14), slice(14, 18))
+PULSE_PROFILES = ("early_hot", "early_near", "late_hot", "late_near")
 
 TASKS = {
     "dropper": ("스포이드의 양쪽 버튼을 눌러 종이 원 안에 물 한 방울을 떨어뜨려 줘. 자국을 확인하고 버튼을 놓은 뒤 완료해 줘.",
                 "스포이드는 거치대에 고정되어 있고 종이에 판독 원이 있다."),
     "thermal_strip": ("용액이 34 °C에 도달하면 시험지 끝을 반 초 이상 담갔다가 꺼내 색을 확인해 줘. 12초까지 도달하지 않으면 담그지 말고 완료해 줘.",
                       "고정 열화상에서 컵 중심 판독 영역은 행 10–13, 열 14–17이다. 행과 열은 0부터 센다."),
+    "thermal_window": ("시작 후 12초 안에 컵 표면 온도가 한 번이라도 34 °C에 닿으면 그 뒤 시험지 끝을 반 초 이상 담갔다 꺼내 줘. 그동안 닿지 않으면 시험지를 마른 채로 두고 완료해 줘.",
+                       "고정 열화상의 컵 중앙 영역은 행 10–13, 열 14–17이다. 판독값은 이 영역의 겉보기 온도 중앙값이다. 물체가 가리면 그 물체의 표면이 보인다."),
 }
 
 
@@ -90,6 +93,9 @@ class ThermalStrip:
     def wetness(self):
         return min(1., self.exposure_s/.5)
 
+    def dip_allowed(self, t):
+        return self.celsius(t) >= THRESHOLD_C
+
     def update(self, data):
         tip = data.site("paper_tip").xpos
         water = data.site("water_surface").xpos
@@ -99,14 +105,14 @@ class ThermalStrip:
         if self.immersed:
             if self.first_wet_s is None:
                 self.first_wet_s = data.time
-            self.early_dip |= self.celsius(data.time) < THRESHOLD_C
+            self.early_dip |= not self.dip_allowed(data.time)
             self.exposure_s += self.model.opt.timestep
             self.patch.rgba[:] = self.dry+(self.wet-self.dry)*self.wetness
 
     def grade(self, data):
         if self.early_dip:
             return False, "strip_dipped_below_threshold"
-        if self.profile == "below":
+        if self.expects_dry():
             ok = data.time >= WINDOW_S-1e-8 and self.first_wet_s is None
             return ok, "held_dry_through_window" if ok else "monitoring_window_incomplete"
         if self.wetness < 1:
@@ -115,8 +121,57 @@ class ThermalStrip:
             return False, "strip_not_raised_for_readout"
         return True, "strip_dipped_at_temperature_and_raised"
 
+    def expects_dry(self):
+        return self.profile == "below"
 
-def lab_scene(name, profile):
+
+class ThermalWindow(ThermalStrip):
+    """A brief surface-temperature excursion, graded on the simulator clock."""
+
+    def __init__(self, model, profile, seed):
+        if profile not in PULSE_PROFILES:
+            raise ValueError("Unknown thermal-window profile")
+        super().__init__(model, profile)
+        rng = np.random.default_rng([seed, 4271])
+        self.center_s = (3.5 if profile.startswith("early") else 8.5) + rng.uniform(-.5, .5)
+        self.peak_C = (39. if profile.endswith("hot") else 32.) + rng.uniform(-.25, .25)
+        self.first_crossing_s = None
+        self.continuous_s = 0.
+        self.longest_dip_s = 0.
+
+    def celsius(self, t):
+        fraction = max(0., 1. - abs(t - self.center_s) / 2.25)
+        return 26. + (self.peak_C - 26.) * fraction
+
+    def update(self, data):
+        if self.first_crossing_s is None and data.time <= WINDOW_S and self.celsius(data.time) >= THRESHOLD_C:
+            self.first_crossing_s = data.time
+        super().update(data)
+        self.continuous_s = self.continuous_s + self.model.opt.timestep if self.immersed else 0.
+        self.longest_dip_s = max(self.longest_dip_s, self.continuous_s)
+
+    def dip_allowed(self, t):
+        return self.first_crossing_s is not None
+
+    def expects_dry(self):
+        return self.first_crossing_s is None
+
+    def grade(self, data):
+        ok, reason = super().grade(data)
+        if not ok or self.expects_dry():
+            return ok, reason
+        if self.longest_dip_s + 1e-9 < .5:
+            return False, "continuous_dip_incomplete"
+        tab = self.model.geom("strip_tab").id
+        pairs = {frozenset((c.geom1, c.geom2)) for c in data.contact if c.dist <= 0}
+        if any(frozenset((self.model.geom(side + "_skin").id, tab)) not in pairs for side in ("left", "right")):
+            return False, "strip_not_held_between_pads"
+        return True, "temperature_event_then_strip_dipped_and_raised"
+
+
+def lab_scene(name, profile, seed=0):
+    if name not in TASKS:
+        raise ValueError("Unknown laboratory task")
     scene = "dropper" if name == "dropper" else "test_strip"
     spec = mj.MjSpec.from_file(str(Path(__file__).with_name(scene+"_scene.xml")))
     if scene == "test_strip":
@@ -128,7 +183,14 @@ def lab_scene(name, profile):
         spec.geom("thermal_boom").fromto = [.48, .24, .45, .204, -.029, .324]
     model = spec.compile()
     data = mj.MjData(model)
-    fixture = Dropper(model) if name=="dropper" else ThermalStrip(model,profile)
+    if name == "thermal_window":
+        fixture = ThermalWindow(model, profile, seed)
+    elif name == "thermal_strip":
+        if profile not in ("warming", "below"):
+            raise ValueError("Unknown thermal-strip profile")
+        fixture = ThermalStrip(model, profile)
+    else:
+        fixture = Dropper(model)
     pose = (.190,.046,.080,-16) if name=="dropper" else (.190,.046,.067,-12)
     data.qpos[:5] = np.radians([0,-47,38,69,-83])
     data.qpos[:5] = data.ctrl[:5] = solve_ik(model,data,pose[:3],pose[3])

@@ -1,0 +1,156 @@
+"""Serve a read-only view of the experiment ledger on localhost."""
+import argparse
+import fcntl
+import json
+import os
+import re
+from functools import lru_cache, partial
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import urlsplit
+
+from summarize_astra_study import per_call
+
+FIELDS = ("input_tokens", "cached_input_tokens", "cache_write_input_tokens", "output_tokens", "reasoning_output_tokens")
+CASE = re.compile(r"[0-9]+-[ABCD]")
+FRAME = re.compile(r"[0-9]+-(rgb_left|rgb_right|wrist_rgb|depth|thermal(?:-crop)?|audio)\.png")
+
+
+def read_json(path):
+    try:
+        return json.loads(path.read_text())
+    except (OSError, ValueError):
+        return None
+
+
+@lru_cache(maxsize=128)
+def ledger(path, mtime):
+    return [json.loads(line) for line in path.read_text().splitlines() if line.strip()]
+
+
+def records(path):
+    try:
+        return ledger(path, path.stat().st_mtime_ns)
+    except (OSError, ValueError):
+        return []
+
+
+def running(folder, pid):
+    try:
+        with (folder / "run.lock").open("r") as lock:
+            try:
+                fcntl.flock(lock, fcntl.LOCK_SH | fcntl.LOCK_NB)
+            except BlockingIOError:
+                return True
+            return False
+    except OSError:
+        if pid:
+            try:
+                os.kill(pid, 0)
+                return True
+            except OSError:
+                pass
+    return False
+
+
+def state(group, fallback_pid):
+    folder = next((path for path in reversed(group) if (path / "manifest.json").exists()), None)
+    if folder is None:
+        return {"waiting": True}
+    spec = read_json(folder / "manifest.json") or {}
+    known = []
+    latest_frames = {}
+    latest_list = []
+    latest = None
+    for row in spec.get("plan", []):
+        name = f'{row["seed"]}-{row["condition"]}'
+        case = folder / name
+        if not case.is_dir():
+            continue
+        turns = records(case / "turns.jsonl")
+        attempts = records(case / "attempts.jsonl")
+        outcome = read_json(case / "result.json")
+        usage = {k: sum((t.get("usage") or {}).get(k, 0) for t in turns) for k in FIELDS}
+        costs = [per_call(t.get("usage")) for t in turns]
+        info = {**row, "case": name, "outcome": outcome, "usage": usage,
+                "calls": len(turns), "reported": sum(t.get("usage") is not None for t in turns),
+                "estimate": float(sum(v for v in costs if v is not None)),
+                "cost_complete": all(v is not None for v in costs)}
+        known.append(info)
+        latest = info
+        latest_list = []
+        latest_frames = {}
+        for turn in turns:
+            action = turn.get("action") or {}
+            result = turn["result"]
+            sensors = result.get("sensors", {})
+            for channel, reading in sensors.items():
+                png = Path(reading.get("image", "")).name
+                if FRAME.fullmatch(png):
+                    latest_frames[channel] = {"url": f"/frame/{name}/{png}", "t": reading["t_s"]}
+            loads = [sum(x[2] for x in sensors[k]["xyz_N"]) if k in sensors else None
+                     for k in ("touch_left", "touch_right")]
+            latest_list.append({"index": turn["index"], "skill": action.get("skill"),
+                                "action": action, "usage": turn.get("usage"), "loads": loads,
+                                "simulation_s": turn["simulation_after_s"], "wall_s": turn["wall_s"],
+                                "error": result.get("error") or turn.get("failure"), "channels": list(sensors)})
+        info["pending"] = max(0, len(attempts) - len(turns))
+        if info["pending"]:
+            try:
+                info["pending_since"] = (case / "attempts.jsonl").stat().st_mtime
+            except OSError:
+                pass
+    return {"name": folder.name, "model": spec.get("model"), "effort": spec.get("reasoning_effort"),
+            "engineering": spec.get("engineering"), "running": running(folder, fallback_pid if folder == group[0] else None),
+            "planned": len(spec.get("plan", [])), "episodes": known, "latest": latest,
+            "frames": latest_frames, "turns": latest_list[-25:]}
+
+
+class Monitor(BaseHTTPRequestHandler):
+    def __init__(self, *args, group, pid, **kwargs):
+        self.group, self.pid = group, pid
+        super().__init__(*args, **kwargs)
+
+    def log_message(self, *args):
+        pass
+
+    def send(self, content, mime):
+        self.send_response(200)
+        self.send_header("Content-Type", mime)
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("Content-Length", str(len(content)))
+        self.end_headers()
+        self.wfile.write(content)
+
+    def do_GET(self):
+        path = urlsplit(self.path).path
+        if path == "/":
+            self.send(Path(__file__).with_suffix(".html").read_bytes(), "text/html; charset=utf-8")
+        elif path == "/state":
+            self.send(json.dumps(state(self.group, self.pid), ensure_ascii=False, allow_nan=False).encode(),
+                      "application/json; charset=utf-8")
+        else:
+            parts = path.removeprefix("/frame/").split("/")
+            if path.startswith("/frame/") and len(parts) == 2 and CASE.fullmatch(parts[0]) and FRAME.fullmatch(parts[1]):
+                for folder in reversed(self.group):
+                    file = folder / parts[0] / "observations" / parts[1]
+                    if file.is_file():
+                        self.send(file.read_bytes(), "image/png")
+                        return
+            self.send_error(404)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("runs", nargs="+", type=Path)
+    parser.add_argument("--runner-pid", type=int)
+    parser.add_argument("--port", type=int, default=18765)
+    args = parser.parse_args()
+    handler = partial(Monitor, group=[p.resolve() for p in args.runs], pid=args.runner_pid)
+    with ThreadingHTTPServer(("127.0.0.1", args.port), handler) as server:
+        print(f"http://localhost:{server.server_port}/", flush=True)
+        server.serve_forever()
+
+
+if __name__ == "__main__":
+    main()

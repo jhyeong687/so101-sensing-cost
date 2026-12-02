@@ -15,6 +15,7 @@
 | 자료 | 내용 |
 |---|---|
 | [연구 프로토콜](protocol/STUDY.ko.md) | 같은 지시에서 분기하는 네 장면, 네 전송 방식, 기억·시점 선택 보조 비교, 실패 포함 비용, 성공률 비열등성 |
+| [어떤 센서를 언제, 얼마나 자세히 볼 것인가](protocol/EXPERIMENT-PLAN.ko.md) | 가열 순간을 고르는 시험지 과제, 촉각 시점 선택, 관측 상세도와 기억 비교, 표본·비용 판정. [34 °C 관측 그래프](https://jhyeong687.github.io/so101-sensing-cost/research/#timed-sensing) |
 | [온도로 분기하는 시험지와 스포이드](protocol/LAB-TASKS.ko.md) | 같은 지시의 온도 도달·미도달, 접촉과 결과 확인, MuJoCo 예시 실행 |
 | [장비 선택과 실물 전환](protocol/HARDWARE.ko.md) | 센서 부품, 설치 좌표·시야, 음향과 열화상의 물리 가정, 실물 교정 절차 |
 | [PaXini GEN3 실물 자료 대조](protocol/PAXINI.ko.md) | 고속보드 자동 푸시, 77점 축 부호와 단위, 제조사 프로그램과 Windows 시연 |

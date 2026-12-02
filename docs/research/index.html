@@ -41,6 +41,17 @@
     <p>구독 세션이 보고한 입력·캐시 읽기·캐시 쓰기·출력 토큰을 모아 Standard API 단가로 환산한다. 관측을 다시 요청하거나 명령이 실패한 호출도 합산한다. 추론 토큰은 출력 합계에 포함한다. <a href="https://developers.openai.com/api/docs/models/gpt-6.2-astra">Astra 단가 ↗</a></p>
   </section>
 
+  <section class="paper-section" id="timed-sensing" aria-labelledby="timed-title">
+    <h2 id="timed-title">마지막 온도가 같다면, 언제 봐야 할까?</h2>
+    <p>시험지 지시는 하나다. 12초 안에 컵이 한 번이라도 34 °C에 닿으면 시험지를 담갔다 꺼내고, 그동안 닿지 않으면 마른 상태로 둔다. 이른 가열과 늦은 가열에 각각 기준 도달·미달 장면을 만들었다.</p>
+    <figure class="thermal-check">
+      <a href="data/thermal-window.png" aria-label="4 Hz 열화상 판독 그래프 크게 보기"><img src="data/thermal-window.png" width="1575" height="547" loading="lazy" alt="이른 시료는 3.25초, 늦은 시료는 8.25초에 처음 34도에 도달한다. 두 미달 시료는 약 31도에서 식는다."></a>
+      <figcaption>고정 열화상 중앙 4 × 4 픽셀의 중앙값 · MuJoCo 장치 점검, 모델 호출 0회</figcaption>
+    </figure>
+    <p>12초의 마지막 판독은 네 장면 모두 25.6 °C였다. 모델은 원하는 시각을 지정하거나, 그때까지 중앙 영역이 기준 온도에 닿으면 한 장을 보내도록 예약할 수 있다. 로컬이 감시한 프레임 수와 모델에 전달한 프레임 수를 따로 기록한다.</p>
+    <p><a href="https://github.com/jhyeong687/so101-sensing-cost/blob/main/protocol/EXPERIMENT-PLAN.ko.md">실험 계획과 비교 기준 ↗</a> · <a href="data/timed-sensing-check.json" download>4 Hz 판독 기록 ↓</a></p>
+  </section>
+
   <section class="paper-section" id="results" aria-labelledby="results-title">
     <h2 id="results-title">짝지은 실행 결과</h2>
     <p id="paper-status" role="status">실험 집계를 읽는 중입니다.</p>
@@ -75,7 +86,7 @@
       <li><a href="https://github.com/jhyeong687/so101-sensing-cost/blob/main/protocol/ASTRA-PILOT.ko.md">실행 규약과 중단 기준 ↗</a></li>
       <li><a href="https://github.com/jhyeong687/so101-sensing-cost/blob/main/tools/run_astra_study.py">폐루프 실행기 ↗</a></li>
       <li><a href="https://github.com/jhyeong687/so101-sensing-cost/blob/main/tools/summarize_astra_study.py">사용량과 비용 집계 코드 ↗</a></li>
-      <li id="paper-download" hidden><a href="data/episodes.csv" download>에피소드별 데이터 CSV ↓</a> · <a href="data/summary.json" download>집계 JSON ↓</a></li>
+      <li id="paper-download" hidden><a href="data/episodes.csv" download>에피소드별 데이터 CSV ↓</a> · <a href="data/turns.csv" download>호출별 사용량 CSV ↓</a> · <a href="data/summary.json" download>집계 JSON ↓</a></li>
     </ul>
   </section>
 </main>

@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sensor Skillbook · 실험 모니터</title>
+<style>
+:root{color-scheme:dark;--page:#101312;--panel:#151a17;--line:#313932;--muted:#a6b5a8;--lime:#b5ef64}
+*{box-sizing:border-box}body{margin:0;background:var(--page);color:#e4eae4;font:14px/1.55 system-ui,sans-serif}
+main{width:min(1060px,100% - 32px);margin:22px auto}h1{font-size:clamp(23px,4vw,38px);margin:0}.subtitle{color:var(--muted);margin:4px 0 10px}.status{border-block:1px solid var(--line);color:var(--lime);padding:8px 0;margin:10px 0}
+h2{font-size:16px;margin:16px 0 6px}h3{font-size:13px;margin:0}
+.metrics,.frames{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line)}
+.metric,figure{margin:0;background:var(--panel);min-width:0}.metric{padding:8px 10px}.metric small,figcaption,.sub,.scope{color:var(--muted)}
+.metric b{display:block;font:700 clamp(16px,3vw,25px) ui-monospace,monospace;color:var(--lime)}
+.frames img,.no-frame{display:block;width:100%;aspect-ratio:4/3;object-fit:contain;background:#090e0b}
+.frames img[hidden],.no-frame[hidden]{display:none}
+.heat img{image-rendering:pixelated}.no-frame{display:grid;place-items:center;text-align:center;font-size:12px;color:var(--muted)}
+figcaption{display:flex;justify-content:space-between;font-size:11px;padding:5px 7px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;white-space:nowrap;font-size:12px}
+thead{color:#c6d7c1;background:#19201a}th,td{text-align:left;border-bottom:1px solid var(--line);padding:6px 7px}td.numeric{text-align:right;font-family:ui-monospace,monospace}
+.well{overflow:auto}.error{color:#edc39b}.space{margin:0 0 8px}.scope{font-size:11px}.choice{font:13px ui-monospace,monospace}
+</style>
+<main>
+<h1>Astra 실험 모니터</h1><p class="subtitle">따뜻한 통 이송 · SO-ARM101 MuJoCo</p>
+<p class="status" id="status" role="status">실험에 연결 중</p>
+<h2 id="case">현재 에피소드</h2>
+<div class="metrics">
+<div class="metric"><small>에피소드 입력</small><b id="input">—</b><small id="cache"></small></div>
+<div class="metric"><small>에피소드 출력</small><b id="output">—</b><small id="reason"></small></div>
+<div class="metric"><small>실행 전체 토큰</small><b id="total">—</b><small id="call-count"></small></div>
+<div class="metric"><small>에피소드 API 환산</small><b id="cost">—</b><small id="cost-note">Standard 공개 단가</small></div>
+</div>
+<p class="scope">토큰은 각 호출의 영수증이 도착하면 합산합니다. 응답을 기다리는 동안의 사용량은 미집계 상태입니다.</p>
+<h2>최근 센서 프레임</h2>
+<p class="sub space">모델에 돌아온 센서만 표시합니다. 각 사진의 촬영 시각을 확인할 수 있습니다.</p>
+<div class="frames">
+<figure><figcaption><span>작업대 RGB</span><span id="rgb-time">—</span></figcaption><img id="rgb" alt="최근 작업대 RGB 관측" hidden><div class="no-frame" id="rgb-empty">RGB 관측 대기</div></figure>
+<figure class="heat"><figcaption><span>열화상</span><span id="heat-time">—</span></figcaption><img id="heat" alt="최근 열 관측" hidden><div class="no-frame" id="heat-empty">열 관측 대기</div></figure>
+</div>
+<h2>판단과 실행</h2><p class="space choice" id="latest-action">—</p>
+<div class="well"><table aria-label="판단별 사용량"><thead><tr><th>호출</th><th>스킬</th><th>대기</th><th>입력</th><th>출력</th><th>MuJoCo</th></tr></thead><tbody id="turns"></tbody></table></div>
+<h2>에피소드별 사용량</h2>
+<div class="well"><table aria-label="에피소드별 토큰"><thead><tr><th>조건 · 시드</th><th>판정</th><th>호출</th><th>토큰</th></tr></thead><tbody id="episodes"></tbody></table></div>
+</main>
+<script>
+const get=id=>document.getElementById(id), num=v=>Number.isFinite(v)?v.toLocaleString("ko-KR"):"—";
+const span=v=>Number.isFinite(v)?v.toFixed(2)+" s":"—";
+const labels={A:"전체 센서",B:"고정 센서",C:"단계별 선택",D:"선택과 기억"};
+const outcomes={success:"성공",failed:"실패",timeout:"상한 종료",infrastructure_error:"인프라 오류"};
+function value(id,text){const e=get(id);if(e.textContent!==text)e.textContent=text;}
+function photo(id,frame) {
+ const img=get(id);
+ img.hidden=!frame;get(id+"-empty").hidden=!!frame;
+ value(id+"-time",span(frame?.t));
+ if(frame && img.getAttribute("src")!==frame.url)img.src=frame.url;
+}
+function rows(id, entries) {
+ const host=get(id);
+ const key=JSON.stringify(entries);
+ if(host.dataset.key===key)return;
+ host.dataset.key=key;host.replaceChildren();
+ for(const entry of entries){
+  const tr=host.insertRow();
+  for(const cell of entry)tr.insertCell().textContent=cell;
+ }
+}
+async function refresh(){
+ try{
+  const response=await fetch("/state");
+  if(!response.ok)throw Error("state");
+  const s=await response.json();
+  if(s.waiting){value("status","실험 시작 대기");return;}
+  const e=s.latest, u=e?.usage;
+  const done=s.episodes.filter(e=>e.outcome).length;
+  const waiting=e?.pending && s.running?" · 모델 응답 대기 "+Math.max(0,Math.floor(Date.now()/1000-e.pending_since))+"초":"";
+  value("status",(s.engineering?"계측 점검":"짝지은 파일럿")+" · "+s.effort+" · "+done+" / "+s.planned+" 종료 · "+(s.running?"실행 중":"실행 종료")+waiting);
+  if(!e)return;
+  value("case",(e.task==="thermal_window"?"순간 가열 시험지":"따뜻한 통 이송")+" · "+labels[e.condition]+" · 시드 "+e.seed);
+  value("input",num(u.input_tokens)); value("output",num(u.output_tokens));
+  value("cache","캐시 읽기 "+num(u.cached_input_tokens)+" · 쓰기 "+num(u.cache_write_input_tokens));
+  value("reason","출력 중 추론 "+num(u.reasoning_output_tokens));
+  value("total",num(s.episodes.reduce((v,x)=>v+x.usage.input_tokens+x.usage.output_tokens,0)));
+  value("call-count","영수증 "+s.episodes.reduce((v,x)=>v+x.reported,0)+"건");
+  value("cost","$"+e.estimate.toFixed(4));
+  value("cost-note",(e.cost_complete&&!e.pending?"":"확인된 호출만 · ")+"공개 단가 기준");
+  photo("rgb",s.frames.rgb_left||s.frames.rgb_right||s.frames.wrist_rgb);photo("heat",s.frames.thermal);
+  const last=s.turns.at(-1);
+  const xyz=last?.action?.xyz_m?.join(" / ");
+  const gap=last?.action?.gap_mm;
+  value("latest-action",last?[last.skill,xyz?xyz+" m":gap!=null?gap+" mm":"",last.error||last.channels.join(", ")].filter(Boolean).join(" · "):"첫 응답 대기");
+  rows("turns",s.turns.slice().reverse().map(r=>[String(r.index),r.skill||r.error||"—",span(r.wall_s),num(r.usage?.input_tokens),num(r.usage?.output_tokens),span(r.simulation_s)]));
+  rows("episodes",s.episodes.map(x=>[x.condition+" · "+x.seed,x.outcome?outcomes[x.outcome.outcome]:"진행 중",num(x.calls),num(x.usage.input_tokens+x.usage.output_tokens)]));
+ }catch{value("status","로컬 실험 모니터와 연결 대기");}
+ finally{setTimeout(refresh,1000);}
+}
+refresh();
+</script>
+</html>

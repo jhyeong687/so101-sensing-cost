@@ -11,7 +11,7 @@ from PIL import Image
 
 from bench_capture import colorize, DEPTH_RAMP, THERMAL_RAMP
 from can_shell import CanShell
-from lab_tasks import ThermalStrip, lab_scene
+from lab_tasks import ThermalStrip, WINDOW_S, lab_scene
 from kinematics import solve_ik, set_jaw_gap, tcp_pose
 from pilot import EpisodeKey, GOAL, HANDLING_RULE, SAMPLES, SPACING, VISIBILITY, mission, reset, terminal_grade
 from sensors import AUDIO_HZ, CALIBRATION, POINTS_M, SUBPAGE_HZ, AudioMic, CameraRig, ThermalCamera, read_taxels
@@ -22,14 +22,15 @@ CAMERAS = {"rgb_left": "rgb_scene_left", "rgb_right": "rgb_scene_right", "wrist_
 
 
 class Bench:
-    def __init__(self, key, folder, record_tactile=False, task=None, thermal_profile="warming"):
+    def __init__(self, key, folder, record_tactile=False, task=None, thermal_profile=None):
         self.lab = None
         if task is None:
             self.model, self.data = reset(key)
             self.mission = mission(key)
             surface_overrides = self.mission.surface_overrides
         else:
-            self.model, self.data, self.lab = lab_scene(task, thermal_profile)
+            profile = thermal_profile or ("early_hot" if task == "thermal_window" else "warming")
+            self.model, self.data, self.lab = lab_scene(task, profile, key.seed)
             surface_overrides = None
         self.shell = CanShell(self.model)
         self.folder = folder
@@ -91,6 +92,31 @@ class Bench:
                 if page % 2 == 0:
                     self.last_thermal = self.heat.frame.copy()
                     self.thermal_t = self.data.time
+
+    def scheduled_heat(self, channels, deadline, threshold=None):
+        """Observe one future frame on the fixed 4 Hz clock, then return control."""
+        if "thermal" not in channels or not isinstance(self.lab, ThermalStrip):
+            raise ValueError("Timed heat requires a calibrated cup observation")
+        if type(deadline) not in (float, int) or not np.isfinite(deadline) or not (
+            self.steps / self.hz < deadline <= WINDOW_S and float(deadline * 4).is_integer()
+        ):
+            raise ValueError("Choose a future at_s on the 0.25 s grid, up to 12 s")
+        if threshold is not None and (type(threshold) not in (float, int) or not 18 <= threshold <= 38):
+            raise ValueError("roi_at_least_C must be within the 18–38 °C sensor scale")
+        checked = 0
+        reason = "scheduled_time" if threshold is None else "deadline"
+        target_step = round(deadline * self.hz)
+        period = self.hz // 4
+        while self.steps < target_step:
+            next_step = target_step if threshold is None else (self.steps // period + 1) * period
+            self.advance(next_step - self.steps)
+            checked += 1
+            if threshold is not None and self.lab.estimate(self.last_thermal) >= threshold:
+                reason = "roi_threshold"
+                break
+        self.seq += 1
+        return {**self.robot_state(), "sensors": self.packet(channels),
+                "sampling": {"reason": reason, "frames_checked": checked}}
 
     def execute(self, request):
         if not set(request).issubset({"op", "sensors", "xyz_m", "tilt_deg", "roll_deg", "gap_mm"}):

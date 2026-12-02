@@ -34,3 +34,6 @@
 .paper-bar meter::-webkit-meter-optimum-value {background:var(--lime)}
 .paper-bar meter::-moz-meter-bar {background:var(--lime)}
 .paper-bar b {font:600 13px var(--mono)}
+.thermal-check {margin:1.5rem 0}
+.thermal-check img {display:block;width:100%;height:auto}
+.thermal-check figcaption {margin-top:.6rem;color:var(--muted);font-size:.88rem}
