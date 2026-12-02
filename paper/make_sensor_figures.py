@@ -64,7 +64,7 @@ def thermal_evidence():
     full = np.asarray(Image.open(WEB / "data/thermal-window-3p25-full.png").convert("RGB"))
     crop = np.asarray(Image.open(WEB / "data/thermal-window-3p25-crop.png").convert("RGB"))
     assert np.array_equal(full[y:y+h,x:x+w], crop)
-    fig, axs = plt.subplots(1,3,figsize=(7.05,2.45),width_ratios=[1.15,.78,2.3],layout="constrained")
+    fig, axs = plt.subplots(1,3,figsize=(7.05,2.45),width_ratios=[full.shape[1]/full.shape[0],crop.shape[1]/crop.shape[0],2.75],layout="constrained")
     for ax, pixels, title in zip(axs,[full,crop],["A   Full frame", "C   Cup ROI"]):
         ax.imshow(pixels,interpolation="nearest"); ax.set_axis_off(); ax.set_title(title,fontsize=9)
     axs[0].add_patch(Rectangle((x-.5,y-.5),w,h,fill=False,color="white",linewidth=1))
@@ -142,14 +142,28 @@ def decision_clocks(narrow=False):
 def decision_packet():
     bundle = json.loads((ROOT / "docs/media/astra-inputs/2026130400-C.json").read_text())
     packets = bundle["calls"][15]["images"]
-    fig, axes = plt.subplots(1, 2, figsize=(3.42, 1.52), layout="constrained")
-    for ax, (channel, digest, stamp, origin) in zip(axes, packets, strict=True):
+    panels = []
+    for channel, digest, stamp, origin in packets:
         with Image.open(BytesIO(base64.b64decode(bundle["images"][digest]))) as image:
-            ax.imshow(np.asarray(image.convert("RGB")), interpolation="nearest")
+            pixels = np.array(image.convert("RGB"))
         label = {"rgb_left": "Left RGB", "thermal": "Thermal"}[channel]
         source = {"latest": "New", "history": "Retained"}[origin]
-        ax.set_title(f"{source} {label}  {stamp:.2f} s", loc="left", fontsize=8.4)
+        panels.append((pixels, f"{source} {label}  {stamp:.2f} s"))
+
+    # Allocate each panel its native aspect ratio at one common physical height.
+    width, margin, gutter = 3.42, .035, .12
+    aspects = [pixels.shape[1] / pixels.shape[0] for pixels, _ in panels]
+    image_height = (width - 2 * margin - gutter) / sum(aspects)
+    height = image_height + .24
+    fig = plt.figure(figsize=(width, height))
+    left = margin
+    for (pixels, title), aspect in zip(panels, aspects, strict=True):
+        panel_width = image_height * aspect
+        ax = fig.add_axes([left / width, .025 / height, panel_width / width, image_height / height])
+        ax.imshow(pixels, interpolation="nearest")
+        ax.set_title(title, loc="left", fontsize=8.0, pad=3)
         ax.set_axis_off()
+        left += panel_width + gutter
     save(fig, "can-call-input")
 
 

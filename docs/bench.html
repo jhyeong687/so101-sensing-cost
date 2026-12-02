@@ -9,7 +9,7 @@
 <script src="playback-speed.js?v=decision-camera-2" defer></script>
 </head>
 <body>
-<header class="mast"><div class="wrap mast-in"><a class="brand" href="index.html" aria-label="SO-ARM101 프로젝트 홈">SO-ARM101</a><nav aria-label="촉각 모니터 메뉴"><a href="index.html#skillbook">센서 스킬북</a><a class="github" href="https://github.com/jhyeong687/so101-sensing-cost">GitHub ↗</a></nav></div></header>
+<header class="mast"><div class="wrap mast-in"><a class="brand" href="index.html" aria-label="SO-ARM101 프로젝트 홈">SO-ARM101</a><nav aria-label="촉각 모니터 메뉴"><a href="lab.html#skillbook">센서 스킬북</a><a class="github" href="https://github.com/jhyeong687/so101-sensing-cost">GitHub ↗</a></nav></div></header>
 <main class="wrap bench">
   <header class="intro"><h1>그리퍼 촉각 모니터</h1><p>MuJoCo에서 접촉 순간을 고르면 양쪽 손끝에 걸린 힘을 볼 수 있다. PaXini 패드의 측정점을 눌러 세 축의 힘을 확인할 수 있다.</p></header>
   <div class="trial-select"><label for="trial">시연 선택</label><select id="trial"><option value="can">얇은 금속 캔 · 15초 파지와 변형</option><option value="vial">물 바이알 · 중앙 접촉과 들어 올리기</option><option value="deep">사각 통 · 깊게 잡아 들어 올리기</option><option value="check">잡았다 놓기 · 센서 점검</option></select><a id="follow-experiment" hidden href="?follow=1">진행 중인 실험 보기</a></div>
@@ -74,7 +74,7 @@
     <div class="inspect-grid"><div class="pad-preview"><svg id="dots" viewBox="-17 -33 34 38" role="img" aria-label="실측 좌표에 배치한 77개 측정점. 점을 눌러 선택할 수 있다."></svg><span id="selected-xyz" class="mono">—</span></div>
     <div class="codec"><p id="sample-id">가상 패드의 측정점을 선택할 수 있다.</p><table><thead><tr><th>축</th><th>시뮬레이션 (N)</th><th>보드 형식 환산 (N)</th><th>1바이트</th></tr></thead><tbody id="axis-rows"></tbody></table><p>양쪽 가상 패드의 기준 모델은 PX6AX-GEN3-CP-M3025-Core(품번 PXSR-STDCP03B)이다. 가상 측정값을 0.1 N 간격으로 반올림한다. Fx·Fy는 부호 있는 바이트, Fz는 압축이 양수인 부호 없는 바이트다. 양쪽 패드가 서로 마주 보므로 같은 번호는 각각의 패드 좌표계에서 찾는다.</p></div></div>
     <div class="audit"><h3>센서 점검 기록 · 원본 Hand_UI 복호화 대조</h3><dl><div><dt>대조한 3축 벡터</dt><dd>69,300개</dd></div><div><dt>원본과 다른 복호화 성분</dt><dd>0개</dd></div><div><dt>0.1 N 양자화 최대 오차</dt><dd>0.04999 N</dd></div></dl><p>100 Hz 원본의 점당 최대 압축력은 2.876 N이었고 4 Hz 표시 프레임에서는 1.953 N이었다. 4 Hz는 제조사 앱 캡처 주기이며 위 양쪽 그래프에는 100 Hz 원본을 사용한다. 네 시연의 100 Hz 접촉 위치, 양쪽 힘과 영상 시각도 대조했다. <a href="media/monitor/audit.json">시연별 검증값 보기</a></p></div>
-    <div class="evidence-links"><a href="media/paxini-alignment.json">좌표·부호 검증 JSON ↗</a><a href="media/paxini-readback.json">2.00초·4.50초 제조사 예제 수신값 ↗</a><a href="https://github.com/jhyeong687/so101-sensing-cost/blob/main/protocol/PAXINI.ko.md">제조사 규격과 보정 절차 ↗</a><a href="index.html#tactile">3축 촉각 확대 보기 ↗</a></div>
+    <div class="evidence-links"><a href="media/paxini-alignment.json">좌표·부호 검증 JSON ↗</a><a href="media/paxini-readback.json">2.00초·4.50초 제조사 예제 수신값 ↗</a><a href="https://github.com/jhyeong687/so101-sensing-cost/blob/main/protocol/PAXINI.ko.md">제조사 규격과 보정 절차 ↗</a><a href="lab.html#tactile">3축 촉각 확대 보기 ↗</a></div>
   </section>
   <dialog id="native-modal" aria-labelledby="native-modal-title">
     <header><h2 id="native-modal-title">PaXini 원본 앱</h2><select id="modal-side" aria-label="원본 앱 패드"><option value="0">왼쪽 패드</option><option value="1">오른쪽 패드</option></select><button id="close-native">닫기</button></header>
@@ -82,5 +82,5 @@
     <div data-speed-control="확대 모니터"></div><div class="modal-transport"><button id="modal-play">재생</button><label class="sr" for="modal-seek">확대 화면의 시점</label><input type="range" id="modal-seek" min="0" max="0" step="1" value="0"><output id="modal-time" class="mono"></output></div>
   </dialog>
 </main>
-<footer><div class="wrap"><a class="brand" href="index.html">Sensor Skillbook</a><a href="index.html#skillbook">스킬북으로 돌아가기 ↗</a></div></footer>
+<footer><div class="wrap"><a class="brand" href="index.html">Sensor Skillbook</a><a href="lab.html#skillbook">스킬북으로 돌아가기 ↗</a></div></footer>
 </body></html>

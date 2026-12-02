@@ -1,7 +1,7 @@
 "use strict";
 
 // Orthographic view of one pad's own frame. Positive measured Fz points into its skin.
-function makeForceField(svg, coordinates, mmPerNewton, rightToLeft=null, azimuthDeg=46) {
+function makeForcePad(svg, coordinates, mmPerNewton, side, rightToLeft, azimuthDeg, standalone=false) {
   const ns = "http://www.w3.org/2000/svg";
   function element(parent, tag, props) {
     const el = document.createElementNS(ns, tag);
@@ -14,68 +14,70 @@ function makeForceField(svg, coordinates, mmPerNewton, rightToLeft=null, azimuth
     return [scale*(Math.cos(az)*x+Math.sin(az)*z),
             -scale*(Math.cos(el)*y-Math.sin(el)*(-Math.sin(az)*x+Math.cos(az)*z))];
   }
-  const colors = ["#b9ef70","#7bd7e4"];
-  const padGroups = colors.map((color,side) => {
-    const view=(x,y,z)=>side===0 || !rightToLeft?project(x,y,z):project(...rightToLeft.map(row=>row[0]*x+row[1]*y+row[2]*z));
-    const points=coordinates.map(([x,y,z])=>view(x,y-14.19,z-4.4));
-    const group = element(svg,"g",{transform:"translate("+(side?429:170)+" 156)"});
-    // Cross-links join actual neighboring taxels on the curved support.
-    points.forEach(([x,y],i)=>{
-      for(let j=i+1;j<points.length;j++){
-        const dx=Math.abs(coordinates[i][0]-coordinates[j][0]);
-        const dy=Math.abs(coordinates[i][1]-coordinates[j][1]);
-        if(dx>2.8 && dx<3.4 && dy<1.8)
-          element(group,"line",{x1:x,y1:y,x2:points[j][0],y2:points[j][1],stroke:"#293b32","stroke-width":1});
-      }
-    });
-    const rows = new Map();
-    coordinates.forEach(([x,y],i) => {
-      const key = x.toFixed(2);
-      if (!rows.has(key)) rows.set(key,[]);
-      rows.get(key).push({i,y});
-    });
-    for (const column of rows.values()) {
-      column.sort((a,b)=>a.y-b.y);
-      element(group,"polyline",{points:column.map(({i})=>points[i].join(",")).join(" "),
-              fill:"none",stroke:"#324640","stroke-width":1});
+  const color=side ? "#7bd7e4" : "#b9ef70";
+  const view=(x,y,z)=>side===0 || !rightToLeft?project(x,y,z):project(...rightToLeft.map(row=>row[0]*x+row[1]*y+row[2]*z));
+  const points=coordinates.map(([x,y,z])=>view(x,y-14.19,z-4.4));
+  const group = element(svg,"g",{transform:standalone ? "translate(0 0)" : "translate("+(side?429:170)+" 156)"});
+  // Cross-links join actual neighboring taxels on the curved support.
+  points.forEach(([x,y],i)=>{
+    for(let j=i+1;j<points.length;j++){
+      const dx=Math.abs(coordinates[i][0]-coordinates[j][0]);
+      const dy=Math.abs(coordinates[i][1]-coordinates[j][1]);
+      if(dx>2.8 && dx<3.4 && dy<1.8)
+        element(group,"line",{x1:x,y1:y,x2:points[j][0],y2:points[j][1],stroke:"#293b32","stroke-width":1});
     }
-    for (const [x,y] of points) element(group,"circle",{cx:x,cy:y,r:2.5,fill:"#719187"});
-    const arrows = element(group,"g",{"data-pad":side});
-    const slots = new Map();
-    const sideText = element(svg,"text",{x:side?452:153,y:22,fill:color,"text-anchor":"middle","font-size":17,"font-weight":650});
-    sideText.textContent = side?"오른쪽 패드":"왼쪽 패드";
-    const loadText = element(svg,"text",{x:side?452:153,y:294,fill:color,"text-anchor":"middle","font-size":16});
-    return function drawPad(vectors,total,contactMode) {
-      const active = new Set();
-      for (let j=0;j<vectors.length;j++) {
-        const row=vectors[j];
-        const index=contactMode?"contact-"+j:row[0];
-        const [x,y]=contactMode?view(row[0],row[1]-14.19,row[2]-4.4):points[index-1];
-        const [fx,fy,fz]=row.slice(-3);
-        active.add(index);
-        let mark = slots.get(index);
-        if (!mark) {
-          const glyph=element(arrows,"g",{"data-taxel":index,transform:"translate("+x+" "+y+")"});
-          const path=element(glyph,"path",{fill:color,stroke:color,"stroke-linejoin":"round","stroke-width":2.3});
-          element(glyph,"circle",{cx:0,cy:0,r:3.3,fill:"#0b1210",stroke:"#f7fff6","stroke-width":1.65});
-          mark={glyph,path};slots.set(index,mark);
-        }
-        mark.glyph.setAttribute("transform","translate("+x+" "+y+")");
-        const gain=contactMode?mmPerNewton/2:mmPerNewton;
-        const [dx,dy] = view(fx*gain,fy*gain,-fz*gain);
-        const len=Math.hypot(dx,dy);
-        mark.glyph.removeAttribute("display");
-        if (!len) { mark.path.removeAttribute("d"); continue; }
-        const ux=dx/len,uy=dy/len,head=Math.min(10,len*.44),wing=head*.46;
-        const x1=dx-ux*head,y1=dy-uy*head;
-        mark.path.setAttribute("d",`M0 0L${dx} ${dy}M${dx} ${dy}L${x1-uy*wing} ${y1+ux*wing}L${x1+uy*wing} ${y1-ux*wing}Z`);
-      }
-      for (const [index,{glyph}] of slots) if (!active.has(index)) glyph.setAttribute("display","none");
-      arrows.dataset.active=active.size;
-      loadText.textContent=active.size ? "Fz  "+total[2].toFixed(2)+" N" : "접촉 없음 · 0 N";
-    };
   });
-  return (pads,totals,contactMode=false)=>padGroups.forEach((draw,i)=>draw(pads[i],totals[i],contactMode));
+  const rows = new Map();
+  coordinates.forEach(([x,y],i) => {
+    const key = x.toFixed(2);
+    if (!rows.has(key)) rows.set(key,[]);
+    rows.get(key).push({i,y});
+  });
+  for (const column of rows.values()) {
+    column.sort((a,b)=>a.y-b.y);
+    element(group,"polyline",{points:column.map(({i})=>points[i].join(",")).join(" "),
+            fill:"none",stroke:"#324640","stroke-width":1});
+  }
+  for (const [x,y] of points) element(group,"circle",{cx:x,cy:y,r:2.5,fill:"#719187"});
+  const arrows = element(group,"g",{"data-pad":side});
+  const slots = new Map();
+  const sideText = !standalone && element(svg,"text",{x:side?452:153,y:22,fill:color,"text-anchor":"middle","font-size":17,"font-weight":650});
+  if(sideText) sideText.textContent = side?"오른쪽 패드":"왼쪽 패드";
+  const loadText = !standalone && element(svg,"text",{x:side?452:153,y:294,fill:color,"text-anchor":"middle","font-size":16});
+  return function drawPad(vectors,total,contactMode) {
+    const active = new Set();
+    for (let j=0;j<vectors.length;j++) {
+      const row=vectors[j];
+      const index=contactMode?"contact-"+j:row[0];
+      const [x,y]=contactMode?view(row[0],row[1]-14.19,row[2]-4.4):points[index-1];
+      const [fx,fy,fz]=row.slice(-3);
+      active.add(index);
+      let mark = slots.get(index);
+      if (!mark) {
+        const glyph=element(arrows,"g",{"data-taxel":index,transform:"translate("+x+" "+y+")"});
+        const path=element(glyph,"path",{fill:color,stroke:color,"stroke-linejoin":"round","stroke-width":2.3});
+        element(glyph,"circle",{cx:0,cy:0,r:standalone?4.8:3.3,fill:standalone?color:"#0b1210",stroke:"#f7fff6","stroke-width":1.65});
+        mark={glyph,path};slots.set(index,mark);
+      }
+      mark.glyph.setAttribute("transform","translate("+x+" "+y+")");
+      const gain=contactMode?mmPerNewton/2:mmPerNewton;
+      const [dx,dy] = view(fx*gain,fy*gain,-fz*gain);
+      const len=Math.hypot(dx,dy);
+      mark.glyph.removeAttribute("display");
+      if (!len) { mark.path.removeAttribute("d"); continue; }
+      const ux=dx/len,uy=dy/len,head=Math.min(10,len*.44),wing=head*.46;
+      const x1=dx-ux*head,y1=dy-uy*head;
+      mark.path.setAttribute("d",`M0 0L${dx} ${dy}M${dx} ${dy}L${x1-uy*wing} ${y1+ux*wing}L${x1+uy*wing} ${y1-ux*wing}Z`);
+    }
+    for (const [index,{glyph}] of slots) if (!active.has(index)) glyph.setAttribute("display","none");
+    arrows.dataset.active=active.size;
+    if(loadText) loadText.textContent=active.size ? "Fz  "+total[2].toFixed(2)+" N" : "접촉 없음 · 0 N";
+  };
+}
+
+function makeForceField(svg, coordinates, mmPerNewton, rightToLeft=null, azimuthDeg=46) {
+  const drawPads=[0,1].map(side=>makeForcePad(svg,coordinates,mmPerNewton,side,rightToLeft,azimuthDeg));
+  return (pads,totals,contactMode=false)=>drawPads.forEach((draw,i)=>draw(pads[i],totals[i],contactMode));
 }
 
 function forceTotals(pads) {

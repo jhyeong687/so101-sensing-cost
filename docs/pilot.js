@@ -2,7 +2,7 @@
 (() => {
   const byId = id => document.getElementById(id);
   const figure = document.querySelector(".pilot-run"), tabs = [...figure.querySelectorAll(".run-tabs a")];
-  const still=byId("pilot-still"), video=byId("pilot-video"), button=byId("pilot-preview");
+  const still=byId("pilot-still"), video=byId("pilot-video");
   const arm=byId("hero-arm"), calls=byId("hero-call"), evidence=byId("hero-evidence");
   const sourceNames={rgb_left:"왼쪽 RGB",rgb_right:"오른쪽 RGB",wrist_rgb:"손목 RGB",depth:"깊이",
     touch_left:"왼손 촉각",touch_right:"오른손 촉각",thermal:"열화상","thermal-crop":"열화상 ROI",audio:"소리"};
@@ -16,7 +16,7 @@
     Object.entries(attrs).forEach(([key,value])=>node.setAttribute(key,value));parent.append(node);return node;
   };
   let tab=tabs[0], run, field, totals, cursor, drawPads, folder, request, loadedInputs;
-  let row=-1, eventIndex=-1, manual=null, tick=null, generation=0, visible=false;
+  let touchCall=-1, row=-1, eventIndex=-1, manual=null, tick=null, generation=0, visible=false;
   const svg=byId("hero-force-chart"), output=byId("hero-attachments");
   function stopFrames(){
     if(tick!==null){
@@ -58,67 +58,33 @@
     }
     if(!output.childNodes.length)output.textContent="이 요청에는 센서 이미지나 점별 촉각 원본이 없다. 목표와 로봇 상태는 별도로 전달된다.";
   }
-  const lightbox=byId("packet-lightbox");
-  function addSample(cards, channel, stamp, origin, imageData, points) {
-    const cell=document.createElement("figure");
-    const name=sourceNames[channel]||channel;
-    cell.className=origin;
-    const label=document.createElement("figcaption");
-    const timing=document.createElement("small");
-    const role={latest:"새 입력",repeated:"같은 표본 재전송",history:"이전 입력"}[origin];
-    timing.className="sample-origin";
-    timing.textContent=role+" · "+Number(stamp).toFixed(2)+" s";
-    label.append(name,timing);
-    if(imageData){
-      const image=document.createElement("img"),zoom=document.createElement("button");
-      image.src="data:image/png;base64,"+imageData;image.alt=name;
-      zoom.type="button";zoom.className="thumb";
-      zoom.setAttribute("aria-label",name+" "+timing.textContent+" 확대");
-      zoom.addEventListener("click",()=>{
-        hold();
-        const full=lightbox.querySelector("img");full.src=image.src;full.alt=name;
-        lightbox.querySelector("span").textContent=name+" · "+timing.textContent+" · "+image.naturalWidth+" × "+image.naturalHeight+" px";
-        lightbox.showModal();
-      });
-      zoom.append(image);cell.append(zoom);
-    }else{
-      const reading=document.createElement("span");reading.className="pad-value";
-      const normal=points.reduce((sum,point)=>sum+point[3],0);
-      reading.textContent=normal.toFixed(2)+" N · "+points.length+"/77점";
-      cell.append(reading);
-    }
-    cell.append(label);cards.append(cell);
-  }
+  const board=createSensorBoard(byId("packet-images"),byId("packet-lightbox"),sourceNames,hold);
   function showPacket(event) {
-    const pack=loadedInputs.calls[eventIndex],cards=byId("packet-images");
-    const repeated=event.repeated_sample_times_s||{};
-    const latest=event.new_sample_times_s||{};
-    const role=(channel,t,origin)=>{
-      if(origin==="history")return "history";
-      return Number(repeated[channel])===Number(t)?"repeated":"latest";
-    };
-    cards.replaceChildren();
-    const items=pack.images.map(([channel,digest,stamp,origin])=>[
-      channel,stamp,role(channel==="thermal-crop"?"thermal":channel,stamp,origin),loadedInputs.images[digest],null]);
-    for(const [channel,samples] of Object.entries(pack.pads)){
-      for(const [stamp,points] of Object.entries(samples)){
-        const origin=Number(latest[channel])===Number(stamp)||Number(repeated[channel])===Number(stamp)?"latest":"history";
-        items.push([channel,stamp,role(channel,stamp,origin),null,points]);
+    const pack=loadedInputs.calls[eventIndex];
+    const repeated=event.repeated_sample_times_s||{}, latest=event.new_sample_times_s||{};
+    const samples=new Map();
+    for(const [channel,digest,stamp,source] of pack.images){
+      const key=channel==="thermal-crop"?"thermal":channel;
+      const origin=source==="history"?"history":repeated[key]===stamp?"repeated":"latest";
+      samples.set(key,{channel,digest,stamp,origin,image:loadedInputs.images[digest]});
+    }
+    for(const [channel,readings] of Object.entries(pack.pads)){
+      for(const [time,points] of Object.entries(readings)){
+        const stamp=Number(time);
+        const origin=latest[channel]===stamp?"latest":repeated[channel]===stamp?"repeated":"history";
+        samples.set(channel,{channel,stamp,origin,points});
       }
     }
-    items.sort((a,b)=>Number(a[2]==="history")-Number(b[2]==="history"));
-    for(const params of items)addSample(cards,...params);
-    if(!items.length)cards.textContent="이 호출에는 센서 이미지나 촉각 표본이 없다.";
-    const history=pack.earlier_public_turns.map(t=>t.observation||{});
-    const readings=[...history,pack.latest_observation].map(o=>o.sensors?.thermal).filter(s=>s&&Number.isFinite(s.cup_surface_roi_median_C));
-    if(readings.length){
-      const summary=document.createElement("p"),reading=readings.at(-1);
-      summary.textContent="함께 전달한 컵 중앙값 "+reading.cup_surface_roi_median_C.toFixed(2)+" °C · "+reading.t_s.toFixed(2)+" s";
-      cards.append(summary);
-    }
+    board.setSamples(samples);
+    byId("channel-count").textContent=" · "+samples.size+"/8채널";
+    const thermal=samples.get("thermal");
+    const observations=[...pack.earlier_public_turns.map(turn=>turn.observation),pack.latest_observation];
+    const reading=thermal&&observations.map(o=>o?.sensors?.thermal).find(s=>s?.t_s===thermal.stamp&&Number.isFinite(s.cup_surface_roi_median_C));
+    const thermalRead=byId("packet-temperature");
+    thermalRead.textContent=reading?"컵 중앙 "+reading.cup_surface_roi_median_C.toFixed(2)+" °C":"";
     if(byId("packet-raw").open)renderText();
     const state=pack.state;
-    byId("packet-time").textContent="판단 입력 시각 "+event.at_s.toFixed(2)+" s · 각 표본에 촬영·측정 시각을 표시한다.";
+    byId("packet-time").textContent="판단 입력 시각 "+event.at_s.toFixed(2)+" s";
     byId("packet-state").textContent=[
       state.ee_m?"입력된 손끝 위치 "+state.ee_m.map(x=>x.toFixed(3)).join(" / ")+" m":"",
       Number.isFinite(state.gripper_gap_mm)?"턱 간격 "+state.gripper_gap_mm.toFixed(1)+" mm":""
@@ -141,13 +107,11 @@
     else if(event.skill==="move")outcome="로컬 IK 실행"+(Number.isFinite(result.tcp_error_m)?" · 목표 위치 오차 "+(1000*result.tcp_error_m).toFixed(1)+" mm":"");
     else if(event.skill==="set_grip"&&Number.isFinite(result.gripper_gap_mm))outcome="실행 후 턱 간격 "+result.gripper_gap_mm.toFixed(1)+" mm";
     else outcome="센서 판독 완료";
-    const samples=channelList(result.sensor_times);
-    byId("packet-result").textContent="실행 결과 · "+outcome+(samples?" · 반환 "+samples:"");
+    const returned=channelList(result.sensor_times);
+    byId("packet-result").textContent="실행 결과 · "+outcome+(returned?" · 반환 "+returned:"");
     const prior=byId("packet-prior");
     prior.hidden=!pack.prior_error;
     if(pack.prior_error)prior.textContent="판단 전에 전달된 오류 · "+pack.prior_error;
-    const fresh=Object.keys(latest).length,held=items.filter(item=>item[2]==="history").length;
-    byId("film-call-sensors").textContent="새 관측 "+fresh+"채널 · 이전 표본 "+held+"개";
   }
   function renderText(){
     if(!loadedInputs||eventIndex<0)return;
@@ -173,7 +137,6 @@
     link.searchParams.set("task",run.task);link.searchParams.set("condition",arm.value);
     link.searchParams.set("call",e.call);link.hash="top";byId("call-link").href=link.href;
     byId("film-call-id").textContent="Astra · 호출 #"+e.call;
-    byId("film-call-skill").textContent=(skills[e.skill]||e.skill)+(e.error?" · 명령 거부":"");
     let detail="";
     if(Number.isFinite(action.gap_mm))detail=" · "+action.gap_mm+" mm";
     if(Array.isArray(action.xyz_m))detail=" · "+action.xyz_m.map(x=>Number(x).toFixed(3)).join(" / ")+" m · 기울기 "+action.tilt_deg+"°";
@@ -219,7 +182,7 @@
     if(!run)return;const gen=generation, id=++cueId;
     mediaReady??=loadMedia(request.signal,folder);
     try{await mediaReady;}catch{
-      if(gen===generation){mediaReady=null;button.textContent="재생 재시도";}
+      if(gen===generation){mediaReady=null;filmPlay.textContent="재생 재시도";}
       return;
     }
     if(gen!==generation||id!==cueId||!Number.isFinite(video.duration))return;
@@ -229,7 +192,16 @@
       manual=null;video.hidden=false;
       try{await video.play();}catch{if(gen===generation){wantsPlay=false;filmPlay.textContent="▶ 재생";}return;}
     }
-    else {video.pause();video.hidden=false;still.hidden=true;paint();}
+    else {
+      video.pause();
+      const reveal=()=>{
+        if(gen!==generation||id!==cueId)return;
+        video.hidden=false;still.hidden=true;paint();
+      };
+      if(video.seeking||video.readyState<2){
+        video.addEventListener(video.seeking?"seeked":"loadeddata",reveal,{once:true,signal:request.signal});
+      }else reveal();
+    }
   }
   async function select(next,initialCall,auto=wantsPlay){
     wantsPlay=auto&&!initialCall;
@@ -240,16 +212,16 @@
     still.hidden=false;video.hidden=true;run=null;loadedInputs=null;manual=null;row=-1;eventIndex=-1;
     filmPlay.disabled=true;filmPlay.textContent="▶ 재생";filmPlay.setAttribute("aria-label","실행 영상 재생");
     byId("film-call-id").textContent="Astra · 실험 기록";
-    byId("film-call-skill").textContent="";byId("film-call-sensors").textContent="";byId("decision-prev").disabled=true;byId("decision-next").disabled=true;
+    byId("decision-prev").disabled=true;byId("decision-next").disabled=true;
     calls.replaceChildren();byId("hero-field").replaceChildren();svg.replaceChildren();
     byId("hero-skill").textContent="기록 읽는 중";byId("hero-usage").textContent="";
     for(const id of ["hero-input","hero-history","hero-force-read","pilot-time"])byId(id).textContent="—";
-    byId("packet-images").replaceChildren();byId("packet-prior").hidden=true;
+    board.setSamples(new Map());touchCall=-1;byId("packet-touch").disabled=true;byId("packet-touch").textContent="촉각 입력 시점 보기";byId("channel-count").textContent="";byId("packet-temperature").textContent="";byId("packet-prior").hidden=true;
     for(const id of ["pilot-rule","pilot-grade","packet-text","packet-state","packet-choice","packet-result","packet-time"])byId(id).textContent="";
     byId("pilot-goal").textContent="과제 지시 불러오는 중";
-    output.replaceChildren();button.disabled=true;byId("pilot-peak").disabled=true;
+    output.replaceChildren();byId("pilot-peak").disabled=true;
     const src=tab.dataset.source.replace("-C/poster.webp","-"+arm.value+"/poster.webp");
-    folder=src.slice(0,src.lastIndexOf("/")+1);still.src=folder+(wantsPlay?"camera-start.webp":"camera.webp");still.alt=tab.dataset.alt;
+    folder=src.slice(0,src.lastIndexOf("/")+1);still.src=folder+(wantsPlay?"camera-start.webp":"camera.webp");still.alt=tab.dataset.alt;video.poster=still.src;
     byId("pilot-hd").href=folder+"camera.mp4";
     byId("pilot-watch").href=tab.href.replace("-C&","-"+arm.value+"&");
     byId("pilot-name").textContent=tab.dataset.title;
@@ -261,6 +233,18 @@
         const r=await fetch(url,{signal});if(!r.ok)throw Error(url);return r.json();
       }));if(gen!==generation)return;
       loadedInputs=inputs;
+      // Pick the strongest bilateral sample actually sent, preferring its first delivery.
+      let bestLoad=-1;
+      touchCall=-1;
+      inputs.calls.forEach((pack,i)=>{
+        const left=Object.values(pack.pads.touch_left||{})[0],right=Object.values(pack.pads.touch_right||{})[0];
+        if(!left||!right)return;
+        const load=Math.min(...forceTotals([left,right]).map(total=>total[2]));
+        if(load>bestLoad){bestLoad=load;touchCall=i;}
+      });
+      const touchJump=byId("packet-touch");
+      touchJump.disabled=touchCall<0;
+      touchJump.textContent=touchCall<0?"이 실행에는 촉각 입력이 없음":"촉각 입력 보기 · 호출 #"+record.events[touchCall].call;
       byId("pilot-goal").textContent=inputs.goal;
       byId("pilot-rule").textContent=inputs.handling_rule?"추가 취급 조건 · "+inputs.handling_rule:"";
       byId("pilot-grade").textContent={
@@ -271,8 +255,9 @@
       }[record.task];
       run=record;field=forces;totals=field.rows.map(forceTotals);
       drawPads=makeForceField(byId("hero-field"),field.positions_mm,30,null,25);
+      board.setGeometry(field.positions_mm);
       buildTrace();calls.replaceChildren(...record.events.map((e,i)=>new Option("#"+e.call+" · "+e.skill,String(i))));
-      filmPlay.disabled=false;button.disabled=false;byId("pilot-peak").disabled=false;button.textContent="동작 재생";
+      filmPlay.disabled=false;byId("pilot-peak").disabled=false;
       draw(run.start_sim_s+(wantsPlay?0:run.peak_bilateral_media_s));
       const target=record.events.findIndex(e=>e.call===initialCall);
       if(target>=0) await jumpTo(target);
@@ -285,6 +270,7 @@
     draw(run.events[index].at_s);
     return cue(run.events[index].at_s-run.start_sim_s,false);
   }
+  byId("packet-touch").addEventListener("click",()=>jumpTo(touchCall));
   byId("decision-prev").addEventListener("click",()=>jumpTo(eventIndex-1));
   byId("decision-next").addEventListener("click",()=>jumpTo(eventIndex+1));
   for(const item of tabs)item.addEventListener("click",e=>{
@@ -298,22 +284,26 @@
     zoom.textContent=enlarged?"촉각 지도 닫기":"촉각 지도 보기";
   });
   arm.addEventListener("change",()=>{select(tab,null,true);});
-  filmPlay.addEventListener("click",()=>button.click());
-  button.addEventListener("click",()=>{if(!video.paused)hold();else {wantsPlay=true;visible=true;cue(video.ended||video.hidden?0:null,true);}});
+  filmPlay.addEventListener("click",()=>{if(!video.paused)hold();else {wantsPlay=true;visible=true;cue(video.ended||video.hidden?0:null,true);}});
   byId("pilot-peak").addEventListener("click",()=>{hold();manual=null;cue(run.peak_bilateral_media_s,false);});
   calls.addEventListener("change",()=>{jumpTo(Number(calls.value));});
   evidence.addEventListener("toggle",()=>{if(evidence.open){hold();renderInputs();}});
-  video.addEventListener("playing",()=>{filmPlay.textContent="Ⅱ 멈춤";filmPlay.setAttribute("aria-label","실행 영상 일시 정지");video.hidden=false;still.hidden=true;button.textContent="일시 정지";stopFrames();animate();});
-  video.addEventListener("pause",()=>{filmPlay.textContent="▶ 재생";filmPlay.setAttribute("aria-label","실행 영상 재생");stopFrames();button.textContent=video.ended?"다시 재생":"동작 재생";paint();});
+  video.addEventListener("playing",()=>{filmPlay.textContent="Ⅱ 멈춤";filmPlay.setAttribute("aria-label","실행 영상 일시 정지");video.hidden=false;still.hidden=true;stopFrames();animate();});
+  video.addEventListener("pause",()=>{filmPlay.textContent="▶ 재생";filmPlay.setAttribute("aria-label","실행 영상 재생");stopFrames();paint();});
   for(const event of ["seeked","loadeddata"])video.addEventListener(event,paint);
   video.loop=true;
   new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;if(!visible)video.pause();else resumeVisible();},
-    {threshold:.08}).observe(figure.querySelector(".hero-sensors"));
+    {threshold:.08}).observe(figure.querySelector(".hero-review-grid"));
   document.addEventListener("visibilitychange",()=>{if(document.hidden)video.pause();else resumeVisible();});
+  document.querySelectorAll('a[href="#decision-log"]').forEach(link=>link.addEventListener("click",()=>{
+    hold();
+    byId("decision-log").open=true;
+  }));
+  if(location.hash==="#decision-log")byId("decision-log").open=true;
   const params=new URL(location.href).searchParams;
   const initial=tabs.find(item=>item.dataset.source.split("/").at(-3)===params.get("task"));
   if(initial&&["A","C"].includes(params.get("condition")))arm.value=params.get("condition");
-  select(initial||tab,initial?Number(params.get("call")):null);
+  select(initial||tab,initial?Number(params.get("call")):null,wantsPlay||params.get("play")==="1");
 })();
 
 (() => {
