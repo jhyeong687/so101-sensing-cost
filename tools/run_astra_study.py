@@ -68,6 +68,18 @@ SCHEMA["required"] = list(SCHEMA["properties"])
 
 
 @dataclass(frozen=True)
+class DropperKey:
+    seed: int
+    spring: str
+    position: str
+    task: str = "dropper"
+
+    @property
+    def fixture_profile(self):
+        return f"{self.spring}_{self.position}"
+
+
+@dataclass(frozen=True)
 class ThermalKey:
     seed: int
     thermal_profile: str
@@ -174,9 +186,16 @@ class Astra:
                 properties["roi_at_least_C"] = {"type": ["number", "null"]}
             if select_heat_detail:
                 properties["detail"] = {"type": ["string", "null"], "enum": ["full", "cup_roi", None]}
+        elif task == "dropper":
+            instructions_text += ("The fixed-dose fixture has two opposing spring buttons centered at "
+                                  "z=0.057 m above the base coordinate origin. The drop lands below its outlet. "
+                                  "The fixture position and spring resistance vary. Aim the pad faces at the buttons.\n")
         else:
+            dimensions = ("Both cans are approximately 32 mm in diameter and 56 mm high. "
+                          "Avoid permanently denting either can. " if task == "can_transfer" else
+                          "Both square pilot containers are 30 by 26 by 44 mm. ")
             instructions_text += ("The fixed tray center is (0.205, -0.076) m with top surface z=-0.00363 m. "
-                                  "Both square pilot containers are 30 by 26 by 44 mm. Their poses, identity and temperatures vary. "
+                                  + dimensions + "Their poses, identity and temperatures vary. "
                                   "Do not push the other container with the gripper.\n")
         write_json(schema, {**SCHEMA, "properties": properties, "required": list(properties)})
         instructions.write_text(instructions_text)
@@ -259,7 +278,7 @@ def simulate(key, condition, folder, agent, call_limit, history_turns, image_mod
     if atlases is not None:
         atlases.mkdir()
     task = getattr(key, "task", None)
-    bench = Bench(key, captures, task=task, thermal_profile=getattr(key, "thermal_profile", "warming"))
+    bench = Bench(key, captures, task=task, thermal_profile=getattr(key, "fixture_profile", getattr(key, "thermal_profile", "warming")))
     book = Skillbook(bench, condition, task, heat_timing, select_heat_detail)
     outcome = {"outcome": "timeout", "reason": "call_limit"}
     try:
@@ -365,7 +384,7 @@ def main():
     parser.add_argument("--seed-start", type=int, default=2026120201)
     parser.add_argument("--seeds-per-stratum", type=int, default=3)
     parser.add_argument("--condition", default="AC", choices=("A", "C", "AC", "ABCD"))
-    parser.add_argument("--task", choices=("warm_transfer", "thermal_window"), default="warm_transfer")
+    parser.add_argument("--task", choices=("warm_transfer", "thermal_window", "dropper", "can_transfer"), default="warm_transfer")
     parser.add_argument("--heat-timing", choices=("timer", "event"), default="event")
     parser.add_argument("--select-heat-detail", action="store_true",
                         help="In the thermal-window extension, also let C/D choose a native cup ROI")
@@ -395,8 +414,15 @@ def main():
             parser.error("--one-stratum selects warm-transfer geometry only")
         strata = [(profile,) for profile in PULSE_PROFILES]
         plan = matched_plan(args.seed_start, args.seeds_per_stratum, strata, args.condition, ThermalKey)
+    elif args.task == "dropper":
+        if args.one_stratum:
+            parser.error("--one-stratum selects warm-transfer geometry only")
+        strata = [(spring, pos) for spring in ("soft", "firm") for pos in ("left", "right")]
+        plan = matched_plan(args.seed_start, args.seeds_per_stratum, strata, args.condition, DropperKey)
     else:
         plan = matched_plan(args.seed_start, args.seeds_per_stratum, strata, args.condition)
+        if args.task == "can_transfer":
+            plan = [(EpisodeKey(k.seed,k.visibility,k.spacing,"can"),c) for k,c in plan]
     plan_rows = [{**asdict(key), "condition": condition} for key, condition in plan]
     if args.plan_only:
         print(json.dumps(plan_rows, indent=2))

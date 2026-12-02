@@ -181,6 +181,16 @@ def lab_scene(name, profile, seed=0):
         head.alt.type = mj.mjtOrientation.mjORIENTATION_QUAT
         head.quat = [1, 0, 0, 0]
         spec.geom("thermal_boom").fromto = [.48, .24, .45, .204, -.029, .324]
+    if name == "dropper" and profile in {"soft_left", "soft_right", "firm_left", "firm_right"}:
+        spring, side = profile.split("_")
+        rng = np.random.default_rng([seed, 6353])
+        offset = np.array([rng.uniform(-.006, .006), (1 if side=="left" else -1)*rng.uniform(.004,.008), 0.])
+        for part in ("dropper_fixture", "droplet"):
+            body = spec.body(part)
+            body.pos = body.pos + offset
+        nominal = 400 if spring=="soft" else 550
+        for joint in ("squeeze_n", "squeeze_s"):
+            spec.joint(joint).stiffness[0] = nominal + rng.uniform(-20.,20.)
     model = spec.compile()
     data = mj.MjData(model)
     if name == "thermal_window":
