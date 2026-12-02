@@ -45,6 +45,9 @@
           ratio(pair.estimate_ratio_C_over_A_at_uncached_read_rate)]);
     }
     status.textContent=report.completed_episodes+" / "+report.planned_episodes+"회 종료 · 같은 시드 "+report.matched_pairs.length+"쌍";
+    if(Array.isArray(report.unfinished_episodes)){
+      status.textContent+=" · 시작 후 미종료 "+report.unfinished_episodes.length+"회 · 미시작 "+report.unstarted_episodes+"회";
+    }
     get("paper-findings").textContent="완료한 실행 "+report.completed_episodes+"회에서 "
       +conditions.map(([key,group])=>labels[key]+" "+group.success+" / "+group.episodes+" 성공").join(", ")+"을 관측했다.";
     get("paper-metrics").hidden=false;

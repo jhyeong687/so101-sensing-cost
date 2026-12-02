@@ -48,7 +48,9 @@ def episode(path, entry):
         values = [(c.get("usage") or {}).get(name) for c in calls]
         usage_counts[name] = sum(values) if all(type(v) is int for v in values) else None
     return {**entry, "outcome": outcome["outcome"], "reason": outcome["reason"], "calls": len(calls),
-            "sensor_requests": sum(c.get("action", {}).get("skill") in OBSERVATIONS for c in calls),
+            "sensor_requests": sum((c.get("action") or {}).get("skill") in OBSERVATIONS for c in calls),
+            "usage_receipts": sum(c.get("usage") is not None for c in calls),
+            "known_estimated_subtotal_usd": float(sum(cost for cost in costs if cost is not None)) if any(cost is not None for cost in costs) else None,
             "invalid_action_calls": sum("error" in c["result"] for c in calls),
             **usage_counts, "estimated_usd": None if None in costs else float(sum(costs, Decimal(0))),
             "estimated_usd_at_uncached_read_rate": (None if None in no_discount else float(sum(no_discount, Decimal(0)))),
@@ -109,6 +111,20 @@ def turn_rows(folder, rows):
             estimated = per_call(usage)
             action = call.get("action") or {}
             sampling = call["result"].get("sampling", {})
+            prompt_path = path.with_name(f"prompt-{call['index']:03d}.json")
+            prompt_present = prompt_path.is_file()
+            latest_channels = latest_times = history_channels = None
+            if prompt_present:
+                prompt = json.loads(prompt_path.read_text())
+                latest = prompt["latest_observation"].get("sensors", {})
+                historical = {
+                    channel for turn in prompt["earlier_public_turns"]
+                    for channel, sample in turn["observation"].get("sensors", {}).items()
+                    if "attachment" in sample or "xyz_N" in sample
+                }
+                latest_channels = ",".join(latest)
+                latest_times = json.dumps({ch: sample["t_s"] for ch, sample in latest.items()})
+                history_channels = ",".join(sorted(historical))
             yield {
                 "task": row.get("task", "warm_transfer"), "thermal_profile": row.get("thermal_profile"),
                 "seed": row["seed"], "condition": row["condition"], "call": call["index"],
@@ -117,6 +133,9 @@ def turn_rows(folder, rows):
                 "requested_heat_detail": action.get("detail"),
                 "sample_return_reason": sampling.get("reason"), "local_frames_checked": sampling.get("frames_checked"),
                 "motion_or_action_error": "error" in call["result"],
+                "saved_prompt_present": prompt_present,
+                "sent_latest_channels": latest_channels, "sent_latest_times_s": latest_times,
+                "sent_history_payload_channels": history_channels,
                 "returned_channels": ",".join(call["result"].get("sensors", {})),
                 "sent_image_count": len(call["image_files"]), "retained_turns": call["retained_turns"],
                 "simulation_before_s": call["simulation_before_s"],
@@ -140,10 +159,14 @@ def main():
     args = parser.parse_args()
     manifest = json.loads((args.run / "manifest.json").read_text())
     rows = []
+    unfinished = []
     for entry in manifest["plan"]:
-        row = episode(args.run / f'{entry["seed"]}-{entry["condition"]}', entry)
+        case = args.run / f'{entry["seed"]}-{entry["condition"]}'
+        row = episode(case, entry)
         if row:
             rows.append(row)
+        elif any(case.glob("prompt-*.json")) or (case / "attempts.jsonl").exists() or (case / "turns.jsonl").exists():
+            unfinished.append(entry)
     report = {
         "task": manifest.get("task", "warm_transfer"), "heat_timing": manifest.get("heat_timing"),
         "history_media": manifest.get("history_media", "replay"),
@@ -151,6 +174,8 @@ def main():
         "model": manifest["model"], "reasoning_effort": manifest["reasoning_effort"],
         "backend": manifest["backend"], "engineering": manifest["engineering"],
         "planned_episodes": len(manifest["plan"]), "completed_episodes": len(rows),
+        "started_episodes": len(rows) + len(unfinished), "unfinished_episodes": unfinished,
+        "unstarted_episodes": len(manifest["plan"]) - len(rows) - len(unfinished),
         "rate_card": {"date": RATE_DATE, "url": RATE_SOURCE, "tier": "standard", "cache_retention": "30m",
                       "short": RATE_SHORT, "long": RATE_LONG, "long_above_input_tokens": LONG_CONTEXT},
         "conditions": {c: aggregate([r for r in rows if r["condition"] == c])
