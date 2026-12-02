@@ -7,7 +7,7 @@ import re
 from functools import lru_cache, partial
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, urlsplit
 
 from summarize_astra_study import per_call
 
@@ -74,12 +74,17 @@ def state(group, fallback_pid):
         costs = [per_call(t.get("usage")) for t in turns]
         info = {**row, "case": name, "outcome": outcome, "usage": usage,
                 "calls": len(turns), "reported": sum(t.get("usage") is not None for t in turns),
-                "estimate": float(sum(v for v in costs if v is not None)),
+                "estimate": float(sum(v for v in costs if v is not None)) if any(v is not None for v in costs) else None,
                 "cost_complete": all(v is not None for v in costs)}
         known.append(info)
         latest = info
         latest_list = []
         latest_frames = {}
+        initial = read_json(case / "initial-observation.json") or {}
+        for channel, reading in initial.get("sensors", {}).items():
+            png = Path(reading.get("image", "")).name
+            if FRAME.fullmatch(png):
+                latest_frames[channel] = {"url": f"/frame/{name}/{png}", "t": reading["t_s"]}
         for turn in turns:
             action = turn.get("action") or {}
             result = turn["result"]
@@ -100,7 +105,17 @@ def state(group, fallback_pid):
                 info["pending_since"] = (case / "attempts.jsonl").stat().st_mtime
             except OSError:
                 pass
-    return {"name": folder.name, "model": spec.get("model"), "effort": spec.get("reasoning_effort"),
+    latest_input = None
+    if latest and attempts:
+        index = attempts[-1]["index"]
+        prompt = read_json(folder / latest["case"] / f"prompt-{index:03d}.json")
+        if prompt:
+            latest_input = {"index": index, "fresh": list(prompt["latest_observation"].get("sensors", {})),
+                            "history": sorted({k for turn in prompt["earlier_public_turns"]
+                                              for k,v in turn["observation"].get("sensors", {}).items()
+                                              if {"attachment","xyz_N","nonzero_index_Fx_Fy_Fz_N"}.intersection(v)})}
+    return {"task": spec.get("task", "warm_transfer"), "last_input": latest_input, "name": folder.name, "model": spec.get("model"), "effort": spec.get("reasoning_effort"),
+            "decision_timeout_s": spec.get("decision_timeout_s"),
             "engineering": spec.get("engineering"), "running": running(folder, fallback_pid if folder == group[0] else None),
             "planned": len(spec.get("plan", [])), "episodes": known, "latest": latest,
             "frames": latest_frames, "turns": latest_list[-25:]}
@@ -127,7 +142,15 @@ class Monitor(BaseHTTPRequestHandler):
         if path == "/":
             self.send(Path(__file__).with_suffix(".html").read_bytes(), "text/html; charset=utf-8")
         elif path == "/state":
-            self.send(json.dumps(state(self.group, self.pid), ensure_ascii=False, allow_nan=False).encode(),
+            runs = {p.name:p for p in self.group if (p/"manifest.json").exists()}
+            selected = parse_qs(urlsplit(self.path).query).get("run", [""])[0]
+            choices = [runs[selected]] if selected in runs else self.group
+            summary = state(choices, self.pid)
+            summary["runs"] = [{"name":p.name,"task":(read_json(p/"manifest.json") or {}).get("task","warm_transfer"),
+                                "terminal":sum(1 for _ in p.glob("*-?/result.json")),
+                                "planned":len((read_json(p/"manifest.json") or {}).get("plan",[]))}
+                               for p in runs.values()]
+            self.send(json.dumps(summary, ensure_ascii=False, allow_nan=False).encode(),
                       "application/json; charset=utf-8")
         else:
             parts = path.removeprefix("/frame/").split("/")

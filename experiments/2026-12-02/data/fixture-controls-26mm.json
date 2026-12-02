@@ -1,0 +1,70 @@
+{
+  "can_gap_mm": 26.0,
+  "source": "privileged positive controls",
+  "rows": [
+    {
+      "task": "dropper",
+      "stratum": "soft_left",
+      "seed": 2026122770,
+      "terminal": true,
+      "success": true,
+      "reason": "single_drop_delivered_and_buttons_released"
+    },
+    {
+      "task": "dropper",
+      "stratum": "soft_right",
+      "seed": 2026122771,
+      "terminal": true,
+      "success": true,
+      "reason": "single_drop_delivered_and_buttons_released"
+    },
+    {
+      "task": "dropper",
+      "stratum": "firm_left",
+      "seed": 2026122772,
+      "terminal": true,
+      "success": true,
+      "reason": "single_drop_delivered_and_buttons_released"
+    },
+    {
+      "task": "dropper",
+      "stratum": "firm_right",
+      "seed": 2026122773,
+      "terminal": true,
+      "success": true,
+      "reason": "single_drop_delivered_and_buttons_released"
+    },
+    {
+      "task": "can_transfer",
+      "stratum": "labelled/open",
+      "seed": 2026122774,
+      "terminal": true,
+      "success": false,
+      "reason": "target_deformed"
+    },
+    {
+      "task": "can_transfer",
+      "stratum": "labelled/close",
+      "seed": 2026122775,
+      "terminal": true,
+      "success": false,
+      "reason": "target_deformed"
+    },
+    {
+      "task": "can_transfer",
+      "stratum": "thermal_only/open",
+      "seed": 2026122776,
+      "terminal": true,
+      "success": false,
+      "reason": "target_deformed"
+    },
+    {
+      "task": "can_transfer",
+      "stratum": "thermal_only/close",
+      "seed": 2026122777,
+      "terminal": true,
+      "success": true,
+      "reason": "success"
+    }
+  ]
+}

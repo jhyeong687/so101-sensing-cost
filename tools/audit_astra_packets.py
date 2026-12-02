@@ -23,6 +23,14 @@ def walk_keys(node):
             yield from walk_keys(value)
 
 
+def local_raw(sample, case):
+    # Make copied evidence auditable even when its original absolute paths are unavailable.
+    for record in sample.get("sensors", {}).values():
+        if "image" in record:
+            record["image"] = str(case / "observations" / Path(record["image"]).name)
+    return sample
+
+
 def audit(folder):
     manifest = json.loads((folder / "manifest.json").read_text())
     totals = dict(attempts=0, png_references=0, taxel_arrays=0, receipts=0, in_flight=0)
@@ -35,7 +43,7 @@ def audit(folder):
         initial = case / "initial-observation.json"
         if not initial.is_file():
             raise ValueError(f"Raw initial packet unavailable for independent reconstruction: {case.name}")
-        current = json.loads(initial.read_text())
+        current = local_raw(json.loads(initial.read_text()), case)
         history = []
         condition = case.name[-1]
         for i, line in enumerate(attempts.read_text().splitlines()):
@@ -88,7 +96,7 @@ def audit(folder):
             if turn["result"].get("infrastructure_retry"):
                 continue
             history.append({"observation":current,"action":turn.get("action")})
-            current = turn["result"]
+            current = local_raw(turn["result"], case)
     return totals
 
 

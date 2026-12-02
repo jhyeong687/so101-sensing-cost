@@ -1,0 +1,70 @@
+{
+  "assigned_pairs": 12,
+  "terminal_pairs": 1,
+  "arm_status": {
+    "A": {
+      "success": 0,
+      "pending": 11,
+      "infrastructure": 1
+    },
+    "C": {
+      "success": 0,
+      "pending": 11,
+      "infrastructure": 1
+    }
+  },
+  "operational_delta_bounds_over_assigned": [
+    -0.9166666666666666,
+    0.9166666666666666
+  ],
+  "both_successful": 0,
+  "only_selective_successful": 0,
+  "only_full_successful": 0,
+  "neither_successful": 1,
+  "paired_success_difference_on_terminal_pairs": 0.0,
+  "exploratory_exact_mcnemar_p": null,
+  "receipt_complete_pairs": 0,
+  "ratio_of_total_costs_on_receipt_complete_pairs_only": null,
+  "mean_calls_on_terminal_pairs": {
+    "A": 14,
+    "C": 2
+  },
+  "known_subtotals_on_terminal_pairs_usd": {
+    "A": 0.95716,
+    "C": 0
+  },
+  "missing_receipts_on_terminal_pairs": {
+    "A": 5,
+    "C": 2
+  },
+  "break_even_unknown_C_minus_A_usd_on_terminal_pairs": 0.95716,
+  "overall_price_reduction": null,
+  "pairs": [
+    {
+      "seed": 2026120210,
+      "visibility": "labelled",
+      "spacing": "open",
+      "success_A": false,
+      "success_C": false,
+      "call_ratio_C_over_A": 0.14285714285714285,
+      "estimate_ratio_C_over_A": null,
+      "estimate_ratio_C_over_A_at_uncached_read_rate": null,
+      "per_call_estimate_ratio_C_over_A": null,
+      "calls_A": 14,
+      "outcome_A": "infrastructure_error",
+      "reason_A": "decision_wall_timeout",
+      "estimated_usd_A": null,
+      "usage_receipts_A": 9,
+      "known_estimated_subtotal_usd_A": 0.95716,
+      "estimated_usd_at_uncached_read_rate_A": null,
+      "calls_C": 2,
+      "outcome_C": "infrastructure_error",
+      "reason_C": "decision_wall_timeout",
+      "estimated_usd_C": null,
+      "usage_receipts_C": 0,
+      "known_estimated_subtotal_usd_C": null,
+      "estimated_usd_at_uncached_read_rate_C": null,
+      "sample": "fixture"
+    }
+  ]
+}

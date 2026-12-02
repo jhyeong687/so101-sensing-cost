@@ -1,0 +1,3 @@
+seed,spring,position,task,condition,outcome,reason,calls,sensor_requests,usage_receipts,known_estimated_subtotal_usd,invalid_action_calls,input_tokens,cached_input_tokens,cache_write_input_tokens,output_tokens,reasoning_output_tokens,estimated_usd,estimated_usd_at_uncached_read_rate,local_wall_s,model_wall_s,simulation_s
+2026122100,soft,left,dropper,C,infrastructure_error,decision_wall_timeout,3,1,1,0.074904,0,,,,,,,,0.20163720776326954,498.2031722513493,0.0
+2026122100,soft,left,dropper,A,infrastructure_error,decision_wall_timeout,3,0,1,0.110288,1,,,,,,,,0.014442999847233295,507.41406304063275,0.0

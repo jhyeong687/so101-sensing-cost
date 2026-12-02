@@ -1,0 +1,13 @@
+{
+  "snapshot_utc": "2026-12-02T08:42:58+00:00",
+  "planned": 24,
+  "started": 1,
+  "terminal": 1,
+  "pairs": 0,
+  "attempted": 4,
+  "received": 2,
+  "pending": 0,
+  "confirmed_equivalent_usd": 0.214376,
+  "input_tokens": 23142,
+  "output_tokens": 731
+}

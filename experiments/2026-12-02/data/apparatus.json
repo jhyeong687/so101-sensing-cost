@@ -1,0 +1,18 @@
+{
+  "system": "Darwin",
+  "machine": "arm64",
+  "python": "3.11.15",
+  "mujoco": "3.17.0",
+  "numpy": "2.4.6",
+  "pillow": "13.0.0",
+  "gripper_profile": "r4-cad",
+  "gripper_sha256": {
+    "left_rack.stl": "fce59f701b7b39627a9ce73519e01117aecb7476edd267952277b4d980904403",
+    "pinion.stl": "72e12d8f0241640998b1f749e4f340d3a33f6b098d019fb5d97ebe98f2a3edaa",
+    "profile.txt": "0b3ff69132bd03395d9d0f26a6d270586eda4b60aea916f94efbd0ac9cb38882",
+    "rail.stl": "c91c0f349e60b41f01a9688e5a22242d74799d5390a8cc235d72191351fb744f",
+    "right_rack.stl": "22a19451d78667aec6a57118f849dcd286a99897d91d58eeb66c3b2b4585b0de",
+    "servo_plate.stl": "9e8135cb83a75a2464f0a7173417d0df38c3c20a7722dadbcebb2208fd241911",
+    "support.stl": "02e45f91cac987991636e31011b2f509f0a8bc4f1c97e57e7fb899847a7621fb"
+  }
+}

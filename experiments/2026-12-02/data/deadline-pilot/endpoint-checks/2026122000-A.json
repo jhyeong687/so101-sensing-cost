@@ -1,0 +1,15 @@
+{
+  "case": "2026122000-A",
+  "task": "thermal_window",
+  "recorded_outcome": "infrastructure_error",
+  "recorded_reason": "decision_wall_timeout",
+  "replayed_actions": 2,
+  "final_sim_s": 3.77,
+  "hypothetical_finish": false,
+  "hypothetical_reason": "dip_duration_incomplete",
+  "diagnostics": {
+    "true_first_crossing_s": 2.6059999999999346,
+    "first_wet_s": null,
+    "longest_dip_s": 0.0
+  }
+}

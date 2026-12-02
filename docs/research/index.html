@@ -25,7 +25,7 @@
 
   <section class="paper-section" aria-labelledby="abstract">
     <h2 id="abstract">초록</h2>
-    <p>모델이 관측을 고르면 한 판단의 입력은 작아질 수 있지만, 빠진 증거를 다시 요청하는 판단이 늘어날 수 있다. 이 연구는 SO-ARM101이 따뜻한 물체를 식별해 트레이에 세우는 과제에서 <strong>전체 작업 성공률</strong>과 <strong>종료까지의 사용량</strong>을 함께 측정한다. GPT-6.2 Astra xhigh가 관측, Cartesian 목표, 그리퍼 간격과 종료를 정한다. 같은 시드에서 센서를 모두 전달하는 조건과 스킬북으로 하나씩 요청하는 조건을 비교한다.</p>
+    <p>모델이 관측을 고르면 한 판단의 입력은 작아질 수 있지만, 빠진 증거를 다시 요청하는 판단이 늘어날 수 있다. 이 연구는 SO-ARM101이 단단한 통과 얇은 캔을 옮기고, 용액 온도에 따라 시험지를 다루고, 스포이드로 한 방울을 떨어뜨리는 과제에서 <strong>전체 작업 성공률</strong>과 <strong>종료까지의 사용량</strong>을 함께 측정한다. GPT-6.2 Astra xhigh가 관측, Cartesian 목표, 그리퍼 간격과 종료를 정한다. 같은 시드에서 센서를 모두 전달하는 조건과 스킬북으로 하나씩 요청하는 조건을 비교한다.</p>
     <p class="study-findings" id="paper-findings">짝지은 실행 결과가 수집되면 공개 데이터와 함께 보고한다.</p>
   </section>
 
@@ -45,34 +45,28 @@
     <h2 id="timed-title">마지막 온도가 같다면, 언제 봐야 할까?</h2>
     <p>시험지 지시는 하나다. 12초 안에 컵이 한 번이라도 34 °C에 닿으면 시험지를 담갔다 꺼내고, 그동안 닿지 않으면 마른 상태로 둔다. 이른 가열과 늦은 가열에 각각 기준 도달·미달 장면을 만들었다.</p>
     <figure class="thermal-check">
-      <a href="data/thermal-window.png" aria-label="4 Hz 열화상 판독 그래프 크게 보기"><img src="data/thermal-window.png" width="1575" height="547" loading="lazy" alt="이른 시료는 3.25초, 늦은 시료는 8.25초에 처음 34도에 도달한다. 두 미달 시료는 약 31도에서 식는다."></a>
-      <figcaption>고정 열화상 중앙 4 × 4 픽셀의 중앙값 · MuJoCo 장치 점검, 모델 호출 0회</figcaption>
+      <a href="data/thermal-cohorts.png"><img src="data/thermal-cohorts.png" loading="lazy" width="2070" height="660" alt="48개 장면의 중앙 온도 곡선. 가열 시각을 1.5초 옮기면 고정 관측 시각 두 곳이 모든 고온 구간을 빗나간다."></a>
+      <figcaption>고정 열화상 중앙 4 × 4 픽셀의 중앙값. 같은 48개 장면의 가열 시각을 1.5초씩 옮겨 다시 측정했다.</figcaption>
     </figure>
-    <p>12초의 마지막 판독은 네 장면 모두 25.6 °C였다. 모델은 원하는 시각을 지정하거나, 그때까지 중앙 영역이 기준 온도에 닿으면 한 장을 보내도록 예약할 수 있다. 로컬이 감시한 프레임 수와 모델에 전달한 프레임 수를 따로 기록한다.</p>
-    <p><a href="https://github.com/jhyeong687/so101-sensing-cost/blob/main/protocol/EXPERIMENT-PLAN.ko.md">실험 계획과 비교 기준 ↗</a> · <a href="data/timed-sensing-check.json" download>4 Hz 판독 기록 ↓</a></p>
+    <p>매번 48장을 읽으면 두 시간 조건에서 각각 48/48개를 판별했다. 3.5초와 8.5초에만 보내면 원래 조건에서 48/48개, 가열 시각이 바뀌면 24/48개를 맞혔다. 로컬에서 기준 도달을 감시해 첫 도달 또는 마감 때 한 장을 보내면 두 조건 모두 48/48개였다.</p>
+    <h3>실제로 시험지를 담갔다 꺼낼 수 있었나</h3>
+    <p>별도의 24개 시드에서 열 판독 이후 공통 파지·침지 동작을 실행했다. 같은 장면을 매번 초기화해 4개 관측 방식과 2개 시간 조건, 총 192회 조작을 검사했다.</p>
+    <div class="paper-table"><table><caption>고정 제어기의 물리 성공 횟수 / 장면 수 · Astra 호출 0회</caption>
+      <thead><tr><th>열 관측 방식</th><th>원래 가열 시각</th><th>시각 이동</th></tr></thead>
+      <tbody><tr><td>매 프레임, 도달하면 동작</td><td>24 / 24</td><td>24 / 24</td></tr><tr><td>마감에 한 번</td><td>12 / 24</td><td>12 / 24</td></tr><tr><td>고정 두 시점</td><td>24 / 24</td><td>12 / 24</td></tr><tr><td>로컬 기준 감시</td><td>24 / 24</td><td>24 / 24</td></tr></tbody></table></div>
+    <p><a href="https://github.com/jhyeong687/so101-sensing-cost/blob/main/experiments/2026-12-02/data/strip-policy-grades.csv">192회 물리 판정과 실제 침지 시간 ↗</a></p>
   </section>
 
   <section class="paper-section" id="results" aria-labelledby="results-title">
-    <h2 id="results-title">짝지은 실행 결과</h2>
-    <p id="paper-status" role="status">실험 집계를 읽는 중입니다.</p>
-    <div id="paper-metrics" hidden>
-      <div class="paper-table"><table>
-        <caption>종료 기록이 있는 에피소드의 집계 · 실패와 인프라 종료 포함</caption>
-        <thead><tr><th scope="col">조건</th><th scope="col">성공</th><th scope="col">평균 호출</th><th scope="col">평균 환산비</th><th scope="col">성공당 환산비</th></tr></thead>
-        <tbody id="paper-conditions"></tbody>
-      </table></div>
-      <figure id="paper-cost-chart" class="paper-chart" hidden>
-        <figcaption>에피소드당 평균 환산 비용 <span>USD · 전체 시도</span></figcaption>
-        <div id="paper-cost-bars"></div>
-      </figure>
-      <h3>호출이 늘면 절약이 얼마나 남는가</h3>
-      <p>짝마다 C/A 전체 비용 비율을 호출 수 비율과 평균 호출 비용 비율의 곱으로 표시한다. 1보다 작은 전체 비용 비율은 선택형이 더 저렴했던 장면이다.</p>
-      <div class="paper-table"><table>
-        <caption>같은 시드에 대한 비교</caption>
-        <thead><tr><th scope="col">시드</th><th scope="col">성공 A / C</th><th scope="col">호출 수 C/A</th><th scope="col">호출당 비용 C/A</th><th scope="col">전체 비용 C/A</th><th scope="col">캐시 읽기 할인 없이</th></tr></thead>
-        <tbody id="paper-pairs"></tbody>
-      </table></div>
-    </div>
+    <h2 id="results-title">Astra가 직접 수행한 조작</h2>
+    <p id="paper-status" role="status">공개된 실행 기록을 읽는 중입니다.</p>
+    <div id="paper-metrics" hidden class="paper-table"><table>
+      <caption>같은 시드로 두 조건을 배정했다. 성공의 분모에는 종료한 에피소드가 들어간다. 대시는 아직 종료된 실행이 없다는 뜻이다.</caption>
+      <thead><tr><th>과제</th><th>전체 센서 성공</th><th>선택형 성공</th><th>완료한 짝</th><th>수신 영수증 / 호출</th><th>확인된 환산비</th></tr></thead><tbody id="paper-conditions"></tbody>
+    </table></div>
+    <p>각 행에서 호출 수를 누르면 어떤 감각이 전달됐고 모델이 무슨 행동을 골랐는지 확인할 수 있다. 원격 추론 동안 물리 시계는 멈춘다. 주 실험에는 판단별 대기시간 제한이 없다. 사용량은 호출 영수증이 도착하면 기록하며, 영수증이 누락된 에피소드의 총액은 미상으로 둔다.</p>
+    <details><summary>초기 4분 제한에서 일어난 일</summary>
+    <p>기존 운영 파일럿에서 7개 에피소드가 응답 시간 초과로 종료됐다. 첫 통 이송은 동작 9개를 재현했을 때 이미 기립·배치·해제 판정을 통과했지만 모델의 완료 선언이 없었다. 이 7회는 보존했으며, 대기 제한을 없앤 뒤 새 시드에서 시작한 위 집계와 별도로 공개한다. <a href="https://github.com/jhyeong687/so101-sensing-cost/tree/main/experiments/2026-12-02/data/deadline-pilot">기존 입력·영수증·종료 상태 ↗</a></p></details>
   </section>
 
   <section class="paper-section" aria-labelledby="limits-title">
@@ -83,10 +77,11 @@
   <section class="paper-section" id="data" aria-labelledby="data-title">
     <h2 id="data-title">데이터와 재현</h2>
     <ul class="paper-links">
-      <li><a href="https://github.com/jhyeong687/so101-sensing-cost/blob/main/protocol/ASTRA-PILOT.ko.md">실행 규약과 중단 기준 ↗</a></li>
+      <li><a href="https://github.com/jhyeong687/so101-sensing-cost/blob/main/protocol/DECISION-WAIT.ko.md">대기 규칙과 시드 배정 ↗</a></li>
       <li><a href="https://github.com/jhyeong687/so101-sensing-cost/blob/main/tools/run_astra_study.py">폐루프 실행기 ↗</a></li>
       <li><a href="https://github.com/jhyeong687/so101-sensing-cost/blob/main/tools/summarize_astra_study.py">사용량과 비용 집계 코드 ↗</a></li>
-      <li id="paper-download" hidden><a href="data/episodes.csv" download>에피소드별 데이터 CSV ↓</a> · <a href="data/turns.csv" download>호출별 사용량 CSV ↓</a> · <a href="data/summary.json" download>집계 JSON ↓</a></li>
+      <li><a href="data/agent-study.json" download>과제별 성공·비용·누락 집계 JSON ↓</a></li>
+      <li><a href="https://github.com/jhyeong687/so101-sensing-cost/tree/main/experiments/2026-12-02/data/agents">네 과제의 배정표와 원본 입력·응답 ZIP ↗</a></li>
     </ul>
   </section>
 </main>

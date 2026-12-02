@@ -1,0 +1,43 @@
+{
+  "assigned_pairs": 12,
+  "terminal_pairs": 0,
+  "arm_status": {
+    "A": {
+      "success": 0,
+      "pending": 12,
+      "infrastructure": 0
+    },
+    "C": {
+      "success": 0,
+      "pending": 12,
+      "infrastructure": 0
+    }
+  },
+  "operational_delta_bounds_over_assigned": [
+    -1.0,
+    1.0
+  ],
+  "both_successful": 0,
+  "only_selective_successful": 0,
+  "only_full_successful": 0,
+  "neither_successful": 0,
+  "paired_success_difference_on_terminal_pairs": null,
+  "exploratory_exact_mcnemar_p": null,
+  "receipt_complete_pairs": 0,
+  "ratio_of_total_costs_on_receipt_complete_pairs_only": null,
+  "mean_calls_on_terminal_pairs": {
+    "A": null,
+    "C": null
+  },
+  "known_subtotals_on_terminal_pairs_usd": {
+    "A": 0,
+    "C": 0
+  },
+  "missing_receipts_on_terminal_pairs": {
+    "A": 0,
+    "C": 0
+  },
+  "break_even_unknown_C_minus_A_usd_on_terminal_pairs": null,
+  "overall_price_reduction": null,
+  "pairs": []
+}

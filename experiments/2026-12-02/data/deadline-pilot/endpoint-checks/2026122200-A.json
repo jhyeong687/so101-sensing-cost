@@ -1,0 +1,22 @@
+{
+  "case": "2026122200-A",
+  "task": "can_transfer",
+  "recorded_outcome": "infrastructure_error",
+  "recorded_reason": "decision_wall_timeout",
+  "replayed_actions": 0,
+  "final_sim_s": 0.25,
+  "hypothetical_finish": false,
+  "hypothetical_reason": "target_outside",
+  "diagnostics": {
+    "target_center_m": [
+      0.18350155540477373,
+      0.038435572066410004,
+      0.019207636694803333
+    ],
+    "distractor_center_m": [
+      0.2551539439182183,
+      0.03843557206641001,
+      0.019207636694803333
+    ]
+  }
+}

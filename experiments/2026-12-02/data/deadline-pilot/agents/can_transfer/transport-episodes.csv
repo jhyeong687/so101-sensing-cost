@@ -1,0 +1,3 @@
+seed,visibility,spacing,sample,condition,outcome,reason,calls,sensor_requests,usage_receipts,known_estimated_subtotal_usd,invalid_action_calls,input_tokens,cached_input_tokens,cache_write_input_tokens,output_tokens,reasoning_output_tokens,estimated_usd,estimated_usd_at_uncached_read_rate,local_wall_s,model_wall_s,simulation_s
+2026122200,labelled,open,can,A,infrastructure_error,decision_wall_timeout,2,0,0,,0,,,,,,,,3.123888745903969e-06,480.03403104213066,0.0
+2026122200,labelled,open,can,C,infrastructure_error,decision_wall_timeout,5,1,3,0.1692656,1,,,,,,,,0.3878125420305878,539.6309521670919,0.768

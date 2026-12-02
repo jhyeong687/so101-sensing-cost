@@ -1,0 +1,167 @@
+{
+  "backend": "chatgpt_subscription_codex_cli",
+  "model": "gpt-6.2-astra",
+  "reasoning_effort": "xhigh",
+  "engineering": false,
+  "call_limit": 72,
+  "decision_timeout_s": 240.0,
+  "identical_action_limit": 5,
+  "wall_timeout_retries": 1,
+  "history_turns": 5,
+  "image_mode": "native_attachments",
+  "task": "thermal_window",
+  "heat_timing": "event",
+  "history_media": "last_seen",
+  "select_heat_detail": true,
+  "codex_version": "codex-cli 0.167.0",
+  "environment_revision": "9013f84305bfca5ed4dac4e13e8f39e00c051e86",
+  "runner_sha256": "6589147ba3c73719ac4a2a7c46778565e80a7d318cdbbd65e13a456dc2391b9f",
+  "plan": [
+    {
+      "seed": 2026122000,
+      "thermal_profile": "early_hot",
+      "task": "thermal_window",
+      "condition": "A"
+    },
+    {
+      "seed": 2026122000,
+      "thermal_profile": "early_hot",
+      "task": "thermal_window",
+      "condition": "C"
+    },
+    {
+      "seed": 2026122001,
+      "thermal_profile": "early_hot",
+      "task": "thermal_window",
+      "condition": "C"
+    },
+    {
+      "seed": 2026122001,
+      "thermal_profile": "early_hot",
+      "task": "thermal_window",
+      "condition": "A"
+    },
+    {
+      "seed": 2026122002,
+      "thermal_profile": "early_hot",
+      "task": "thermal_window",
+      "condition": "A"
+    },
+    {
+      "seed": 2026122002,
+      "thermal_profile": "early_hot",
+      "task": "thermal_window",
+      "condition": "C"
+    },
+    {
+      "seed": 2026122003,
+      "thermal_profile": "early_near",
+      "task": "thermal_window",
+      "condition": "A"
+    },
+    {
+      "seed": 2026122003,
+      "thermal_profile": "early_near",
+      "task": "thermal_window",
+      "condition": "C"
+    },
+    {
+      "seed": 2026122004,
+      "thermal_profile": "early_near",
+      "task": "thermal_window",
+      "condition": "C"
+    },
+    {
+      "seed": 2026122004,
+      "thermal_profile": "early_near",
+      "task": "thermal_window",
+      "condition": "A"
+    },
+    {
+      "seed": 2026122005,
+      "thermal_profile": "early_near",
+      "task": "thermal_window",
+      "condition": "C"
+    },
+    {
+      "seed": 2026122005,
+      "thermal_profile": "early_near",
+      "task": "thermal_window",
+      "condition": "A"
+    },
+    {
+      "seed": 2026122006,
+      "thermal_profile": "late_hot",
+      "task": "thermal_window",
+      "condition": "C"
+    },
+    {
+      "seed": 2026122006,
+      "thermal_profile": "late_hot",
+      "task": "thermal_window",
+      "condition": "A"
+    },
+    {
+      "seed": 2026122007,
+      "thermal_profile": "late_hot",
+      "task": "thermal_window",
+      "condition": "A"
+    },
+    {
+      "seed": 2026122007,
+      "thermal_profile": "late_hot",
+      "task": "thermal_window",
+      "condition": "C"
+    },
+    {
+      "seed": 2026122008,
+      "thermal_profile": "late_hot",
+      "task": "thermal_window",
+      "condition": "A"
+    },
+    {
+      "seed": 2026122008,
+      "thermal_profile": "late_hot",
+      "task": "thermal_window",
+      "condition": "C"
+    },
+    {
+      "seed": 2026122009,
+      "thermal_profile": "late_near",
+      "task": "thermal_window",
+      "condition": "C"
+    },
+    {
+      "seed": 2026122009,
+      "thermal_profile": "late_near",
+      "task": "thermal_window",
+      "condition": "A"
+    },
+    {
+      "seed": 2026122010,
+      "thermal_profile": "late_near",
+      "task": "thermal_window",
+      "condition": "C"
+    },
+    {
+      "seed": 2026122010,
+      "thermal_profile": "late_near",
+      "task": "thermal_window",
+      "condition": "A"
+    },
+    {
+      "seed": 2026122011,
+      "thermal_profile": "late_near",
+      "task": "thermal_window",
+      "condition": "A"
+    },
+    {
+      "seed": 2026122011,
+      "thermal_profile": "late_near",
+      "task": "thermal_window",
+      "condition": "C"
+    }
+  ],
+  "sparse_touch": true,
+  "created_utc": "2026-12-02T08:17:56.558025+00:00"
+}

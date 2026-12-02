@@ -1,0 +1,16 @@
+{
+  "case": "2026122100-C",
+  "task": "dropper",
+  "recorded_outcome": "infrastructure_error",
+  "recorded_reason": "decision_wall_timeout",
+  "replayed_actions": 1,
+  "final_sim_s": 0.25,
+  "hypothetical_finish": false,
+  "hypothetical_reason": "paper_not_touched_by_drop",
+  "diagnostics": {
+    "release_s": null,
+    "landed_s": null,
+    "button_travel_mm": 0.0,
+    "post_landing_rgb_available": false
+  }
+}

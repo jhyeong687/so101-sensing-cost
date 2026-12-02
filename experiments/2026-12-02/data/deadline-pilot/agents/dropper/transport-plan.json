@@ -1,0 +1,191 @@
+{
+  "backend": "chatgpt_subscription_codex_cli",
+  "model": "gpt-6.2-astra",
+  "reasoning_effort": "xhigh",
+  "engineering": false,
+  "call_limit": 30,
+  "decision_timeout_s": 240.0,
+  "identical_action_limit": 5,
+  "wall_timeout_retries": 1,
+  "history_turns": 5,
+  "image_mode": "native_attachments",
+  "task": "dropper",
+  "heat_timing": null,
+  "history_media": "last_seen",
+  "select_heat_detail": false,
+  "codex_version": "codex-cli 0.167.0",
+  "environment_revision": "ffc6dca57b6c7f9dffadac8a853e0dab5aefbae8",
+  "runner_sha256": "0e70cedb80e0e130f77e257814010d68d5c5ace10c5015e3a85ace1ce351fdb4",
+  "plan": [
+    {
+      "seed": 2026122100,
+      "spring": "soft",
+      "position": "left",
+      "task": "dropper",
+      "condition": "C"
+    },
+    {
+      "seed": 2026122100,
+      "spring": "soft",
+      "position": "left",
+      "task": "dropper",
+      "condition": "A"
+    },
+    {
+      "seed": 2026122101,
+      "spring": "soft",
+      "position": "left",
+      "task": "dropper",
+      "condition": "C"
+    },
+    {
+      "seed": 2026122101,
+      "spring": "soft",
+      "position": "left",
+      "task": "dropper",
+      "condition": "A"
+    },
+    {
+      "seed": 2026122102,
+      "spring": "soft",
+      "position": "left",
+      "task": "dropper",
+      "condition": "A"
+    },
+    {
+      "seed": 2026122102,
+      "spring": "soft",
+      "position": "left",
+      "task": "dropper",
+      "condition": "C"
+    },
+    {
+      "seed": 2026122103,
+      "spring": "soft",
+      "position": "right",
+      "task": "dropper",
+      "condition": "A"
+    },
+    {
+      "seed": 2026122103,
+      "spring": "soft",
+      "position": "right",
+      "task": "dropper",
+      "condition": "C"
+    },
+    {
+      "seed": 2026122104,
+      "spring": "soft",
+      "position": "right",
+      "task": "dropper",
+      "condition": "A"
+    },
+    {
+      "seed": 2026122104,
+      "spring": "soft",
+      "position": "right",
+      "task": "dropper",
+      "condition": "C"
+    },
+    {
+      "seed": 2026122105,
+      "spring": "soft",
+      "position": "right",
+      "task": "dropper",
+      "condition": "C"
+    },
+    {
+      "seed": 2026122105,
+      "spring": "soft",
+      "position": "right",
+      "task": "dropper",
+      "condition": "A"
+    },
+    {
+      "seed": 2026122106,
+      "spring": "firm",
+      "position": "left",
+      "task": "dropper",
+      "condition": "C"
+    },
+    {
+      "seed": 2026122106,
+      "spring": "firm",
+      "position": "left",
+      "task": "dropper",
+      "condition": "A"
+    },
+    {
+      "seed": 2026122107,
+      "spring": "firm",
+      "position": "left",
+      "task": "dropper",
+      "condition": "C"
+    },
+    {
+      "seed": 2026122107,
+      "spring": "firm",
+      "position": "left",
+      "task": "dropper",
+      "condition": "A"
+    },
+    {
+      "seed": 2026122108,
+      "spring": "firm",
+      "position": "left",
+      "task": "dropper",
+      "condition": "A"
+    },
+    {
+      "seed": 2026122108,
+      "spring": "firm",
+      "position": "left",
+      "task": "dropper",
+      "condition": "C"
+    },
+    {
+      "seed": 2026122109,
+      "spring": "firm",
+      "position": "right",
+      "task": "dropper",
+      "condition": "A"
+    },
+    {
+      "seed": 2026122109,
+      "spring": "firm",
+      "position": "right",
+      "task": "dropper",
+      "condition": "C"
+    },
+    {
+      "seed": 2026122110,
+      "spring": "firm",
+      "position": "right",
+      "task": "dropper",
+      "condition": "A"
+    },
+    {
+      "seed": 2026122110,
+      "spring": "firm",
+      "position": "right",
+      "task": "dropper",
+      "condition": "C"
+    },
+    {
+      "seed": 2026122111,
+      "spring": "firm",
+      "position": "right",
+      "task": "dropper",
+      "condition": "C"
+    },
+    {
+      "seed": 2026122111,
+      "spring": "firm",
+      "position": "right",
+      "task": "dropper",
+      "condition": "A"
+    }
+  ],
+  "sparse_touch": true,
+  "created_utc": "2026-12-02T08:20:44.658563+00:00"
+}

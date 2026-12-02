@@ -1,0 +1,191 @@
+{
+  "backend": "chatgpt_subscription_codex_cli",
+  "model": "gpt-6.2-astra",
+  "reasoning_effort": "xhigh",
+  "engineering": false,
+  "call_limit": 30,
+  "decision_timeout_s": 240.0,
+  "identical_action_limit": 5,
+  "wall_timeout_retries": 1,
+  "history_turns": 5,
+  "image_mode": "native_attachments",
+  "task": "warm_transfer",
+  "heat_timing": null,
+  "history_media": "last_seen",
+  "select_heat_detail": false,
+  "codex_version": "codex-cli 0.167.0",
+  "environment_revision": "9013f84305bfca5ed4dac4e13e8f39e00c051e86",
+  "runner_sha256": "6589147ba3c73719ac4a2a7c46778565e80a7d318cdbbd65e13a456dc2391b9f",
+  "plan": [
+    {
+      "seed": 2026120210,
+      "visibility": "labelled",
+      "spacing": "open",
+      "sample": "fixture",
+      "condition": "A"
+    },
+    {
+      "seed": 2026120210,
+      "visibility": "labelled",
+      "spacing": "open",
+      "sample": "fixture",
+      "condition": "C"
+    },
+    {
+      "seed": 2026120211,
+      "visibility": "labelled",
+      "spacing": "open",
+      "sample": "fixture",
+      "condition": "C"
+    },
+    {
+      "seed": 2026120211,
+      "visibility": "labelled",
+      "spacing": "open",
+      "sample": "fixture",
+      "condition": "A"
+    },
+    {
+      "seed": 2026120212,
+      "visibility": "labelled",
+      "spacing": "open",
+      "sample": "fixture",
+      "condition": "C"
+    },
+    {
+      "seed": 2026120212,
+      "visibility": "labelled",
+      "spacing": "open",
+      "sample": "fixture",
+      "condition": "A"
+    },
+    {
+      "seed": 2026120213,
+      "visibility": "labelled",
+      "spacing": "close",
+      "sample": "fixture",
+      "condition": "C"
+    },
+    {
+      "seed": 2026120213,
+      "visibility": "labelled",
+      "spacing": "close",
+      "sample": "fixture",
+      "condition": "A"
+    },
+    {
+      "seed": 2026120214,
+      "visibility": "labelled",
+      "spacing": "close",
+      "sample": "fixture",
+      "condition": "A"
+    },
+    {
+      "seed": 2026120214,
+      "visibility": "labelled",
+      "spacing": "close",
+      "sample": "fixture",
+      "condition": "C"
+    },
+    {
+      "seed": 2026120215,
+      "visibility": "labelled",
+      "spacing": "close",
+      "sample": "fixture",
+      "condition": "A"
+    },
+    {
+      "seed": 2026120215,
+      "visibility": "labelled",
+      "spacing": "close",
+      "sample": "fixture",
+      "condition": "C"
+    },
+    {
+      "seed": 2026120216,
+      "visibility": "thermal_only",
+      "spacing": "open",
+      "sample": "fixture",
+      "condition": "C"
+    },
+    {
+      "seed": 2026120216,
+      "visibility": "thermal_only",
+      "spacing": "open",
+      "sample": "fixture",
+      "condition": "A"
+    },
+    {
+      "seed": 2026120217,
+      "visibility": "thermal_only",
+      "spacing": "open",
+      "sample": "fixture",
+      "condition": "C"
+    },
+    {
+      "seed": 2026120217,
+      "visibility": "thermal_only",
+      "spacing": "open",
+      "sample": "fixture",
+      "condition": "A"
+    },
+    {
+      "seed": 2026120218,
+      "visibility": "thermal_only",
+      "spacing": "open",
+      "sample": "fixture",
+      "condition": "A"
+    },
+    {
+      "seed": 2026120218,
+      "visibility": "thermal_only",
+      "spacing": "open",
+      "sample": "fixture",
+      "condition": "C"
+    },
+    {
+      "seed": 2026120219,
+      "visibility": "thermal_only",
+      "spacing": "close",
+      "sample": "fixture",
+      "condition": "A"
+    },
+    {
+      "seed": 2026120219,
+      "visibility": "thermal_only",
+      "spacing": "close",
+      "sample": "fixture",
+      "condition": "C"
+    },
+    {
+      "seed": 2026120220,
+      "visibility": "thermal_only",
+      "spacing": "close",
+      "sample": "fixture",
+      "condition": "A"
+    },
+    {
+      "seed": 2026120220,
+      "visibility": "thermal_only",
+      "spacing": "close",
+      "sample": "fixture",
+      "condition": "C"
+    },
+    {
+      "seed": 2026120221,
+      "visibility": "thermal_only",
+      "spacing": "close",
+      "sample": "fixture",
+      "condition": "C"
+    },
+    {
+      "seed": 2026120221,
+      "visibility": "thermal_only",
+      "spacing": "close",
+      "sample": "fixture",
+      "condition": "A"
+    }
+  ],
+  "sparse_touch": true,
+  "created_utc": "2026-12-02T07:53:44.238170+00:00"
+}

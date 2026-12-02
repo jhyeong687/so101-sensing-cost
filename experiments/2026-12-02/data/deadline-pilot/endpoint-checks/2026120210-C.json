@@ -1,0 +1,22 @@
+{
+  "case": "2026120210-C",
+  "task": "warm_transfer",
+  "recorded_outcome": "infrastructure_error",
+  "recorded_reason": "decision_wall_timeout",
+  "replayed_actions": 0,
+  "final_sim_s": 0.25,
+  "hypothetical_finish": false,
+  "hypothetical_reason": "target_outside",
+  "diagnostics": {
+    "target_center_m": [
+      0.24717831198317153,
+      0.030104550294238662,
+      0.014262237358393638
+    ],
+    "distractor_center_m": [
+      0.17941398692386595,
+      0.030104550294238662,
+      0.014262237358393638
+    ]
+  }
+}
