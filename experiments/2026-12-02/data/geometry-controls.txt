@@ -1,0 +1,2 @@
+48 paired layouts (24 RGB-indicative + 24 thermal-only); 288 geometric IK targets. Both container patches visible from a side RGB in all starts.
+32x24 thermal: >= 5 pixels/container with >=75% footprint; minimum warm–ambient median gap 12.40 °C. All counterfactual + terminal controls passed.
