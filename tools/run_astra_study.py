@@ -5,6 +5,7 @@ import fcntl
 import json
 import os
 import random
+import re
 import shutil
 import subprocess
 import sys
@@ -175,7 +176,7 @@ def prompt_payload(greeting, history, current, atlas_folder=None, history_media=
 class Astra:
     def __init__(self, directory, timeout, task="warm_transfer", heat_timing="event", select_heat_detail=False):
         self.directory = directory
-        self.timeout = timeout
+        self.timeout = timeout or None
         schema = directory / "schema.json"
         instructions = directory / "instructions.txt"
         properties = dict(SCHEMA["properties"])
@@ -230,11 +231,15 @@ class Astra:
             response = subprocess.run(command, input=prompt, capture_output=True, text=True,
                                       timeout=self.timeout, env=self.env)
             stdout = response.stdout
+            stderr = response.stderr
             returncode = response.returncode
         except subprocess.TimeoutExpired as error:
             stdout = (error.stdout or b"").decode(errors="replace")
+            stderr = (error.stderr or b"").decode(errors="replace")
             returncode = None
-        audit = {"wall_s": monotonic()-started, "usage": None}
+        audit = {"wall_s": monotonic()-started, "usage": None,
+                 "finished_utc": datetime.now(timezone.utc).isoformat(),
+                 "transport_status_codes": sorted(set(re.findall(r"(?i)(?:status(?: code)?[ :=]+|HTTP[/0-9.]* |unexpected status )(429|500|502|503|504)\b", stderr)))}
         try:
             lines = stdout.splitlines()
             if returncode is None and not stdout.endswith("\n"):
@@ -298,6 +303,7 @@ def simulate(key, condition, folder, agent, call_limit, history_turns, image_mod
             history = public[-history_turns:] if condition != "D" else []
             prompt, images = prompt_payload(greeting, history, current, atlases, history_media, sparse_touch)
             request_record = {
+                "submitted_utc": datetime.now(timezone.utc).isoformat(),
                 "index": idx+1, "prompt_sha256": hashlib.sha256(prompt.encode()).hexdigest(),
                 "image_files": [str(img.relative_to(folder)) for img in images],
                 "image_sha256": [hashlib.sha256(img.read_bytes()).hexdigest() for img in images],
@@ -390,7 +396,7 @@ def main():
                         help="In the thermal-window extension, also let C/D choose a native cup ROI")
     parser.add_argument("--one-stratum", nargs=2, metavar=("VISIBILITY", "SPACING"))
     parser.add_argument("--call-limit", type=int, help="Default 30 for transport, 72 for a 12 s thermal window")
-    parser.add_argument("--decision-timeout", type=float, default=240.)
+    parser.add_argument("--decision-timeout", type=float, default=0., help="Wall-clock limit per decision in seconds. Zero waits for the CLI to finish with no local deadline.")
     parser.add_argument("--history-turns", type=int, default=5)
     parser.add_argument("--history-media", choices=("replay", "latest", "last_seen"), default="replay",
                         help="Replay past packets, only their timestamps, or the most recent sample per channel across the history window")
@@ -398,13 +404,15 @@ def main():
     parser.add_argument("--engineering", action="store_true", help="Exclude seen seeds from the held-out study")
     parser.add_argument("--resume", action="store_true", help="Continue at the next previously unstarted episode")
     parser.add_argument("--image-mode", choices=("native_attachments", "packet_atlas"), default="packet_atlas")
+    parser.add_argument("--max-new-episodes", type=int, help="Yield the run lock after this many new terminal episodes; resume preserves the assigned order")
+    parser.add_argument("--register-only", action="store_true", help="Write and verify the run manifest, instructions, and schema without sending a model request")
     parser.add_argument("--plan-only", action="store_true", help="Print the fixed schedule without using ChatGPT")
     args = parser.parse_args()
     if args.call_limit is None:
         args.call_limit = 72 if args.task == "thermal_window" else 30
     if args.select_heat_detail and args.task != "thermal_window":
         parser.error("--select-heat-detail applies to thermal_window")
-    if min(args.seed_start, args.seeds_per_stratum, args.history_turns, args.call_limit, args.decision_timeout) <= 0:
+    if min(args.seed_start, args.seeds_per_stratum, args.history_turns, args.call_limit) <= 0 or args.decision_timeout < 0:
         parser.error("Simulation, history and episode limits must be positive")
     strata = [tuple(args.one_stratum)] if args.one_stratum else [(v,s) for v in VISIBILITY for s in SPACING]
     if any(v not in VISIBILITY or s not in SPACING for v,s in strata):
@@ -440,8 +448,8 @@ def main():
     manifest = {
         "backend": "chatgpt_subscription_codex_cli",
         "model": MODEL, "reasoning_effort": EFFORT, "engineering": args.engineering,
-        "call_limit": args.call_limit, "decision_timeout_s": args.decision_timeout,
-        "identical_action_limit": 5, "wall_timeout_retries": 1, "history_turns": args.history_turns,
+        "call_limit": args.call_limit, "decision_timeout_s": args.decision_timeout or None,
+        "identical_action_limit": 5, "wall_timeout_retries": int(args.decision_timeout > 0), "history_turns": args.history_turns,
         "image_mode": args.image_mode,
         "task": args.task, "heat_timing": args.heat_timing if args.task == "thermal_window" else None,
         "history_media": args.history_media,
@@ -467,6 +475,9 @@ def main():
             write_json(manifest_path, manifest)
             for filename in ("instructions.txt", "schema.json"):
                 (folder / filename).write_bytes((Path(work) / filename).read_bytes())
+        if args.register_only:
+            return 0
+        launched = 0
         for key, condition in plan:
             case = folder / f"{key.seed}-{condition}"
             if args.resume and case.exists():
@@ -478,6 +489,9 @@ def main():
             if result["outcome"] == "infrastructure_error":
                 print("Stopped before subsequent episodes. Inspect the failed turn's log.", flush=True)
                 return 2
+            launched += 1
+            if args.max_new_episodes and launched >= args.max_new_episodes:
+                break
     return 0
 
 
