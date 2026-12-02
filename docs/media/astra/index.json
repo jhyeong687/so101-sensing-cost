@@ -78,5 +78,13 @@
     "cohort": "study",
     "outcome": "success",
     "seconds": 7.46
+  },
+  {
+    "path": "study/warm_transfer/2026130100-C",
+    "task": "warm_transfer",
+    "case": "2026130100-C",
+    "cohort": "study",
+    "outcome": "success",
+    "seconds": 9.74
   }
 ]

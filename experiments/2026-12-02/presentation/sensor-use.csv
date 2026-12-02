@@ -7,6 +7,14 @@ warm_transfer,2026130100-A,A,thermal,sense_heat,0,11,8,0
 warm_transfer,2026130100-A,A,touch_left,feel_contact,0,11,8,0
 warm_transfer,2026130100-A,A,touch_right,feel_contact,0,11,8,0
 warm_transfer,2026130100-A,A,audio,listen,0,11,8,0
+warm_transfer,2026130100-C,C,rgb_left,look_left,3,3,3,11
+warm_transfer,2026130100-C,C,rgb_right,look_right,0,0,0,0
+warm_transfer,2026130100-C,C,wrist_rgb,look_wrist,0,0,0,0
+warm_transfer,2026130100-C,C,depth,measure_depth,0,0,0,0
+warm_transfer,2026130100-C,C,thermal,sense_heat,0,0,0,0
+warm_transfer,2026130100-C,C,touch_left,feel_contact,2,2,2,6
+warm_transfer,2026130100-C,C,touch_right,feel_contact,2,2,2,6
+warm_transfer,2026130100-C,C,audio,listen,0,0,0,0
 thermal_window,2026130200-A,A,rgb_left,look_left,0,10,9,0
 thermal_window,2026130200-A,A,rgb_right,look_right,0,10,9,0
 thermal_window,2026130200-A,A,wrist_rgb,look_wrist,0,10,9,0

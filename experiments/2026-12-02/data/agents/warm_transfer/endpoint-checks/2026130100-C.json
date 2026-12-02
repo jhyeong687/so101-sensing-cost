@@ -1,0 +1,22 @@
+{
+  "case": "2026130100-C",
+  "task": "warm_transfer",
+  "recorded_outcome": "success",
+  "recorded_reason": "success",
+  "replayed_actions": 19,
+  "final_sim_s": 9.972,
+  "hypothetical_finish": true,
+  "hypothetical_reason": "success",
+  "diagnostics": {
+    "target_center_m": [
+      0.20554214305972435,
+      -0.07654545602216109,
+      0.01826228035265211
+    ],
+    "distractor_center_m": [
+      0.18008063309361852,
+      0.03402223916649074,
+      0.0142622803526521
+    ]
+  }
+}
