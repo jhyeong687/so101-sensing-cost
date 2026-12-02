@@ -32,7 +32,12 @@ def main():
             name=rel.as_posix()
             dest=root/rel; dest.parent.mkdir(parents=True,exist_ok=True); dest.write_bytes(content)
             checks[name]=hashlib.sha256(content).hexdigest()
-        for name in ("manifest.json","instructions.txt","schema.json"):
+        spec = json.loads((folder / "manifest.json").read_text())
+        protocol_hashes = spec.get("arm_protocol_sha256", {})
+        for name, expected in protocol_hashes.items():
+            if hashlib.sha256((folder / name).read_bytes()).hexdigest() != expected:
+                raise ValueError(f"Protocol changed after registration: {name}")
+        for name in ("manifest.json", *(protocol_hashes or ("instructions.txt", "schema.json"))):
             save(Path(name),(folder/name).read_bytes())
         for case in sorted(folder.glob("*-?")):
             requests=case/"attempts.jsonl"

@@ -174,12 +174,18 @@ def prompt_payload(greeting, history, current, atlas_folder=None, history_media=
 
 
 class Astra:
-    def __init__(self, directory, timeout, task="warm_transfer", heat_timing="event", select_heat_detail=False):
+    def __init__(self, directory, timeout, task="warm_transfer", heat_timing="event", select_heat_detail=False, condition=None):
         self.directory = directory
         self.timeout = timeout or None
         schema = directory / "schema.json"
         instructions = directory / "instructions.txt"
         properties = dict(SCHEMA["properties"])
+        if condition is not None:
+            if condition != "B":
+                properties["skill"] = {"type": "string", "enum": [*OBSERVATIONS, *ACTIONS]}
+                del properties["choices"]
+            if condition != "D":
+                del properties["valid_facts"]
         instructions_text = INSTRUCTIONS
         if task == "thermal_window":
             properties["at_s"] = {"type": ["number", "null"]}
@@ -405,6 +411,8 @@ def main():
     parser.add_argument("--resume", action="store_true", help="Continue at the next previously unstarted episode")
     parser.add_argument("--image-mode", choices=("native_attachments", "packet_atlas"), default="packet_atlas")
     parser.add_argument("--max-new-episodes", type=int, help="Yield the run lock after this many new terminal episodes; resume preserves the assigned order")
+    parser.add_argument("--condition-schema", action="store_true",
+                        help="Offer only the skills and parameter fields supported by this experimental arm")
     parser.add_argument("--register-only", action="store_true", help="Write and verify the run manifest, instructions, and schema without sending a model request")
     parser.add_argument("--plan-only", action="store_true", help="Print the fixed schedule without using ChatGPT")
     args = parser.parse_args()
@@ -464,7 +472,20 @@ def main():
         manifest["sparse_touch"] = True
     with (folder / "run.lock").open("a") as lock, tempfile.TemporaryDirectory(prefix="astra-controller-") as work:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        agent = Astra(Path(work), args.decision_timeout, args.task, args.heat_timing, args.select_heat_detail)
+        agents = {}
+        protocol_files = {}
+        for condition in args.condition:
+            relative = Path("arms") / condition if args.condition_schema else Path()
+            directory = Path(work) / relative
+            directory.mkdir(parents=True, exist_ok=True)
+            agents[condition] = Astra(directory, args.decision_timeout, args.task, args.heat_timing,
+                                      args.select_heat_detail, condition if args.condition_schema else None)
+            for name in ("instructions.txt", "schema.json"):
+                protocol_files[relative / name] = (directory / name).read_bytes()
+        if args.condition_schema:
+            manifest["arm_protocol_sha256"] = {
+                str(name): hashlib.sha256(content).hexdigest() for name, content in protocol_files.items()
+            }
         manifest_path = folder / "manifest.json"
         if args.resume:
             existing = json.loads(manifest_path.read_text())
@@ -473,8 +494,9 @@ def main():
         else:
             manifest["created_utc"] = datetime.now(timezone.utc).isoformat()
             write_json(manifest_path, manifest)
-            for filename in ("instructions.txt", "schema.json"):
-                (folder / filename).write_bytes((Path(work) / filename).read_bytes())
+            for filename, content in protocol_files.items():
+                (folder / filename).parent.mkdir(parents=True, exist_ok=True)
+                (folder / filename).write_bytes(content)
         if args.register_only:
             return 0
         launched = 0
@@ -484,7 +506,7 @@ def main():
                 if not (case / "result.json").exists():
                     parser.error(f"{case.name} has a partial ledger. Retain it before any new attempt.")
                 continue
-            result = simulate(key, condition, case, agent, args.call_limit, args.history_turns, args.image_mode,
+            result = simulate(key, condition, case, agents[condition], args.call_limit, args.history_turns, args.image_mode,
                               args.heat_timing, args.history_media, args.select_heat_detail, args.sparse_touch)
             if result["outcome"] == "infrastructure_error":
                 print("Stopped before subsequent episodes. Inspect the failed turn's log.", flush=True)
