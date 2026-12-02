@@ -101,6 +101,7 @@
   <section class="paper-section" aria-labelledby="limits-title">
     <h2 id="limits-title">해석 범위</h2>
     <p>시뮬레이션의 온도는 표면 방사율, 가림과 픽셀 혼합을 반영한 모사값이다. 조작과 열 판독의 실물 정확도는 하드웨어에서 따로 검증해야 한다. 환산비는 공개 단가를 적용한 추정치다. 동일한 API 배포의 청구액을 얻으려면 해당 배포에서 별도로 같은 실험을 실행해 영수증과 대조한다.</p>
+    <details><summary>뜨거울 때 시험지를 담글 수 있었나?</summary><p>첫 Astra 실행에서는 34 °C 도달을 확인했고, 시험지가 닿았을 때 용액은 26.0 °C였습니다. 별도로 모델 호출 없이 48회 물리 시험을 했습니다. 가열된 네 장면 중 열 신호를 받은 뒤 시험지를 집으면 0개, 먼저 컵 옆에 준비해 두면 2개에서 34 °C 이상일 때 닿았습니다. 준비한 경우에도 2초 대기를 더하면 0개였습니다. <a href="https://github.com/jhyeong687/so101-sensing-cost/blob/main/experiments/2026-12-02/data/hot-entry.jsonl">위치·시각·온도 기록 ↗</a></p></details>
   </section>
 
   <section class="paper-section" id="data" aria-labelledby="data-title">
