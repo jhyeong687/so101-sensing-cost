@@ -37,7 +37,7 @@ thead{color:#c6d7c1;background:#19201a}th,td{text-align:left;border-bottom:1px s
 <p class="sub space">모델에 돌아온 센서만 표시합니다. 각 사진의 촬영 시각을 확인할 수 있습니다.</p>
 <div class="frames">
 <figure><figcaption><span>작업대 RGB</span><span id="rgb-time">—</span></figcaption><img id="rgb" alt="최근 작업대 RGB 관측" hidden><div class="no-frame" id="rgb-empty">RGB 관측 대기</div></figure>
-<figure class="heat"><figcaption><span>열화상</span><span id="heat-time">—</span></figcaption><img id="heat" alt="최근 열 관측" hidden><div class="no-frame" id="heat-empty">열 관측 대기</div></figure>
+<figure class="heat"><figcaption><span id="heat-name">열화상</span><span id="heat-time">—</span></figcaption><img id="heat" alt="최근 열 관측" hidden><div class="no-frame" id="heat-empty">열 관측 대기</div></figure>
 </div>
 <h2>모델이 받은 양손 촉각</h2><p id="touch-time" class="sub space"></p>
 <label>측정 시점 <select id="touch-view"><option value="latest">마지막 수신</option><option value="peak">수신한 최대 양손 접촉</option></select></label> <label>벡터 확대 <select id="touch-gain"><option value="6">6 mm/N</option><option value="24">24 mm/N</option><option value="60" selected>60 mm/N</option></select></label>
@@ -70,7 +70,15 @@ function photo(id,frame) {
  const img=get(id);
  img.hidden=!frame;get(id+"-empty").hidden=!!frame;
  value(id+"-time",span(frame?.t));
- if(frame && img.getAttribute("src")!==frame.url)img.src=frame.url;
+ if(id==="heat" && !frame)value("heat-name","열화상");
+ if(frame && img.getAttribute("src")!==frame.url){
+  if(id==="heat"){
+   const name=frame.url.endsWith("-thermal-crop.png")?"열화상 · 컵 중앙":"열화상 · 전체 시야";
+   value("heat-name",name);
+   img.onload=()=>value("heat-name",name+" "+img.naturalWidth+"×"+img.naturalHeight+" px");
+  }
+  img.src=frame.url;
+ }
 }
 const waitDuration=s=>Number.isFinite(s)?(s>=60?Math.floor(s/60)+"분 ":"")+(s%60).toFixed(2)+"초":"—";
 let axes, paintPads, latestTouch, peakTouch, lastTouch, touchKey;
