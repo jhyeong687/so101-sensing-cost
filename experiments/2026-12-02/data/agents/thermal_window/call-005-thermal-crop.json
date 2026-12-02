@@ -1,0 +1,45 @@
+{
+  "task": "thermal_window",
+  "seed": 2026130200,
+  "arm": "C",
+  "call": 5,
+  "acquired_sim_s": 3.25,
+  "temperature_roi_median_C_in_both_payloads": 34.65,
+  "requested_by": {
+    "skill": "sense_heat",
+    "at_s": 12,
+    "roi_at_least_C": 34,
+    "detail": "cup_roi"
+  },
+  "raw_resolution_px": [
+    32,
+    24
+  ],
+  "crop_origin_xy_px": [
+    14,
+    10
+  ],
+  "sent_resolution_px": [
+    4,
+    4
+  ],
+  "corresponding_A_frame": "00002-thermal.png",
+  "full_png_sha256": "4d841fafbb6ce43df6125e582be4b5c3cf92c2dc55ca2b1705ce08f2067465e0",
+  "crop_png_sha256": "730c3949b688f01527361dfb9501d2ef174cd7d879b1e4481b30482d644d2314",
+  "exactly_matching_RGB_pixels": 16,
+  "latest_channels": [],
+  "attached_files_in_order": [
+    "observations/00001-thermal-crop.png",
+    "observations/00002-rgb_left.png",
+    "observations/00003-rgb_right.png"
+  ],
+  "prompt_sha256": "3cf55e7baa5fa77494d26e594a417e2889655631b89553f2f3e4726d2932129c",
+  "model_returned": "turn.completed",
+  "action": {
+    "skill": "set_grip",
+    "gap_mm": 10.414
+  },
+  "input_tokens": 10623,
+  "output_tokens": 134,
+  "attribution": "Image and ROI median both supplied. This record establishes submitted inputs and response, not their individual causal contribution."
+}

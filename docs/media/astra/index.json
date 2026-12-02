@@ -56,6 +56,14 @@
     "seconds": 0.02
   },
   {
+    "path": "study/can_transfer/2026130400-C",
+    "task": "can_transfer",
+    "case": "2026130400-C",
+    "cohort": "study",
+    "outcome": "success",
+    "seconds": 11.08
+  },
+  {
     "path": "study/dropper/2026130300-C",
     "task": "dropper",
     "case": "2026130300-C",

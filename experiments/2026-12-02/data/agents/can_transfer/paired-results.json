@@ -8,17 +8,17 @@
       "infrastructure": 0
     },
     "C": {
-      "success": 0,
-      "pending": 1,
+      "success": 1,
+      "pending": 0,
       "infrastructure": 0
     }
   },
   "operational_delta_bounds_over_assigned": [
-    -1.0,
+    0.0,
     1.0
   ],
   "robot_success_delta_bounds_if_interrupted_episodes_are_unknown": [
-    -1.0,
+    0.0,
     1.0
   ],
   "terminal_pairs_with_no_infrastructure_termination": 0,

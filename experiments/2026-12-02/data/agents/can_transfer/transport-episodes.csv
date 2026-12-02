@@ -1,0 +1,2 @@
+seed,visibility,spacing,sample,condition,outcome,reason,calls,sensor_requests,usage_receipts,known_estimated_subtotal_usd,invalid_action_calls,input_tokens,cached_input_tokens,cache_write_input_tokens,output_tokens,reasoning_output_tokens,estimated_usd,estimated_usd_at_uncached_read_rate,local_wall_s,model_wall_s,simulation_s
+2026130400,labelled,open,can,C,success,success,21,9,21,1.3259552,2,211117,68608,0,3961,2817,1.3259552,1.847376,3.467784918611869,5989.124636333669,11.078

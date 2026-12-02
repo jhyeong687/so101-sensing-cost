@@ -31,3 +31,11 @@ dropper,2026130300-C,C,thermal,sense_heat,0,0,0,0
 dropper,2026130300-C,C,touch_left,feel_contact,2,2,2,6
 dropper,2026130300-C,C,touch_right,feel_contact,2,2,2,6
 dropper,2026130300-C,C,audio,listen,0,0,0,0
+can_transfer,2026130400-C,C,rgb_left,look_left,5,5,5,13
+can_transfer,2026130400-C,C,rgb_right,look_right,0,0,0,0
+can_transfer,2026130400-C,C,wrist_rgb,look_wrist,0,0,0,0
+can_transfer,2026130400-C,C,depth,measure_depth,0,0,0,0
+can_transfer,2026130400-C,C,thermal,sense_heat,2,2,2,6
+can_transfer,2026130400-C,C,touch_left,feel_contact,2,2,2,6
+can_transfer,2026130400-C,C,touch_right,feel_contact,2,2,2,6
+can_transfer,2026130400-C,C,audio,listen,0,0,0,0

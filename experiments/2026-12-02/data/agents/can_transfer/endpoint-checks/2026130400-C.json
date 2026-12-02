@@ -1,0 +1,22 @@
+{
+  "case": "2026130400-C",
+  "task": "can_transfer",
+  "recorded_outcome": "success",
+  "recorded_reason": "success",
+  "replayed_actions": 21,
+  "final_sim_s": 11.328,
+  "hypothetical_finish": true,
+  "hypothetical_reason": "success",
+  "diagnostics": {
+    "target_center_m": [
+      0.20566564142516156,
+      -0.07623695362215688,
+      0.02324518295497153
+    ],
+    "distractor_center_m": [
+      0.24673127904301095,
+      0.03637543449768406,
+      0.019207612960826605
+    ]
+  }
+}

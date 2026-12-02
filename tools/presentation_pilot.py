@@ -47,6 +47,8 @@ def write_tables(out, ready):
                      "paired-results.json", "evidence.zip"):
             if (folder/name).is_file():
                 members[f"records/{task}/{name}"] = folder/name
+        for proof in folder.glob("call-*-*.json"):
+            members[f"records/{task}/{proof.name}"] = proof
         seed = str(scoped[task]["seed"])
         terminal = {}
         if (folder/"transport-episodes.csv").exists():
