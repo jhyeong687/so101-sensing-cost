@@ -27,6 +27,8 @@
     "diagnostics": {
       "true_first_crossing_s": 2.9079999999999013,
       "first_wet_s": 8.163999999999396,
+      "crossing_to_first_wet_s": 5.255999999999494,
+      "simulated_surface_C_at_first_wet": 26.0,
       "longest_dip_s": 1.290000000000001
     }
   },
