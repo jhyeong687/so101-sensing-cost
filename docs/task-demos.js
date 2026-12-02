@@ -97,6 +97,10 @@ async function showDemo(key,remember=false) {
     demoVideo.preload = "none";
     demoVideo.src = item.path+".mp4";
     demoVideo.load();
+    if (remember && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      const frame = demoVideo.getBoundingClientRect();
+      if (frame.top < innerHeight && frame.bottom > 0) demoVideo.play().catch(() => {});
+    }
   }
 
   try {
@@ -145,4 +149,5 @@ for (const button of demoButtons) {
 for (const button of caseButtons) button.addEventListener("click",()=>showDemo(button.dataset.case,true));
 
 const requestedDemo = new URLSearchParams(location.search).get("demo");
-showDemo(Object.hasOwn(demoCatalog,requestedDemo) ? requestedDemo : "warming");
+if (Object.hasOwn(demoCatalog,requestedDemo)) showDemo(requestedDemo);
+else loadReplayNear(document.getElementById("demos"), () => { if (!demoKey) showDemo("warming"); });

@@ -281,9 +281,6 @@ if(["#observatory","#all-sensors","#skillbook","#tactile"].includes(location.has
 else loadReplayNear(ui.console,load);
 
 const monitorFrame = document.getElementById("paired-monitor");
-byId("monitor-disclosure").addEventListener("toggle",event=>{
-  if(event.currentTarget.open && !monitorFrame.hasAttribute("src"))monitorFrame.src=monitorFrame.dataset.src;
-});
 window.addEventListener("message", event => {
   if (event.origin !== location.origin || event.source !== monitorFrame.contentWindow) return;
   if (event.data?.type === "monitor-height" && Number.isFinite(event.data.height)) {
