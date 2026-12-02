@@ -151,8 +151,25 @@ class Bench:
             gap = request.get("gap_mm")
             if xyz is None and (gap is None or "tilt_deg" in request or "roll_deg" in request):
                 raise ValueError("Specify a Cartesian target or gap_mm")
-            q = self.data.ctrl[:5].copy() if xyz is None else solve_ik(
-                self.model, self.data, xyz, request.get("tilt_deg", 0.), request.get("roll_deg", -87.2))
+            q = self.data.ctrl[:5].copy()
+            if xyz is not None:
+                tilt = request.get("tilt_deg", 0.)
+                roll = request.get("roll_deg", -87.2)
+                try:
+                    q = solve_ik(self.model, self.data, xyz, tilt, roll)
+                except ValueError as error:
+                    if not str(error).startswith("IK target outside tolerance:"):
+                        raise
+                    # A pose feasibility query uses only arm kinematics, never object poses.
+                    for angle in sorted(range(-65, 46, 5), key=lambda d: abs(d - tilt)):
+                        if angle == tilt:
+                            continue
+                        try:
+                            solve_ik(self.model, self.data, xyz, angle, roll)
+                        except ValueError:
+                            continue
+                        raise ValueError(f"{error}. Same XYZ/roll is reachable at tilt_deg={angle}. Arm stationary.") from error
+                    raise
             start = self.data.ctrl.copy()
             goal = start.copy()
             goal[:5] = q

@@ -5,6 +5,7 @@ import fcntl
 import json
 import os
 import random
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -110,7 +111,7 @@ def image_packet(paths, folder):
     return filename, tiles
 
 
-def prompt_payload(greeting, history, current, atlas_folder=None, history_media="replay"):
+def prompt_payload(greeting, history, current, atlas_folder=None, history_media="replay", sparse_touch=False):
     """Replace local paths with monotonic attachment numbers, retaining raw artifacts locally."""
     attachments = []
 
@@ -121,7 +122,10 @@ def prompt_payload(greeting, history, current, atlas_folder=None, history_media=
             return value
         record = {}
         for key, item in value.items():
-            if key == "image":
+            if key == "xyz_N" and sparse_touch:
+                record["taxel_count"] = len(item)
+                record["nonzero_index_Fx_Fy_Fz_N"] = [[i, *v] for i, v in enumerate(item) if any(v)]
+            elif key == "image":
                 attachments.append(Path(item))
                 record["attachment"] = len(attachments)
             elif key == "sensors" and atlas_folder is not None:
@@ -134,20 +138,24 @@ def prompt_payload(greeting, history, current, atlas_folder=None, history_media=
                 record[key] = {
                     name: ({**{k:v for k,v in obs.items() if k!="image"},
                             "attachment":len(attachments), "tile_px":tiles[name]}
-                           if name in tiles else obs)
+                           if name in tiles else pack(obs))
                     for name,obs in item.items()
                 }
             else:
                 record[key] = pack(item)
         return record
 
-    if history_media == "latest":
+    if history_media in ("latest", "last_seen"):
+        seen = set(current.get("sensors", {}))
         short_history = []
-        for turn in history:
+        for turn in reversed(history):
             previous = turn["observation"]
-            sensors = {name: {"t_s": sample["t_s"]} for name, sample in previous.get("sensors", {}).items()}
+            sensors = {}
+            for name, sample in previous.get("sensors", {}).items():
+                sensors[name] = sample if history_media == "last_seen" and name not in seen else {"t_s": sample["t_s"]}
+                seen.add(name)
             short_history.append({**turn, "observation": {**previous, "sensors": sensors}})
-        history = short_history
+        history = short_history[::-1]
     payload = pack({"mission": greeting, "earlier_public_turns": history, "latest_observation": current})
     return json.dumps(payload, ensure_ascii=False, allow_nan=False, separators=(",", ":")), attachments
 
@@ -189,7 +197,15 @@ class Astra:
         self.env = {key: value for key, value in os.environ.items() if key not in ("OPENAI_API_KEY", "CODEX_API_KEY")}
 
     def decide(self, prompt, images):
-        command = [*self.command, *(f"--image={img}" for img in images), "-"]
+        # Neutral filenames keep the scene seed and comparison arm out of CLI attachment labels.
+        attachment_dir = self.directory / "attachments"
+        attachment_dir.mkdir(exist_ok=True)
+        files = []
+        for i, img in enumerate(images, start=1):
+            path = attachment_dir / f"view-{i:02d}.png"
+            shutil.copyfile(img, path)
+            files.append(path)
+        command = [*self.command, *(f"--image={img}" for img in files), "-"]
         started = monotonic()
         try:
             response = subprocess.run(command, input=prompt, capture_output=True, text=True,
@@ -210,6 +226,7 @@ class Astra:
             audits = [event["item"].get("type") for event in events
                       if event.get("type") in ("item.started", "item.updated", "item.completed")]
             if finished:
+                audit["receipt"] = {"type": finished[-1]["type"], "usage": finished[-1].get("usage")}
                 audit["usage"] = finished[-1].get("usage")
             audit["event_types"] = sorted(set(t for t in audits if t))
             warnings = [item.get("message", "") for item in messages if item.get("type") == "error"]
@@ -234,7 +251,7 @@ class Astra:
         return audit
 
 
-def simulate(key, condition, folder, agent, call_limit, history_turns, image_mode, heat_timing="event", history_media="replay", select_heat_detail=False):
+def simulate(key, condition, folder, agent, call_limit, history_turns, image_mode, heat_timing="event", history_media="replay", select_heat_detail=False, sparse_touch=False):
     folder.mkdir()
     captures = folder / "observations"
     captures.mkdir()
@@ -247,7 +264,11 @@ def simulate(key, condition, folder, agent, call_limit, history_turns, image_mod
     outcome = {"outcome": "timeout", "reason": "call_limit"}
     try:
         greeting = book.greeting()
+        if sparse_touch:
+            greeting["equipment"]["tactile_encoding"] = ("Zero-based taxel index and Fx,Fy,Fz in N. "
+                "Unlisted taxels are exactly (0,0,0) at transmitted precision.")
         current = greeting.pop("initial", None) or {"robot": greeting["robot"], "sensors": {}}
+        write_json(folder / "initial-observation.json", current)
         initial_time = current.get("sim_t_s", bench.data.time)
         turns = []
         public = []
@@ -256,7 +277,7 @@ def simulate(key, condition, folder, agent, call_limit, history_turns, image_mod
         retried = False
         for idx in range(call_limit):
             history = public[-history_turns:] if condition != "D" else []
-            prompt, images = prompt_payload(greeting, history, current, atlases, history_media)
+            prompt, images = prompt_payload(greeting, history, current, atlases, history_media, sparse_touch)
             request_record = {
                 "index": idx+1, "prompt_sha256": hashlib.sha256(prompt.encode()).hexdigest(),
                 "image_files": [str(img.relative_to(folder)) for img in images],
@@ -352,8 +373,9 @@ def main():
     parser.add_argument("--call-limit", type=int, help="Default 30 for transport, 72 for a 12 s thermal window")
     parser.add_argument("--decision-timeout", type=float, default=240.)
     parser.add_argument("--history-turns", type=int, default=5)
-    parser.add_argument("--history-media", choices=("replay", "latest"), default="replay",
-                        help="Retain old raw sensor packets or just their channel names and capture times")
+    parser.add_argument("--history-media", choices=("replay", "latest", "last_seen"), default="replay",
+                        help="Replay past packets, only their timestamps, or the most recent sample per channel across the history window")
+    parser.add_argument("--sparse-touch", action="store_true", help="Losslessly omit all-zero taxels from each transmitted force array")
     parser.add_argument("--engineering", action="store_true", help="Exclude seen seeds from the held-out study")
     parser.add_argument("--resume", action="store_true", help="Continue at the next previously unstarted episode")
     parser.add_argument("--image-mode", choices=("native_attachments", "packet_atlas"), default="packet_atlas")
@@ -404,6 +426,8 @@ def main():
         "runner_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
         "plan": plan_rows,
     }
+    if args.sparse_touch:
+        manifest["sparse_touch"] = True
     with (folder / "run.lock").open("a") as lock, tempfile.TemporaryDirectory(prefix="astra-controller-") as work:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         agent = Astra(Path(work), args.decision_timeout, args.task, args.heat_timing, args.select_heat_detail)
@@ -424,7 +448,7 @@ def main():
                     parser.error(f"{case.name} has a partial ledger. Retain it before any new attempt.")
                 continue
             result = simulate(key, condition, case, agent, args.call_limit, args.history_turns, args.image_mode,
-                              args.heat_timing, args.history_media, args.select_heat_detail)
+                              args.heat_timing, args.history_media, args.select_heat_detail, args.sparse_touch)
             if result["outcome"] == "infrastructure_error":
                 print("Stopped before subsequent episodes. Inspect the failed turn's log.", flush=True)
                 return 2

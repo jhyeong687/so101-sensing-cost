@@ -120,7 +120,7 @@ def turn_rows(folder, rows):
                 historical = {
                     channel for turn in prompt["earlier_public_turns"]
                     for channel, sample in turn["observation"].get("sensors", {}).items()
-                    if "attachment" in sample or "xyz_N" in sample
+                    if {"attachment", "xyz_N", "nonzero_index_Fx_Fy_Fz_N"}.intersection(sample)
                 }
                 latest_channels = ",".join(latest)
                 latest_times = json.dumps({ch: sample["t_s"] for ch, sample in latest.items()})
