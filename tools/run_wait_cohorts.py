@@ -83,5 +83,5 @@ def run(folder,limit):
 
 if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument("folder",type=Path);p.add_argument("--workers",type=int,choices=(1,2),default=2)
+    p.add_argument("folder",type=Path);p.add_argument("--workers",type=int,choices=range(1,len(TASKS)+1),default=2)
     a=p.parse_args();run(a.folder.resolve(),a.workers)

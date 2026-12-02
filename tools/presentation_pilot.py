@@ -29,12 +29,13 @@ def write_tables(out, ready):
     scope = read(ARCHIVE/"data/presentation-scope.json")
     rows = []
     members = {}
+    exposures = []
     notes = [
         "# Sensor Skillbook 발표용 비교 실험", "",
         "네 과제에서 최초 배정한 장면 한 개를 전체 센서(A)와 단계별 선택(C)으로 한 번씩 실행한다. "
         "각 실행은 같은 지시와 초기 상태에서 독립적으로 시작한다. "
         "전체 등록 계획에서 첫 장면만 발표 범위로 정한 시각은 범위 기록에 남겼다.", "",
-        "[에피소드별 비교 CSV](comparison.csv)", "",
+        "[에피소드별 비교 CSV](comparison.csv) · [모델이 실제로 요청하고 받은 센서](sensor-use.csv)", "",
         "| 과제 | 조건 | 물리 판정 | 모델 호출 | 입력 / 출력 토큰 | 환산 USD | 실제 경과 | 영상 |",
         "|---|---|---|---:|---:|---:|---:|---|"]
     scoped = scope["task_pairs"]
@@ -74,6 +75,20 @@ def write_tables(out, ready):
             row = {k:data.get(k,"") for k in COLUMNS}
             row.update(task=task,elapsed_s=round(elapsed,3),film_url=url)
             rows.append(row)
+            with (folder/"transport-calls.csv").open() as f:
+                calls = [r for r in csv.DictReader(f) if r["case"] == case]
+            if len(calls) != int(data["calls"]):
+                raise ValueError(f"Different number of prompts and decisions: {case}")
+            with ZipFile(folder/"evidence.zip") as archive:
+                first = json.loads(archive.read(f"{case}/prompt-001.json"))
+            for skill, channels in first["mission"]["commands"]["observations"].items():
+                for channel in channels:
+                    times = [json.loads(r["fresh_times_s"]).get(channel) for r in calls]
+                    exposed = [t for t in times if t is not None]
+                    exposures.append(dict(task=task, case=case, condition=arm, channel=channel, skill=skill,
+                        explicit_skill_calls=sum(r["action"] == skill for r in calls),
+                        prompts_with_latest_slot=len(exposed), distinct_latest_timestamps=len(set(exposed)),
+                        prompts_with_raw_history=sum(channel in r["retained"].split() for r in calls)))
             price = f'{float(data["estimated_usd"]):.4f}' if data["estimated_usd"] else "미상"
             tokens = " / ".join(f"{int(data[k]):,}" if data[k] else "미상" for k in ("input_tokens","output_tokens"))
             grade = "성공" if data["outcome"] == "success" else data["outcome"]
@@ -82,9 +97,12 @@ def write_tables(out, ready):
     notes += ["", f"검증된 종료 기록 {len(rows)} / 8회. 과제당 장면이 하나이므로 성공률 보존과 비용 절감률의 일반화는 후속 실험에서 검증한다.", "",
               "A는 매 판단에 RGB 3대, 손목 깊이, 열화상, 소리, 왼손·오른손 촉각을 받는다. C는 동일한 스킬북에서 필요할 때 관측을 요청한다. "
               "모델은 두 조건 모두 다음 스킬과 종료를 직접 결정한다. 같은 이력 보존 규칙을 적용했다.", "",
+              "처음에는 두 과제를 병렬 실행했다. 19시 57분부터 최대 네 개의 서로 다른 과제를 동시에 실행했다. 같은 과제의 A·C 순서는 유지했다. 서비스 대기와 캐시 사용량은 실행 시간대와 병렬도에 따라 달라질 수 있다.", "",
               "통계의 단위는 한 에피소드다. 재관측, IK 오류, 잘못된 명령도 합산했다. 입력에는 캐시 읽기, 출력에는 추론 토큰이 포함된다. "
               "구독이 반환한 사용량에 등록한 Standard API 단가를 적용했다. 실제 API 청구액은 수집하지 않았다. "
               "실제 경과는 첫 요청 제출부터 마지막 로컬 처리까지이며, 모델 대기의 합과 물리 시뮬레이션 시간도 CSV에 따로 담았다.", "",
+              "센서별 CSV에는 해당 감각 스킬을 직접 요청한 횟수, 최신 관측 칸에 그 센서를 실은 호출 수, 그 안에서 서로 다른 측정 시각 수, 과거 관측 원본을 재전송한 호출 수를 담았다. "
+              "feel_contact 한 번으로 양손을 읽으므로 왼손·오른손의 요청 횟수는 중복 합산하지 않는다.", "",
               "공개 페이지의 영상 선택기에서 동작 영상과 실제 대기를 포함한 경과 영상을 전환하고 배속을 바꿀 수 있다. "
               "오프라인 묶음의 index.html에서도 동일한 두 시간축을 제공한다. "
               "각 과제의 evidence.zip에는 입력 JSON, 원본 첨부, 행동, 처리 결과 및 모델 응답 사용량이 있다. "
@@ -95,6 +113,10 @@ def write_tables(out, ready):
     (out/"README.md").write_text("\n".join(notes)+"\n")
     with (out/"comparison.csv").open("w",newline="") as f:
         writer=csv.DictWriter(f,fieldnames=COLUMNS);writer.writeheader();writer.writerows(rows)
+    with (out/"sensor-use.csv").open("w",newline="") as f:
+        fields = ("task", "case", "condition", "channel", "skill", "explicit_skill_calls", "prompts_with_latest_slot",
+                  "distinct_latest_timestamps", "prompts_with_raw_history")
+        writer=csv.DictWriter(f,fieldnames=fields);writer.writeheader();writer.writerows(exposures)
     return rows,members
 
 
@@ -124,7 +146,7 @@ if __name__ == "__main__":
     args=parser.parse_args()
     rows,members=write_tables(args.out,args.zip is not None)
     if args.zip:
-        members.update({"comparison.csv":args.out/"comparison.csv",
+        members.update({"comparison.csv":args.out/"comparison.csv", "sensor-use.csv":args.out/"sensor-use.csv",
                         "data/presentation-scope.json":ARCHIVE/"data/presentation-scope.json"})
         args.zip.parent.mkdir(parents=True,exist_ok=True)
         with tempfile.TemporaryDirectory(dir=args.zip.parent) as tempdir:

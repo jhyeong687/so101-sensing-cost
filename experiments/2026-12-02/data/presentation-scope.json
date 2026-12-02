@@ -31,5 +31,12 @@
       ]
     }
   },
-  "episode_limit": 8
+  "episode_limit": 8,
+  "parallelism_change": {
+    "requested_utc": "2026-12-02T10:57:24+00:00",
+    "previous_task_workers": 2,
+    "maximum_distinct_task_workers": 4,
+    "case_limit": 8,
+    "reason": "Parallelize the four independent tasks at the user’s request. Keep one in-flight decision per episode and one episode per task. A/C within each task remain in assigned order. Wall latency and cache exposure can depend on concurrency."
+  }
 }
