@@ -34,7 +34,7 @@ def write_tables(out, ready):
         "네 과제에서 최초 배정한 장면 한 개를 전체 센서(A)와 단계별 선택(C)으로 한 번씩 실행한다. "
         "각 실행은 같은 지시와 초기 상태에서 독립적으로 시작한다. "
         "전체 등록 계획에서 첫 장면만 발표 범위로 정한 시각은 범위 기록에 남겼다.", "",
-        "[발표 슬라이드 PDF](Sensor-Skillbook.pdf) · [편집 가능한 PowerPoint](Sensor-Skillbook.pptx) · [8회 비교 CSV](comparison.csv)", "",
+        "[에피소드별 비교 CSV](comparison.csv)", "",
         "| 과제 | 조건 | 물리 판정 | 모델 호출 | 입력 / 출력 토큰 | 환산 USD | 실제 경과 | 영상 |",
         "|---|---|---|---:|---:|---:|---:|---|"]
     scoped = scope["task_pairs"]
@@ -126,8 +126,6 @@ if __name__ == "__main__":
     if args.zip:
         members.update({"comparison.csv":args.out/"comparison.csv",
                         "data/presentation-scope.json":ARCHIVE/"data/presentation-scope.json"})
-        members.update({f.name:f for f in args.out.glob("*.pptx")})
-        members.update({f.name:f for f in args.out.glob("*.pdf")})
         args.zip.parent.mkdir(parents=True,exist_ok=True)
         with tempfile.TemporaryDirectory(dir=args.zip.parent) as tempdir:
             temporary = Path(tempdir)/"bundle.zip"
