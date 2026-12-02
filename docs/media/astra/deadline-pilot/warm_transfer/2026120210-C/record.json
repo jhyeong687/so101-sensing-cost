@@ -1,4 +1,5 @@
 {
+  "film_version": 2,
   "task": "warm_transfer",
   "case": "2026120210-C",
   "cohort": "deadline-pilot",
@@ -8,9 +9,11 @@
     "attempts.jsonl": "0b309adebe154b6001d579019f38030be6c08e047ea40b339c413886b1988f14"
   },
   "media_sha256": {
-    "episode.mp4": "6e21f7ef5a3816a15e55615c66a3d962107de59b4752283603af37250b1b0103",
+    "episode.mp4": "0c849841747306284b613ba07f105edf01bac036f38612765e8adb7b31ba9b69",
+    "elapsed.mp4": "c069e868c5085677957970f32ecdc6d4b6e4dcacb3dd9ea21baea5d9653a70a6",
+    "forces.json": "6269b9ed62344fef2cc18ec887216b069542d38070edd2747aa5011edea79bbb",
     "sensors.npz": "1d4c9b2649d036469fe11c87401dff962f91edecea8f0976aa5156fa74590105",
-    "poster.webp": "cd8a23c46b134db891e1a0db96c33eb98a8a1faccbacfbeec4d7a8d4a36b4bfa"
+    "poster.webp": "1080946a9a4d0c739fae09afe40f3e01787b2ae608866b914bd6be6583603d06"
   },
   "endpoint": {
     "case": "2026120210-C",
@@ -49,7 +52,11 @@
       "until_s": 0.25,
       "wall_s": 240.02493916708045,
       "error": "decision_wall_timeout",
-      "prompt_sha256": "f5cce3b6c0192c280d3a9146b57a9c69f860f0d7a306862d3fb2665982190de4"
+      "prompt_sha256": "f5cce3b6c0192c280d3a9146b57a9c69f860f0d7a306862d3fb2665982190de4",
+      "new_sample_times_s": {},
+      "repeated_sample_times_s": {},
+      "history_raw_times_s": {},
+      "usage": null
     },
     {
       "call": 2,
@@ -59,7 +66,42 @@
       "until_s": 0.25,
       "wall_s": 240.0203426668886,
       "error": "decision_wall_timeout",
-      "prompt_sha256": "f5cce3b6c0192c280d3a9146b57a9c69f860f0d7a306862d3fb2665982190de4"
+      "prompt_sha256": "f5cce3b6c0192c280d3a9146b57a9c69f860f0d7a306862d3fb2665982190de4",
+      "new_sample_times_s": {},
+      "repeated_sample_times_s": {},
+      "history_raw_times_s": {},
+      "usage": null
     }
-  ]
+  ],
+  "real_clock": {
+    "basis": "sum_of_measured_intervals",
+    "duration_s": 480.045287250774,
+    "events": [
+      {
+        "call": 1,
+        "start_s": 0.0,
+        "returned_s": 240.02493916708045,
+        "end_s": 240.02494033402763,
+        "request_wall_s": 240.02493916708045,
+        "local_s": 1.1669471859931946e-06,
+        "submitted_utc": null,
+        "finished_utc": null,
+        "sim_before_s": 0.25,
+        "sim_after_s": 0.25
+      },
+      {
+        "call": 2,
+        "start_s": 240.02494033402763,
+        "returned_s": 480.04528300091624,
+        "end_s": 480.045287250774,
+        "request_wall_s": 240.0203426668886,
+        "local_s": 4.249857738614082e-06,
+        "submitted_utc": null,
+        "finished_utc": null,
+        "sim_before_s": 0.25,
+        "sim_after_s": 0.25
+      }
+    ]
+  },
+  "peak_bilateral_N": 0.0
 }

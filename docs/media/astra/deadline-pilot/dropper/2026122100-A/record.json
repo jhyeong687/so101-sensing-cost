@@ -1,4 +1,5 @@
 {
+  "film_version": 2,
   "task": "dropper",
   "case": "2026122100-A",
   "cohort": "deadline-pilot",
@@ -8,9 +9,11 @@
     "attempts.jsonl": "495b6c50724b83c9bbdecb939372def83bac9ff06d136a63b54ff8032051c179"
   },
   "media_sha256": {
-    "episode.mp4": "40e2a248ee7a86f9f7346d955b4a81d94722413cd6c2f7e50eb45106d1bde1fe",
+    "episode.mp4": "2740fb9481696a22d9c798fe56fa790150516fd2c55f693ac248a3984ba1871a",
+    "elapsed.mp4": "efc11d84e810e119de8260c2bd93fd54e1bbdb07e4136f1e49f9a0228b20190d",
+    "forces.json": "6269b9ed62344fef2cc18ec887216b069542d38070edd2747aa5011edea79bbb",
     "sensors.npz": "7eb9548b81758456c8b541fefaaab9181fa17ac1c6122c1ba78a8a95ba47b462",
-    "poster.webp": "f7d19337adddf25aed2c91192cffd25b0e5a8878fb317691a5628130cf2ca27b"
+    "poster.webp": "0bba01788b37394beebe548b525a01fcb9f7818210df9afc2d130405660b9ab2"
   },
   "endpoint": {
     "case": "2026122100-A",
@@ -52,7 +55,26 @@
       "until_s": 0.25,
       "wall_s": 27.387879290850833,
       "error": "IK target outside tolerance: [-0.9 -0.3 -0. ] mm. Same XYZ/roll is reachable at tilt_deg=-5. Arm stationary.",
-      "prompt_sha256": "8788dd531531cf1b22c9d4940c78bbbf60ef26ea507955a2c671f81ead834e63"
+      "prompt_sha256": "8788dd531531cf1b22c9d4940c78bbbf60ef26ea507955a2c671f81ead834e63",
+      "new_sample_times_s": {
+        "rgb_left": 0.25,
+        "rgb_right": 0.25,
+        "wrist_rgb": 0.25,
+        "depth": 0.25,
+        "touch_left": 0.25,
+        "touch_right": 0.25,
+        "thermal": 0.25,
+        "audio": 0.25
+      },
+      "repeated_sample_times_s": {},
+      "history_raw_times_s": {},
+      "usage": {
+        "input_tokens": 11356,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 486,
+        "reasoning_output_tokens": 423
+      }
     },
     {
       "call": 2,
@@ -62,7 +84,20 @@
       "until_s": 0.25,
       "wall_s": 240.01010824996047,
       "error": "decision_wall_timeout",
-      "prompt_sha256": "727b46a46398344bdc405f2ab30368522e99de2f5803fee10b4fa022a27a4410"
+      "prompt_sha256": "727b46a46398344bdc405f2ab30368522e99de2f5803fee10b4fa022a27a4410",
+      "new_sample_times_s": {},
+      "repeated_sample_times_s": {
+        "rgb_left": 0.25,
+        "rgb_right": 0.25,
+        "wrist_rgb": 0.25,
+        "depth": 0.25,
+        "touch_left": 0.25,
+        "touch_right": 0.25,
+        "thermal": 0.25,
+        "audio": 0.25
+      },
+      "history_raw_times_s": {},
+      "usage": null
     },
     {
       "call": 3,
@@ -72,7 +107,63 @@
       "until_s": 0.25,
       "wall_s": 240.01607549982145,
       "error": "decision_wall_timeout",
-      "prompt_sha256": "727b46a46398344bdc405f2ab30368522e99de2f5803fee10b4fa022a27a4410"
+      "prompt_sha256": "727b46a46398344bdc405f2ab30368522e99de2f5803fee10b4fa022a27a4410",
+      "new_sample_times_s": {},
+      "repeated_sample_times_s": {
+        "rgb_left": 0.25,
+        "rgb_right": 0.25,
+        "wrist_rgb": 0.25,
+        "depth": 0.25,
+        "touch_left": 0.25,
+        "touch_right": 0.25,
+        "thermal": 0.25,
+        "audio": 0.25
+      },
+      "history_raw_times_s": {},
+      "usage": null
     }
-  ]
+  ],
+  "real_clock": {
+    "basis": "sum_of_measured_intervals",
+    "duration_s": 507.42850604048,
+    "events": [
+      {
+        "call": 1,
+        "start_s": 0.0,
+        "returned_s": 27.387879290850833,
+        "end_s": 27.402311290847138,
+        "request_wall_s": 27.387879290850833,
+        "local_s": 0.014431999996304512,
+        "submitted_utc": null,
+        "finished_utc": null,
+        "sim_before_s": 0.25,
+        "sim_after_s": 0.25
+      },
+      {
+        "call": 2,
+        "start_s": 27.402311290847138,
+        "returned_s": 267.4124195408076,
+        "end_s": 267.41242062370293,
+        "request_wall_s": 240.01010824996047,
+        "local_s": 1.0828953236341476e-06,
+        "submitted_utc": null,
+        "finished_utc": null,
+        "sim_before_s": 0.25,
+        "sim_after_s": 0.25
+      },
+      {
+        "call": 3,
+        "start_s": 267.41242062370293,
+        "returned_s": 507.4284961235244,
+        "end_s": 507.42850604048,
+        "request_wall_s": 240.01607549982145,
+        "local_s": 9.916955605149269e-06,
+        "submitted_utc": null,
+        "finished_utc": null,
+        "sim_before_s": 0.25,
+        "sim_after_s": 0.25
+      }
+    ]
+  },
+  "peak_bilateral_N": 0.0
 }

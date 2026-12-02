@@ -1,6 +1,6 @@
 {
   "task": "can_transfer",
-  "snapshot_utc": "2026-12-02T09:24:15+00:00",
+  "snapshot_utc": "2026-12-02T09:44:31+00:00",
   "planned": 24,
   "started": 0,
   "terminal": 0,
@@ -78,5 +78,6 @@
     "break_even_unknown_C_minus_A_usd_on_terminal_pairs": null,
     "overall_price_reduction": null,
     "pairs": []
-  }
+  },
+  "wait_ledger": []
 }

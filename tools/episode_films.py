@@ -13,6 +13,8 @@ import mujoco as mj
 import numpy as np
 from PIL import Image, ImageDraw
 
+from episode_wallclock import encode as encode_wallclock, timeline
+from observation_exposure import exposure
 from replay_endpoint import check
 from bench_capture import colorize, THERMAL_RAMP, THERMAL_SCALE, write_pcm24
 from capture_lab_tasks import VIEWS
@@ -115,7 +117,7 @@ class EpisodeFilm:
         heat = Image.fromarray(colorize(self.heat[-1],THERMAL_SCALE,THERMAL_RAMP))
         image.paste(heat.resize((192,144),Image.Resampling.NEAREST),(942,90))
         text(draw,740,238,f"고정 광축   ·   4 Hz   ·   {self.aligned.times[-1]:.2f} s",16,"#aebbb2")
-        field = draw_distribution(POINTS_M*1000,forces,6).resize((384,240),Image.Resampling.LANCZOS)
+        field = draw_distribution(POINTS_M*1000,forces,24).resize((384,240),Image.Resampling.LANCZOS)
         image.paste(field,(746,279))
         text(draw,752,266,"왼쪽 패드",16,"#bbf275")
         text(draw,955,266,"오른쪽 패드",16,"#80dbec")
@@ -125,6 +127,7 @@ class EpisodeFilm:
         text(draw,134,498,self.action,23)
         draw.line((20,548,1134,548),fill="#3a4940")
         text(draw,20,558,"기록된 명령 재실행   ·   연구자 계측 시야   ·   합성 마이크",18,"#afbaaf")
+        text(draw,750,558,"점별 힘 벡터   ·   24 mm/N",17,"#c2ddbc")
         self.encoder.stdin.write(image.tobytes())
         if min(loads) > self.peak:
             self.peak = min(loads)
@@ -164,6 +167,15 @@ class EpisodeFilm:
                     synthetic_audio=bool(self.sound),events=self.events)
 
 
+def annotate_requests(case, record):
+    turns = [json.loads(line) for line in (case / "turns.jsonl").read_text().splitlines()]
+    record["real_clock"] = timeline(turns)
+    seen = set()
+    for event, turn in zip(record["events"], turns, strict=True):
+        packet = json.loads((case / f"prompt-{event['call']:03d}.json").read_text())
+        event.update(exposure(packet, seen), usage=turn.get("usage"))
+
+
 def export(case, cohort):
     task=json.loads((case.parent/"manifest.json").read_text())["task"]
     dest=MEDIA/cohort/task/case.name
@@ -172,7 +184,8 @@ def export(case, cohort):
         old=json.loads((dest/"record.json").read_text())
         if sources!=old["source_sha256"]:
             raise ValueError(f"Source changed after export: {case.name}")
-        return
+        if old.get("film_version") == 2:
+            return
     dest.parent.mkdir(parents=True,exist_ok=True)
     with tempfile.TemporaryDirectory(dir=dest.parent) as tmp:
         stage=Path(tmp)/"export"
@@ -181,10 +194,26 @@ def export(case, cohort):
             movie=EpisodeFilm(stage,stack,task,case.name)
             report=check(case,movie)
             info=movie.finish(report)
-        outputs={name:digest(stage/name) for name in ("episode.mp4","sensors.npz","poster.webp")}
-        write_json(stage/"record.json",dict(task=task,case=case.name,cohort=cohort,
+        annotate_requests(case, info)
+        encode_wallclock(stage/"episode.mp4",stage/"elapsed.mp4",info,info["real_clock"])
+        with np.load(stage/"sensors.npz") as raw:
+            xyz = raw["force_xyz_N"]
+            rows = [[[[int(i+1),*np.round(pad[i].astype(float),6).tolist()] for i in
+                      np.flatnonzero(np.any(pad!=0,axis=1))] for pad in pair] for pair in xyz]
+            # Keep absolute load independent of the visual arrow magnification.
+            strength = xyz[...,2].sum(axis=-1).min(axis=1)
+            info["peak_bilateral_media_s"] = int(np.argmax(strength))/100
+            info["peak_bilateral_N"] = float(strength.max())
+            (stage/"forces.json").write_text(json.dumps(dict(hz=100,positions_mm=(POINTS_M*1000).tolist(),
+                                                        rows=rows),separators=(",",":"),allow_nan=False))
+        outputs={name:digest(stage/name) for name in ("episode.mp4","elapsed.mp4","forces.json","sensors.npz","poster.webp")}
+        write_json(stage/"record.json",dict(film_version=2,task=task,case=case.name,cohort=cohort,
                                             source_sha256=sources,media_sha256=outputs,**info))
-        os.rename(stage,dest)
+        if dest.exists():
+            for name in (*outputs, "record.json"):
+                (stage/name).replace(dest/name)
+        else:
+            os.rename(stage,dest)
     print(cohort,task,case.name,report["recorded_outcome"],info["frames"],"frames",flush=True)
 
 

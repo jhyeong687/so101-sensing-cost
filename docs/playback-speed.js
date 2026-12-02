@@ -1,6 +1,6 @@
 "use strict";
 (() => {
-  const speeds = [0.25, 0.5, 1, 1.5, 2, 4];
+  const speeds = [0.25, 0.5, 1, 1.5, 2, 4, 8, 16];
   let rate = 1;
   try {
     const stored = Number(localStorage.getItem("sensor-film-speed"));

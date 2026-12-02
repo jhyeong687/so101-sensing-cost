@@ -53,6 +53,18 @@ def running(folder, pid):
     return False
 
 
+def tactile_snapshot(sensors):
+    if not all(key in sensors for key in ("touch_left", "touch_right")):
+        return None
+    pads = []
+    for key in ("touch_left", "touch_right"):
+        rows = sensors[key]["xyz_N"]
+        if len(rows) != 77:
+            raise ValueError("Unexpected tactile geometry")
+        pads.append([[i+1,*xyz] for i,xyz in enumerate(rows) if any(xyz)])
+    return {"t":sensors["touch_left"]["t_s"],"pads":pads}
+
+
 def state(group, fallback_pid):
     folder = next((path for path in reversed(group) if (path / "manifest.json").exists()), None)
     if folder is None:
@@ -62,6 +74,7 @@ def state(group, fallback_pid):
     latest_frames = {}
     latest_list = []
     latest = None
+    tactile = peak_touch = None
     for row in spec.get("plan", []):
         name = f'{row["seed"]}-{row["condition"]}'
         case = folder / name
@@ -81,6 +94,7 @@ def state(group, fallback_pid):
         latest_list = []
         latest_frames = {}
         initial = read_json(case / "initial-observation.json") or {}
+        tactile = peak_touch = tactile_snapshot(initial.get("sensors", {}))
         for channel, reading in initial.get("sensors", {}).items():
             png = Path(reading.get("image", "")).name
             if FRAME.fullmatch(png):
@@ -89,6 +103,14 @@ def state(group, fallback_pid):
             action = turn.get("action") or {}
             result = turn["result"]
             sensors = result.get("sensors", {})
+            candidate = tactile_snapshot(sensors)
+            if candidate is not None:
+                tactile = candidate
+                def strength(sample):
+                    net = [sum(row[3] for row in pad) for pad in sample["pads"]]
+                    return min(net), sum(net)
+                if peak_touch is None or strength(tactile)>strength(peak_touch):
+                    peak_touch = tactile
             for channel, reading in sensors.items():
                 png = Path(reading.get("image", "")).name
                 if FRAME.fullmatch(png):
@@ -118,7 +140,7 @@ def state(group, fallback_pid):
             "decision_timeout_s": spec.get("decision_timeout_s"),
             "engineering": spec.get("engineering"), "running": running(folder, fallback_pid if folder == group[0] else None),
             "planned": len(spec.get("plan", [])), "episodes": known, "latest": latest,
-            "frames": latest_frames, "turns": latest_list[-25:]}
+            "frames": latest_frames, "tactile": tactile, "peak_touch":peak_touch, "turns": latest_list}
 
 
 def task_overview(folder):
@@ -163,6 +185,12 @@ class Monitor(BaseHTTPRequestHandler):
         path = urlsplit(self.path).path
         if path == "/":
             self.send(Path(__file__).with_suffix(".html").read_bytes(), "text/html; charset=utf-8")
+        elif path == "/force-field.js":
+            self.send((Path(__file__).resolve().parents[1]/"docs/force-field.js").read_bytes(),"text/javascript")
+        elif path == "/pad-coordinates":
+            source = Path(__file__).resolve().parents[1]/"environment/pxsr_stdcp03b_points.json"
+            points = json.loads(source.read_text())["points"]
+            self.send(json.dumps([[p[k+"_mm"] for k in "xyz"] for p in points]).encode(),"application/json")
         elif path == "/state":
             runs = {p.name:p for p in self.group if (p/"manifest.json").exists()}
             selected = parse_qs(urlsplit(self.path).query).get("run", [""])[0]

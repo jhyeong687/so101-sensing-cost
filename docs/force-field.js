@@ -1,7 +1,7 @@
 "use strict";
 
 // Orthographic view of one pad's own frame. Positive measured Fz points into its skin.
-function makeForceField(svg, coordinates, mmPerNewton, rightToLeft=null) {
+function makeForceField(svg, coordinates, mmPerNewton, rightToLeft=null, azimuthDeg=46) {
   const ns = "http://www.w3.org/2000/svg";
   function element(parent, tag, props) {
     const el = document.createElementNS(ns, tag);
@@ -9,7 +9,7 @@ function makeForceField(svg, coordinates, mmPerNewton, rightToLeft=null) {
     parent.append(el);
     return el;
   }
-  const az = 46*Math.PI/180, el = -19*Math.PI/180, scale = 6.6;
+  const az = azimuthDeg*Math.PI/180, el = -19*Math.PI/180, scale = 6.6;
   function project(x,y,z) {
     return [scale*(Math.cos(az)*x+Math.sin(az)*z),
             -scale*(Math.cos(el)*y-Math.sin(el)*(-Math.sin(az)*x+Math.cos(az)*z))];

@@ -35,13 +35,17 @@ thead{color:#c6d7c1;background:#19201a}th,td{text-align:left;border-bottom:1px s
 <figure><figcaption><span>작업대 RGB</span><span id="rgb-time">—</span></figcaption><img id="rgb" alt="최근 작업대 RGB 관측" hidden><div class="no-frame" id="rgb-empty">RGB 관측 대기</div></figure>
 <figure class="heat"><figcaption><span>열화상</span><span id="heat-time">—</span></figcaption><img id="heat" alt="최근 열 관측" hidden><div class="no-frame" id="heat-empty">열 관측 대기</div></figure>
 </div>
+<h2>모델이 받은 양손 촉각</h2><p id="touch-time" class="sub space"></p>
+<label>측정 시점 <select id="touch-view"><option value="latest">마지막 수신</option><option value="peak">수신한 최대 양손 접촉</option></select></label> <label>벡터 확대 <select id="touch-gain"><option value="6">6 mm/N</option><option value="24">24 mm/N</option><option value="60" selected>60 mm/N</option></select></label>
+<svg id="touch-field" viewBox="0 0 600 310" role="img" aria-label="모델에 전달된 왼쪽·오른쪽 패드 77점 힘" style="display:block;max-width:640px;width:100%"></svg>
 <h2>판단과 실행</h2><p class="space choice" id="latest-action">—</p>
-<div class="well"><table aria-label="판단별 사용량"><thead><tr><th>호출</th><th>스킬</th><th>대기</th><th>입력</th><th>출력</th><th>MuJoCo</th></tr></thead><tbody id="turns"></tbody></table></div>
+<div class="well"><table aria-label="판단별 사용량"><thead><tr><th>호출</th><th>스킬</th><th>실제 응답 대기</th><th>입력</th><th>출력</th><th>동작 후 MuJoCo 시각</th></tr></thead><tbody id="turns"></tbody></table></div>
 <h2>네 과제의 누적 사용량</h2>
 <div class="well"><table aria-label="과제별 누적 실험 현황"><thead><tr><th>과제</th><th>상태</th><th>종료 / 배정</th><th>영수증</th><th>입력</th><th>출력</th></tr></thead><tbody id="cohorts"></tbody></table></div>
 <h2>선택한 과제의 에피소드</h2>
 <div class="well"><table aria-label="에피소드별 토큰"><thead><tr><th>조건 · 시드</th><th>판정</th><th>호출</th><th>토큰</th></tr></thead><tbody id="episodes"></tbody></table></div>
 </main>
+<script src="/force-field.js"></script>
 <script>
 const get=id=>document.getElementById(id), num=v=>Number.isFinite(v)?v.toLocaleString("ko-KR"):"—";
 const span=v=>Number.isFinite(v)?v.toFixed(2)+" s":"—";
@@ -56,6 +60,27 @@ function photo(id,frame) {
  img.hidden=!frame;get(id+"-empty").hidden=!!frame;
  value(id+"-time",span(frame?.t));
  if(frame && img.getAttribute("src")!==frame.url)img.src=frame.url;
+}
+const waitDuration=s=>Number.isFinite(s)?(s>=60?Math.floor(s/60)+"분 ":"")+(s%60).toFixed(2)+"초":"—";
+let axes, paintPads, latestTouch, peakTouch, lastTouch, touchKey;
+get("touch-view").addEventListener("change",()=>touch(get("touch-view").value==="peak"?peakTouch:lastTouch));
+fetch("/pad-coordinates").then(r=>r.json()).then(data=>{axes=data;resetPads();}).catch(()=>{value("touch-time","패드 좌표를 열 수 없습니다.");});
+function resetPads(){
+  if(!axes)return;
+  const svg=get("touch-field");svg.replaceChildren();
+  paintPads=makeForceField(svg,axes,Number(get("touch-gain").value),null,25);touchKey=undefined;touch(latestTouch);
+}
+get("touch-gain").addEventListener("change",resetPads);
+function touch(snapshot){
+  latestTouch=snapshot;
+  const key=JSON.stringify(snapshot??null);
+  if(!paintPads || key===touchKey)return;
+  touchKey=key;
+  get("touch-field").style.display=snapshot?"block":"none";
+  if(snapshot){
+    paintPads(snapshot.pads,forceTotals(snapshot.pads));
+    value("touch-time","측정 "+span(snapshot.t)+" · 활성 측정점 왼쪽 "+snapshot.pads[0].length+" / 오른쪽 "+snapshot.pads[1].length);
+  }else value("touch-time","이 에피소드에서 모델이 받은 촉각 측정이 아직 없습니다.");
 }
 function rows(id, entries) {
  const host=get(id);
@@ -82,6 +107,7 @@ async function refresh(){
   }
   chooser.value=selectedRun;
   rows("cohorts",s.runs.map(r=>[taskNames[r.task]||r.task,r.running?"진행 중":r.terminal===r.planned?"종료":"대기",r.terminal+" / "+r.planned,num(r.receipts),num(r.receipts?r.input_tokens:null),num(r.receipts?r.output_tokens:null)]));
+  lastTouch=s.tactile;peakTouch=s.peak_touch;touch(get("touch-view").value==="peak"?peakTouch:lastTouch);
   const e=s.latest, u=e?.usage;
   const done=s.episodes.filter(e=>e.outcome).length;
   const waiting=e?.pending && s.running?" · 모델 응답 대기 "+Math.max(0,Math.floor(Date.now()/1000-e.pending_since))+"초":"";
@@ -108,7 +134,7 @@ async function refresh(){
   const xyz=last?.action?.xyz_m?.join(" / ");
   const gap=last?.action?.gap_mm;
   value("latest-action",last?[last.skill,xyz?xyz+" m":gap!=null?gap+" mm":"",last.error||last.channels.join(", ")].filter(Boolean).join(" · "):"첫 응답 대기");
-  rows("turns",s.turns.slice().reverse().map(r=>[String(r.index),r.skill||r.error||"—",span(r.wall_s),num(r.usage?.input_tokens),num(r.usage?.output_tokens),span(r.simulation_s)]));
+  rows("turns",s.turns.slice().reverse().map(r=>[String(r.index),r.skill||r.error||"—",waitDuration(r.wall_s),num(r.usage?.input_tokens),num(r.usage?.output_tokens),span(r.simulation_s)]));
   rows("episodes",s.episodes.map(x=>[x.condition+" · "+x.seed,x.outcome?outcomes[x.outcome.outcome]:"진행 중",num(x.calls),num(x.reported?x.usage.input_tokens+x.usage.output_tokens:null)]));
  }catch{value("status","로컬 실험 모니터와 연결 대기");}
  finally{setTimeout(refresh,1000);}

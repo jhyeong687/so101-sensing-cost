@@ -11,6 +11,7 @@ from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
 
+from observation_exposure import exposure
 from paired_results import contrast
 from summarize_astra_study import episode, per_call
 
@@ -38,18 +39,20 @@ def collect(source, out, timestamp):
         started+=1
         read_log=lambda name:[json.loads(line) for line in (case/name).read_text().splitlines()] if (case/name).exists() else []
         turns=read_log("turns.jsonl")
+        seen_samples = set()
         for attempt in read_log("attempts.jsonl"):
             i=attempt["index"]; turn=turns[i-1] if i<=len(turns) else {}
             packet=json.loads((case/f"prompt-{i:03d}.json").read_text())
             fresh=packet["latest_observation"].get("sensors",{})
-            history={k for old in packet["earlier_public_turns"] for k,sample in old["observation"].get("sensors",{}).items()
-                     if {"attachment","xyz_N","nonzero_index_Fx_Fy_Fz_N"}.intersection(sample)}
+            delivered = exposure(packet, seen_samples)
+            history = delivered["history_raw_times_s"]
             result=turn.get("result",{}); usage=turn.get("usage") or {}; action=turn.get("action") or {}
             sampling=result.get("sampling",{});heat=result.get("sensors",{}).get("thermal",{})
             calls.append(dict(case=case.name,seed=entry["seed"],arm=entry["condition"],call=i,
                 task=spec["task"],outcome=turn.get("failure") or ("returned" if turn else "in_flight"),
                 action=action.get("skill",""),action_json=json.dumps(action,separators=(",",":")) if action else "",
                 execution_error=result.get("error",""),fresh=" ".join(fresh),retained=" ".join(sorted(history)),
+                **{key:json.dumps(value,separators=(",",":")) for key,value in delivered.items()},
                 fresh_times_s=json.dumps({k:v["t_s"] for k,v in fresh.items()},separators=(",",":")),
                 attached_images=len(attempt["image_files"]),returned_channels=" ".join(result.get("sensors",{})),
                 local_heat_checks=sampling.get("frames_checked"),trigger_reason=sampling.get("reason"),
@@ -70,6 +73,11 @@ def collect(source, out, timestamp):
               pairs=matched["terminal_pairs"],attempted=len(calls),received=len(received),pending=sum(r["outcome"]=="in_flight" for r in calls),
               confirmed_equivalent_usd=float(sum(r["usd"] for r in received)),input_tokens=sum(r["input"] for r in received),
               output_tokens=sum(r["output"] for r in received),conditions={},matched=matched)
+    info["wait_ledger"] = [
+        {key:r[key] for key in ("case","call","action","outcome","response_wall_s","sim_before_s","sim_after_s",
+                                "submitted_utc","finished_utc","input","output","execution_error")}
+        for r in calls
+    ]
     for arm in ("A","C"):
         rows=[r for r in endpoints if r["condition"]==arm]
         prices=[r["estimated_usd"] for r in rows if r["estimated_usd"] is not None]

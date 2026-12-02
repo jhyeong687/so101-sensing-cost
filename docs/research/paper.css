@@ -42,3 +42,7 @@
 .episode-films select,.episode-films button {border:1px solid var(--line);border-radius:0;background:#19211c;color:var(--ink);font:inherit;padding:.32em .55em}
 .episode-films label {font-size:.88rem}
 .episode-films video {display:block;width:100%;aspect-ratio:1152/608;background:#101512}
+
+.film-force {border-block:1px solid var(--line);padding:.7rem 0;margin:.6rem 0}
+.film-force svg {display:block;width:min(100%,660px);background:#101713;margin:.55rem 0}
+.film-force span,#film-position {font: .9rem var(--mono,monospace);color:var(--muted);margin:.5rem}
