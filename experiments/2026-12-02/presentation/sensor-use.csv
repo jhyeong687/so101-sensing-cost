@@ -23,6 +23,14 @@ thermal_window,2026130200-A,A,thermal,sense_heat,2,10,9,0
 thermal_window,2026130200-A,A,touch_left,feel_contact,0,10,9,0
 thermal_window,2026130200-A,A,touch_right,feel_contact,0,10,9,0
 thermal_window,2026130200-A,A,audio,listen,0,10,9,0
+dropper,2026130300-A,A,rgb_left,look_left,0,7,5,0
+dropper,2026130300-A,A,rgb_right,look_right,0,7,5,0
+dropper,2026130300-A,A,wrist_rgb,look_wrist,0,7,5,0
+dropper,2026130300-A,A,depth,measure_depth,0,7,5,0
+dropper,2026130300-A,A,thermal,sense_heat,0,7,5,0
+dropper,2026130300-A,A,touch_left,feel_contact,0,7,5,0
+dropper,2026130300-A,A,touch_right,feel_contact,0,7,5,0
+dropper,2026130300-A,A,audio,listen,0,7,5,0
 dropper,2026130300-C,C,rgb_left,look_left,3,3,3,9
 dropper,2026130300-C,C,rgb_right,look_right,1,1,1,5
 dropper,2026130300-C,C,wrist_rgb,look_wrist,1,1,1,5

@@ -1,7 +1,7 @@
 {
   "Rigid transfer": {
     "task": "warm_transfer",
-    "snapshot_utc": "2026-12-02T11:32:46+00:00",
+    "snapshot_utc": "2026-12-02T11:43:17+00:00",
     "planned": 2,
     "registered": 24,
     "started": 2,
@@ -537,18 +537,18 @@
   },
   "Thermal strip": {
     "task": "thermal_window",
-    "snapshot_utc": "2026-12-02T11:32:46+00:00",
+    "snapshot_utc": "2026-12-02T11:43:17+00:00",
     "planned": 2,
     "registered": 24,
     "started": 2,
     "terminal": 1,
     "pairs": 0,
-    "attempted": 16,
-    "received": 15,
+    "attempted": 19,
+    "received": 18,
     "pending": 1,
-    "confirmed_equivalent_usd": 1.591184,
-    "input_tokens": 173228,
-    "output_tokens": 5134,
+    "confirmed_equivalent_usd": 1.86436,
+    "input_tokens": 205285,
+    "output_tokens": 5552,
     "conditions": {
       "A": {
         "terminal": 1,
@@ -833,12 +833,54 @@
       {
         "case": "2026130200-C",
         "call": 6,
+        "action": "move",
+        "outcome": "returned",
+        "response_wall_s": 11.683175707934424,
+        "sim_before_s": 6.038,
+        "sim_after_s": 6.038,
+        "submitted_utc": "2026-12-02T11:32:43.609815+00:00",
+        "finished_utc": "2026-12-02T11:32:55.297112+00:00",
+        "input": 10699,
+        "output": 125,
+        "execution_error": "IK target outside tolerance: [-61.4 -19.  -23.8] mm. Same XYZ/roll is reachable at tilt_deg=-20. Arm stationary."
+      },
+      {
+        "case": "2026130200-C",
+        "call": 7,
+        "action": "move",
+        "outcome": "returned",
+        "response_wall_s": 11.283833374967799,
+        "sim_before_s": 6.038,
+        "sim_after_s": 7.152,
+        "submitted_utc": "2026-12-02T11:32:55.353924+00:00",
+        "finished_utc": "2026-12-02T11:33:06.639139+00:00",
+        "input": 10745,
+        "output": 120,
+        "execution_error": ""
+      },
+      {
+        "case": "2026130200-C",
+        "call": 8,
+        "action": "sense_heat",
+        "outcome": "returned",
+        "response_wall_s": 589.1829780419357,
+        "sim_before_s": 7.152,
+        "sim_after_s": 12.0,
+        "submitted_utc": "2026-12-02T11:33:06.769170+00:00",
+        "finished_utc": "2026-12-02T11:42:56.023217+00:00",
+        "input": 10613,
+        "output": 173,
+        "execution_error": ""
+      },
+      {
+        "case": "2026130200-C",
+        "call": 9,
         "action": "",
         "outcome": "in_flight",
         "response_wall_s": null,
         "sim_before_s": null,
         "sim_after_s": null,
-        "submitted_utc": "2026-12-02T11:32:43.609815+00:00",
+        "submitted_utc": "2026-12-02T11:42:56.496279+00:00",
         "finished_utc": null,
         "input": null,
         "output": null,
@@ -848,27 +890,29 @@
   },
   "Dispensing": {
     "task": "dropper",
-    "snapshot_utc": "2026-12-02T11:32:46+00:00",
+    "snapshot_utc": "2026-12-02T11:43:17+00:00",
     "planned": 2,
     "registered": 24,
     "started": 2,
-    "terminal": 1,
-    "pairs": 0,
-    "attempted": 19,
-    "received": 18,
-    "pending": 1,
-    "confirmed_equivalent_usd": 1.2600976,
-    "input_tokens": 187873,
-    "output_tokens": 2756,
+    "terminal": 2,
+    "pairs": 1,
+    "attempted": 22,
+    "received": 22,
+    "pending": 0,
+    "confirmed_equivalent_usd": 1.5724336,
+    "input_tokens": 236577,
+    "output_tokens": 3134,
     "conditions": {
       "A": {
-        "terminal": 0,
-        "wins": 0,
-        "complete_prices": 0,
-        "mean_usd": null,
-        "usd_per_success": null,
+        "terminal": 1,
+        "wins": 1,
+        "complete_prices": 1,
+        "mean_usd": 0.5029904,
+        "usd_per_success": 0.5029904,
         "infra": 0,
-        "end_reasons": {}
+        "end_reasons": {
+          "single_drop_delivered_and_buttons_released": 1
+        }
       },
       "C": {
         "terminal": 1,
@@ -884,11 +928,11 @@
     },
     "matched": {
       "assigned_pairs": 1,
-      "terminal_pairs": 0,
+      "terminal_pairs": 1,
       "arm_status": {
         "A": {
-          "success": 0,
-          "pending": 1,
+          "success": 1,
+          "pending": 0,
           "infrastructure": 0
         },
         "C": {
@@ -899,36 +943,63 @@
       },
       "operational_delta_bounds_over_assigned": [
         0.0,
-        1.0
+        0.0
       ],
       "robot_success_delta_bounds_if_interrupted_episodes_are_unknown": [
         0.0,
-        1.0
+        0.0
       ],
-      "terminal_pairs_with_no_infrastructure_termination": 0,
-      "both_successful": 0,
+      "terminal_pairs_with_no_infrastructure_termination": 1,
+      "both_successful": 1,
       "only_selective_successful": 0,
       "only_full_successful": 0,
       "neither_successful": 0,
-      "paired_success_difference_on_terminal_pairs": null,
+      "paired_success_difference_on_terminal_pairs": 0.0,
       "exploratory_exact_mcnemar_p": null,
-      "receipt_complete_pairs": 0,
-      "ratio_of_total_costs_on_receipt_complete_pairs_only": null,
+      "receipt_complete_pairs": 1,
+      "ratio_of_total_costs_on_receipt_complete_pairs_only": 2.1261702012603028,
       "mean_calls_on_terminal_pairs": {
-        "A": null,
-        "C": null
+        "A": 7,
+        "C": 15
       },
       "known_subtotals_on_terminal_pairs_usd": {
-        "A": 0,
-        "C": 0
+        "A": 0.5029904,
+        "C": 1.0694432
       },
       "missing_receipts_on_terminal_pairs": {
         "A": 0,
         "C": 0
       },
-      "break_even_unknown_C_minus_A_usd_on_terminal_pairs": null,
-      "overall_price_reduction": null,
-      "pairs": []
+      "break_even_unknown_C_minus_A_usd_on_terminal_pairs": -0.5664528000000001,
+      "overall_price_reduction": -1.1261702012603028,
+      "pairs": [
+        {
+          "seed": 2026130300,
+          "task": "dropper",
+          "success_A": true,
+          "success_C": true,
+          "call_ratio_C_over_A": 2.142857142857143,
+          "estimate_ratio_C_over_A": 2.1261702012603028,
+          "estimate_ratio_C_over_A_at_uncached_read_rate": 1.8649781361803621,
+          "per_call_estimate_ratio_C_over_A": 0.9922127605881413,
+          "calls_C": 15,
+          "outcome_C": "success",
+          "reason_C": "single_drop_delivered_and_buttons_released",
+          "estimated_usd_C": 1.0694432,
+          "usage_receipts_C": 15,
+          "known_estimated_subtotal_usd_C": 1.0694432,
+          "estimated_usd_at_uncached_read_rate_C": 1.313616,
+          "calls_A": 7,
+          "outcome_A": "success",
+          "reason_A": "single_drop_delivered_and_buttons_released",
+          "estimated_usd_A": 0.5029904,
+          "usage_receipts_A": 7,
+          "known_estimated_subtotal_usd_A": 0.5029904,
+          "estimated_usd_at_uncached_read_rate_A": 0.70436,
+          "spring": "soft",
+          "position": "left"
+        }
+      ]
     },
     "wait_ledger": [
       {
@@ -1186,33 +1257,75 @@
       {
         "case": "2026130300-A",
         "call": 4,
-        "action": "",
-        "outcome": "in_flight",
-        "response_wall_s": null,
-        "sim_before_s": null,
-        "sim_after_s": null,
+        "action": "set_grip",
+        "outcome": "returned",
+        "response_wall_s": 604.5610714999493,
+        "sim_before_s": 2.182,
+        "sim_after_s": 2.542,
         "submitted_utc": "2026-12-02T11:22:42.691420+00:00",
-        "finished_utc": null,
-        "input": null,
-        "output": null,
+        "finished_utc": "2026-12-02T11:32:47.252958+00:00",
+        "input": 12003,
+        "output": 93,
+        "execution_error": ""
+      },
+      {
+        "case": "2026130300-A",
+        "call": 5,
+        "action": "set_grip",
+        "outcome": "returned",
+        "response_wall_s": 13.176708291983232,
+        "sim_before_s": 2.542,
+        "sim_after_s": 2.542,
+        "submitted_utc": "2026-12-02T11:32:47.654468+00:00",
+        "finished_utc": "2026-12-02T11:33:00.833651+00:00",
+        "input": 12149,
+        "output": 155,
+        "execution_error": "Combine no other skill or parameters with this request"
+      },
+      {
+        "case": "2026130300-A",
+        "call": 6,
+        "action": "set_grip",
+        "outcome": "returned",
+        "response_wall_s": 9.658648541895673,
+        "sim_before_s": 2.542,
+        "sim_after_s": 3.982,
+        "submitted_utc": "2026-12-02T11:33:00.837678+00:00",
+        "finished_utc": "2026-12-02T11:33:10.499729+00:00",
+        "input": 12335,
+        "output": 63,
+        "execution_error": ""
+      },
+      {
+        "case": "2026130300-A",
+        "call": 7,
+        "action": "finish",
+        "outcome": "returned",
+        "response_wall_s": 585.2370043338742,
+        "sim_before_s": 3.982,
+        "sim_after_s": 3.982,
+        "submitted_utc": "2026-12-02T11:33:11.002740+00:00",
+        "finished_utc": "2026-12-02T11:42:56.311439+00:00",
+        "input": 12217,
+        "output": 67,
         "execution_error": ""
       }
     ]
   },
   "Thin-can transfer": {
     "task": "can_transfer",
-    "snapshot_utc": "2026-12-02T11:32:46+00:00",
+    "snapshot_utc": "2026-12-02T11:43:17+00:00",
     "planned": 2,
     "registered": 24,
     "started": 2,
     "terminal": 1,
     "pairs": 0,
-    "attempted": 22,
-    "received": 21,
+    "attempted": 23,
+    "received": 22,
     "pending": 1,
-    "confirmed_equivalent_usd": 1.3259552,
-    "input_tokens": 211117,
-    "output_tokens": 3961,
+    "confirmed_equivalent_usd": 1.4370752,
+    "input_tokens": 222517,
+    "output_tokens": 4459,
     "conditions": {
       "A": {
         "terminal": 0,
@@ -1581,12 +1694,26 @@
       {
         "case": "2026130400-A",
         "call": 1,
+        "action": "move",
+        "outcome": "returned",
+        "response_wall_s": 28.218958084005862,
+        "sim_before_s": 0.25,
+        "sim_after_s": 0.25,
+        "submitted_utc": "2026-12-02T11:32:39.934208+00:00",
+        "finished_utc": "2026-12-02T11:33:08.154988+00:00",
+        "input": 11400,
+        "output": 498,
+        "execution_error": "Combine no other skill or parameters with this request"
+      },
+      {
+        "case": "2026130400-A",
+        "call": 2,
         "action": "",
         "outcome": "in_flight",
         "response_wall_s": null,
         "sim_before_s": null,
         "sim_after_s": null,
-        "submitted_utc": "2026-12-02T11:32:39.934208+00:00",
+        "submitted_utc": "2026-12-02T11:33:08.157421+00:00",
         "finished_utc": null,
         "input": null,
         "output": null,
