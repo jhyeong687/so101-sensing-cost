@@ -8,12 +8,15 @@ import time
 from datetime import datetime,timezone
 from pathlib import Path
 
+from study_scope import active_plan
+
 ROOT=Path(__file__).resolve().parents[1]
 TASKS=("warm_transfer","thermal_window","dropper","can_transfer")
 
 def entered(folder):
     plan=json.loads((folder/"manifest.json").read_text())
     assert plan["decision_timeout_s"] is None
+    plan["plan"] = active_plan(folder, plan)
     return sum((folder/f"{r['seed']}-{r['condition']}"/"result.json").exists() for r in plan["plan"]),plan
 
 def args_for(path,spec):
@@ -46,12 +49,20 @@ def run(folder,limit):
                     ready_at=time.monotonic()+60
                 else:log("Terminal",name)
             slots=[]
+            busy=set(procs)
             for ix,name in enumerate(TASKS):
                 path=folder/name
                 closed,spec=entered(path)
-                if closed<len(spec["plan"]) and name not in procs:slots.append((closed,ix,path,spec))
-            if not slots and not procs:log("All assignments closed");return
-            if under_test and time.monotonic()>=ready_at and not procs:
+                if name not in busy:
+                    with (path/"run.lock").open("a") as worker_lock:
+                        try:
+                            fcntl.flock(worker_lock, fcntl.LOCK_EX|fcntl.LOCK_NB)
+                        except BlockingIOError:
+                            busy.add(name)
+                if closed<len(spec["plan"]) and name not in busy:
+                    slots.append((closed,ix,path,spec))
+            if not slots and not busy:log("All assignments closed");return
+            if under_test and time.monotonic()>=ready_at and not busy:
                 from run_astra_study import Astra
                 import tempfile
                 with tempfile.TemporaryDirectory(prefix="astra-transport-check-") as temp:
@@ -62,7 +73,7 @@ def run(folder,limit):
                 under_test=not bool(health.get("usage") and health.get("action"))
                 ready_at=time.monotonic()+(300 if under_test else 0)
                 log("Service check", "waiting" if under_test else "ready")
-            if slots and not under_test and len(procs)<limit:
+            if slots and not under_test and len(busy)<limit:
                 _,_,path,spec=min(slots)
                 with (path/"runner.log").open("a") as sink:
                     proc=subprocess.Popen(args_for(path,spec),cwd=ROOT,stdout=sink,stderr=subprocess.STDOUT)

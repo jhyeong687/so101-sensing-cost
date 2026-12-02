@@ -17,6 +17,7 @@ from PIL import Image
 
 from observation_exposure import exposure
 from paired_results import contrast
+from study_scope import active_plan
 from summarize_astra_study import episode, per_call
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -57,10 +58,10 @@ def latest_coverage(fresh, image_files, case):
     return fields
 
 
-def collect(source, out, timestamp):
+def collect(source, out, timestamp, plan):
     spec=json.loads((source/"manifest.json").read_text())
     calls=[]; endpoints=[]; started=0
-    for entry in spec["plan"]:
+    for entry in plan:
         case=source/f"{entry['seed']}-{entry['condition']}"
         if not (case/"attempts.jsonl").is_file():continue
         started+=1
@@ -95,9 +96,9 @@ def collect(source, out, timestamp):
         if row:endpoints.append(row)
     write_csv(out/"transport-calls.csv",calls);write_csv(out/"transport-episodes.csv",endpoints)
     shutil.copyfile(source/"manifest.json",out/"transport-plan.json")
-    matched=contrast(spec["plan"],endpoints);write_json(out/"paired-results.json",matched)
+    matched=contrast(plan,endpoints);write_json(out/"paired-results.json",matched)
     received=[r for r in calls if r["usd"] is not None]
-    info=dict(task=spec["task"],snapshot_utc=timestamp,planned=len(spec["plan"]),started=started,terminal=len(endpoints),
+    info=dict(task=spec["task"],snapshot_utc=timestamp,planned=len(plan),registered=len(spec["plan"]),started=started,terminal=len(endpoints),
               pairs=matched["terminal_pairs"],attempted=len(calls),received=len(received),pending=sum(r["outcome"]=="in_flight" for r in calls),
               confirmed_equivalent_usd=float(sum(r["usd"] for r in received)),input_tokens=sum(r["input"] for r in received),
               output_tokens=sum(r["output"] for r in received),conditions={},matched=matched)
@@ -129,7 +130,8 @@ def snapshot(runs, output):
             subprocess.run([sys.executable,str(ROOT/"tools/archive_astra_evidence.py"),str(runs/task),str(zip_path)],check=True)
             source=Path(tmp)/task
             with zipfile.ZipFile(zip_path) as z:z.extractall(source)
-            bundle[label]=collect(source,out,stamp)
+            plan = active_plan(runs/task, json.loads((source/"manifest.json").read_text()))
+            bundle[label]=collect(source,out,stamp,plan)
     write_json(output/"agent-study.json",bundle)
     print(json.dumps({k:(v["terminal"],v["received"],v["attempted"]) for k,v in bundle.items()}),flush=True)
 
@@ -143,7 +145,7 @@ def main():
     args = parser.parse_args()
     previous = None
     assigned = {(task, f"{row['seed']}-{row['condition']}") for task in TASKS
-                for row in json.loads((args.runs/task/"manifest.json").read_text())["plan"]}
+                for row in active_plan(args.runs/task, json.loads((args.runs/task/"manifest.json").read_text()))}
     while True:
         closed = {item for item in assigned if (args.runs/item[0]/item[1]/"result.json").is_file()}
         if closed != previous:

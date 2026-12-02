@@ -9,6 +9,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
+from study_scope import active_plan
 from summarize_astra_study import per_call
 
 FIELDS = ("input_tokens", "cached_input_tokens", "cache_write_input_tokens", "output_tokens", "reasoning_output_tokens")
@@ -70,12 +71,13 @@ def state(group, fallback_pid):
     if folder is None:
         return {"waiting": True}
     spec = read_json(folder / "manifest.json") or {}
+    rows = active_plan(folder, spec) if "plan" in spec else []
     known = []
     latest_frames = {}
     latest_list = []
     latest = None
     tactile = peak_touch = None
-    for row in spec.get("plan", []):
+    for row in rows:
         name = f'{row["seed"]}-{row["condition"]}'
         case = folder / name
         if not case.is_dir():
@@ -139,7 +141,7 @@ def state(group, fallback_pid):
     return {"task": spec.get("task", "warm_transfer"), "last_input": latest_input, "name": folder.name, "model": spec.get("model"), "effort": spec.get("reasoning_effort"),
             "decision_timeout_s": spec.get("decision_timeout_s"),
             "engineering": spec.get("engineering"), "running": running(folder, fallback_pid if folder == group[0] else None),
-            "planned": len(spec.get("plan", [])), "episodes": known, "latest": latest,
+            "planned": len(rows), "episodes": known, "latest": latest,
             "frames": latest_frames, "tactile": tactile, "peak_touch":peak_touch, "turns": latest_list}
 
 
@@ -147,7 +149,8 @@ def task_overview(folder):
     spec = read_json(folder / "manifest.json")
     latest_activity = 0.
     receipts = input_tokens = output_tokens = terminal = 0
-    for row in spec["plan"]:
+    rows = active_plan(folder, spec)
+    for row in rows:
         case = folder / f"{row['seed']}-{row['condition']}"
         attempts = case / "attempts.jsonl"
         if not attempts.exists():
@@ -160,7 +163,7 @@ def task_overview(folder):
                 receipts += 1
                 input_tokens += usage["input_tokens"]
                 output_tokens += usage["output_tokens"]
-    return dict(name=folder.name, task=spec["task"], planned=len(spec["plan"]), terminal=terminal,
+    return dict(name=folder.name, task=spec["task"], planned=len(rows), terminal=terminal,
                 input_tokens=input_tokens, output_tokens=output_tokens, receipts=receipts,
                 running=running(folder, None), latest_activity=latest_activity)
 

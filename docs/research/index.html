@@ -64,15 +64,15 @@
     <h2 id="results-title">Astra가 직접 수행한 조작</h2>
     <p id="paper-status" role="status">공개된 실행 기록을 읽는 중입니다.</p>
     <div id="paper-metrics" hidden class="paper-table"><table>
-      <caption>같은 시드로 두 조건을 배정했다. 성공의 분모에는 종료한 에피소드가 들어간다. 대시는 아직 종료된 실행이 없다는 뜻이다.</caption>
-      <thead><tr><th>과제</th><th>전체 센서 성공</th><th>선택형 성공</th><th>완료한 짝</th><th>수신 영수증 / 호출</th><th>확인된 환산비</th></tr></thead><tbody id="paper-conditions"></tbody>
+      <caption>발표용 파일럿은 과제마다 같은 장면을 두 조건에서 한 번씩 수행한다. 총 4쌍, 8회다. 성공의 분모에는 종료한 에피소드가 들어간다. 대시는 아직 종료된 실행이 없다는 뜻이다.</caption>
+      <thead><tr><th>과제</th><th>전체 센서 성공</th><th>선택형 성공</th><th>완료한 짝</th><th>수신 사용 기록 / 호출</th><th>확인된 환산비</th></tr></thead><tbody id="paper-conditions"></tbody>
     </table></div>
-    <p>각 행에서 호출 수를 누르면 어떤 감각이 전달됐고 모델이 무슨 행동을 골랐는지 확인할 수 있다. 원격 추론 동안 물리 시계는 멈춘다. 주 실험에는 판단별 대기시간 제한이 없다. 사용량은 호출 영수증이 도착하면 기록하며, 영수증이 누락된 에피소드의 총액은 미상으로 둔다.</p>
+    <p>각 행에서 호출 수를 누르면 어떤 감각이 전달됐고 모델이 무슨 행동을 골랐는지 확인할 수 있다. 원격 추론 동안 물리 시계는 멈춘다. 주 실험에는 판단별 대기시간 제한이 없다. 사용량은 호출별 사용 기록이 도착하면 기록하며, 사용 기록이 누락된 에피소드의 총액은 미상으로 둔다.</p>
     <h3>호출별 응답 대기</h3>
     <label>과제와 실행 <select id="wait-case" aria-label="응답 대기를 볼 실행"></select></label>
     <div class="paper-table"><table><caption>공개 집계 시각에 저장한 원장 · 대기는 호출별 실제 경과 타이머</caption><thead><tr><th>호출</th><th>스킬 · 상태</th><th>응답 대기</th><th>MuJoCo 전 → 후</th><th>입력 / 출력 토큰</th></tr></thead><tbody id="wait-rows"></tbody></table></div>
     <details><summary>초기 4분 제한에서 일어난 일</summary>
-    <p>기존 운영 파일럿에서 7개 에피소드가 응답 시간 초과로 종료됐다. 첫 통 이송은 동작 9개를 재현했을 때 이미 기립·배치·해제 판정을 통과했지만 모델의 완료 선언이 없었다. 이 7회는 보존했으며, 대기 제한을 없앤 뒤 새 시드에서 시작한 위 집계와 별도로 공개한다. <a href="https://github.com/jhyeong687/so101-sensing-cost/tree/main/experiments/2026-12-02/data/deadline-pilot">기존 입력·영수증·종료 상태 ↗</a></p></details>
+    <p>기존 운영 파일럿에서 7개 에피소드가 응답 시간 초과로 종료됐다. 첫 통 이송은 동작 9개를 재현했을 때 이미 기립·배치·해제 판정을 통과했지만 모델의 완료 선언이 없었다. 이 7회는 보존했으며, 대기 제한을 없앤 뒤 새 시드에서 시작한 위 집계와 별도로 공개한다. <a href="https://github.com/jhyeong687/so101-sensing-cost/tree/main/experiments/2026-12-02/data/deadline-pilot">기존 입력·사용 기록·종료 상태 ↗</a></p></details>
   </section>
 
   <section class="paper-section episode-films" id="films" aria-labelledby="films-title">
@@ -100,7 +100,7 @@
 
   <section class="paper-section" aria-labelledby="limits-title">
     <h2 id="limits-title">해석 범위</h2>
-    <p>시뮬레이션의 온도는 표면 방사율, 가림과 픽셀 혼합을 반영한 모사값이다. 조작과 열 판독의 실물 정확도는 하드웨어에서 따로 검증해야 한다. 환산비는 공개 단가를 적용한 추정치다. 동일한 API 배포의 청구액을 얻으려면 해당 배포에서 별도로 같은 실험을 실행해 영수증과 대조한다.</p>
+    <p>시뮬레이션의 온도는 표면 방사율, 가림과 픽셀 혼합을 반영한 모사값이다. 조작과 열 판독의 실물 정확도는 하드웨어에서 따로 검증해야 한다. 환산비는 공개 단가를 적용한 추정치다. 동일한 API 배포의 청구액을 얻으려면 해당 배포에서 별도로 같은 실험을 실행해 사용 기록과 대조한다.</p>
     <details><summary>뜨거울 때 시험지를 담글 수 있었나?</summary><p>첫 Astra 실행에서는 34 °C 도달을 확인했고, 시험지가 닿았을 때 용액은 26.0 °C였습니다. 별도로 모델 호출 없이 48회 물리 시험을 했습니다. 가열된 네 장면 중 열 신호를 받은 뒤 시험지를 집으면 0개, 먼저 컵 옆에 준비해 두면 2개에서 34 °C 이상일 때 닿았습니다. 준비한 경우에도 2초 대기를 더하면 0개였습니다. <a href="https://github.com/jhyeong687/so101-sensing-cost/blob/main/experiments/2026-12-02/data/hot-entry.jsonl">위치·시각·온도 기록 ↗</a></p></details>
   </section>
 

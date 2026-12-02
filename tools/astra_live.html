@@ -27,7 +27,7 @@ thead{color:#c6d7c1;background:#19201a}th,td{text-align:left;border-bottom:1px s
 <div class="metric"><small>선택한 과제 전체 토큰</small><b id="total">—</b><small id="call-count"></small></div>
 <div class="metric"><small>에피소드 API 환산</small><b id="cost">—</b><small id="cost-note">Standard 공개 단가</small></div>
 </div>
-<p class="scope">토큰은 각 호출의 영수증이 도착하면 합산합니다. 응답을 기다리는 동안의 사용량은 미집계 상태입니다.</p>
+<p class="scope">토큰은 각 호출의 사용 기록이 도착하면 합산합니다. 응답을 기다리는 동안의 사용량은 미집계 상태입니다.</p>
 <h2>이번 호출에 실은 감각</h2><p id="sent" class="space">입력 기록 대기</p><p id="retained" class="sub space"></p>
 <h2>최근 센서 프레임</h2>
 <p class="sub space">모델에 돌아온 센서만 표시합니다. 각 사진의 촬영 시각을 확인할 수 있습니다.</p>
@@ -41,7 +41,7 @@ thead{color:#c6d7c1;background:#19201a}th,td{text-align:left;border-bottom:1px s
 <h2>판단과 실행</h2><p class="space choice" id="latest-action">—</p>
 <div class="well"><table aria-label="판단별 사용량"><thead><tr><th>호출</th><th>스킬</th><th>실제 응답 대기</th><th>입력</th><th>출력</th><th>동작 후 MuJoCo 시각</th></tr></thead><tbody id="turns"></tbody></table></div>
 <h2>네 과제의 누적 사용량</h2>
-<div class="well"><table aria-label="과제별 누적 실험 현황"><thead><tr><th>과제</th><th>상태</th><th>종료 / 배정</th><th>영수증</th><th>입력</th><th>출력</th></tr></thead><tbody id="cohorts"></tbody></table></div>
+<div class="well"><table aria-label="과제별 누적 실험 현황"><thead><tr><th>과제</th><th>상태</th><th>종료 / 배정</th><th>사용 기록</th><th>입력</th><th>출력</th></tr></thead><tbody id="cohorts"></tbody></table></div>
 <h2>선택한 과제의 에피소드</h2>
 <div class="well"><table aria-label="에피소드별 토큰"><thead><tr><th>조건 · 시드</th><th>판정</th><th>호출</th><th>토큰</th></tr></thead><tbody id="episodes"></tbody></table></div>
 </main>
@@ -119,11 +119,11 @@ async function refresh(){
   }
   value("case",(taskNames[s.task]||s.task)+" · "+labels[e.condition]+" · 시드 "+e.seed);
   value("input",num(e.reported?u.input_tokens:null)); value("output",num(e.reported?u.output_tokens:null));
-  value("cache",e.reported?"캐시 읽기 "+num(u.cached_input_tokens)+" · 쓰기 "+num(u.cache_write_input_tokens):(e.outcome?"영수증 미수신":"영수증 대기"));
-  value("reason",e.reported?"출력 중 추론 "+num(u.reasoning_output_tokens):(e.outcome?"영수증 미수신":"영수증 대기"));
+  value("cache",e.reported?"캐시 읽기 "+num(u.cached_input_tokens)+" · 쓰기 "+num(u.cache_write_input_tokens):(e.outcome?"사용 기록 미수신":"사용 기록 대기"));
+  value("reason",e.reported?"출력 중 추론 "+num(u.reasoning_output_tokens):(e.outcome?"사용 기록 미수신":"사용 기록 대기"));
   value("total",s.episodes.some(x=>x.reported)?num(s.episodes.reduce((v,x)=>v+x.usage.input_tokens+x.usage.output_tokens,0)):"—");
-  value("call-count","영수증 "+s.episodes.reduce((v,x)=>v+x.reported,0)+"건");
-  value("cost",Number.isFinite(e.estimate)?"$"+e.estimate.toFixed(4):(e.outcome?"영수증 미수신":"영수증 대기"));
+  value("call-count","사용 기록 "+s.episodes.reduce((v,x)=>v+x.reported,0)+"건");
+  value("cost",Number.isFinite(e.estimate)?"$"+e.estimate.toFixed(4):(e.outcome?"사용 기록 미수신":"사용 기록 대기"));
   const input=s.last_input;
   const channel={rgb_left:"왼쪽 RGB",rgb_right:"오른쪽 RGB",wrist_rgb:"손목 RGB",depth:"깊이",thermal:"열화상",audio:"소리",touch_left:"왼쪽 촉각",touch_right:"오른쪽 촉각"};
   value("sent",input?"#"+input.index+" · 최신 관측 · "+(input.fresh.map(x=>channel[x]||x).join(" / ")||"없음"):"입력 기록 대기");

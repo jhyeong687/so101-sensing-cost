@@ -13,6 +13,7 @@ import mujoco as mj
 import numpy as np
 from PIL import Image, ImageDraw
 
+from study_scope import active_plan
 from episode_wallclock import encode as encode_wallclock, timeline
 from observation_exposure import exposure
 from replay_endpoint import check
@@ -225,11 +226,14 @@ def main():
     folders=[("study",PRIMARY/task) for task in NAMES]
     if args.include_legacy:
         folders += [("deadline-pilot",ROOT/"runs"/name) for name in LEGACY.values()]
-    planned=sum(len(json.loads((folder/"manifest.json").read_text())["plan"]) for _,folder in folders if folder.parent==PRIMARY)
+    assigned = {folder/f"{row['seed']}-{row['condition']}" for _,folder in folders if folder.parent == PRIMARY
+                for row in active_plan(folder, json.loads((folder/"manifest.json").read_text()))}
     while True:
         completed=0
         for cohort,folder in folders:
             for result in sorted(folder.glob("*-?/result.json")):
+                if cohort == "study" and result.parent not in assigned:
+                    continue
                 export(result.parent,cohort)
                 completed+=cohort=="study"
         items=[]
@@ -238,7 +242,7 @@ def main():
             items.append(dict(path=file.parent.relative_to(MEDIA).as_posix(),task=rec["task"],case=rec["case"],
                               cohort=rec["cohort"],outcome=rec["endpoint"]["recorded_outcome"],seconds=rec["media_s"]))
         write_json(MEDIA/"index.json",items)
-        if not args.watch or completed==planned:
+        if not args.watch or completed==len(assigned):
             return
         time.sleep(45)
 

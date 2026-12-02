@@ -1,25 +1,25 @@
 {
-  "assigned_pairs": 12,
+  "assigned_pairs": 1,
   "terminal_pairs": 0,
   "arm_status": {
     "A": {
       "success": 1,
-      "pending": 11,
+      "pending": 0,
       "infrastructure": 0
     },
     "C": {
       "success": 0,
-      "pending": 12,
+      "pending": 1,
       "infrastructure": 0
     }
   },
   "operational_delta_bounds_over_assigned": [
     -1.0,
-    0.9166666666666666
+    0.0
   ],
   "robot_success_delta_bounds_if_interrupted_episodes_are_unknown": [
     -1.0,
-    0.9166666666666666
+    0.0
   ],
   "terminal_pairs_with_no_infrastructure_termination": 0,
   "both_successful": 0,

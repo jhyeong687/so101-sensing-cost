@@ -1,0 +1,2 @@
+seed,spring,position,task,condition,outcome,reason,calls,sensor_requests,usage_receipts,known_estimated_subtotal_usd,invalid_action_calls,input_tokens,cached_input_tokens,cache_write_input_tokens,output_tokens,reasoning_output_tokens,estimated_usd,estimated_usd_at_uncached_read_rate,local_wall_s,model_wall_s,simulation_s
+2026130300,soft,left,dropper,C,success,single_drop_delivered_and_buttons_released,15,7,15,1.0694432,2,153197,32128,0,2201,1404,1.0694432,1.313616,2.4726191686931998,3017.6076332931407,5.412

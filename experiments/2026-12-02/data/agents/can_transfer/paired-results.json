@@ -1,15 +1,15 @@
 {
-  "assigned_pairs": 12,
+  "assigned_pairs": 1,
   "terminal_pairs": 0,
   "arm_status": {
     "A": {
       "success": 0,
-      "pending": 12,
+      "pending": 1,
       "infrastructure": 0
     },
     "C": {
       "success": 0,
-      "pending": 12,
+      "pending": 1,
       "infrastructure": 0
     }
   },

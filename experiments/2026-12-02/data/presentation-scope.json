@@ -1,0 +1,35 @@
+{
+  "issued_utc": "2026-12-02T10:09:41.995900+00:00",
+  "reason": "User limited this presentation pilot to the first paired scene in each task.",
+  "task_pairs": {
+    "can_transfer": {
+      "seed": 2026130400,
+      "order": [
+        "C",
+        "A"
+      ]
+    },
+    "dropper": {
+      "seed": 2026130300,
+      "order": [
+        "C",
+        "A"
+      ]
+    },
+    "thermal_window": {
+      "seed": 2026130200,
+      "order": [
+        "A",
+        "C"
+      ]
+    },
+    "warm_transfer": {
+      "seed": 2026130100,
+      "order": [
+        "A",
+        "C"
+      ]
+    }
+  },
+  "episode_limit": 8
+}

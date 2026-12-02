@@ -1,0 +1,16 @@
+{
+  "case": "2026130300-C",
+  "task": "dropper",
+  "recorded_outcome": "success",
+  "recorded_reason": "single_drop_delivered_and_buttons_released",
+  "replayed_actions": 15,
+  "final_sim_s": 5.662,
+  "hypothetical_finish": true,
+  "hypothetical_reason": "single_drop_delivered_and_buttons_released",
+  "diagnostics": {
+    "release_s": 3.7219999999998117,
+    "landed_s": 3.7779999999998055,
+    "button_travel_mm": 1.1385010520032488e-44,
+    "post_landing_rgb_available": true
+  }
+}

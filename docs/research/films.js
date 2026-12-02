@@ -19,7 +19,7 @@
     lastCall=event.call;calls.value=String(event.call);
     const list=fields=>Object.keys(fields||{}).map(k=>labels[k]||k).join(", ")||"없음";
     const usage=event.usage?"입력 "+event.usage.input_tokens.toLocaleString("ko-KR")+" · 출력 "+
-      event.usage.output_tokens.toLocaleString("ko-KR")+"토큰":"영수증 미수신";
+      event.usage.output_tokens.toLocaleString("ko-KR")+"토큰":"사용 기록 미수신";
     id("film-observation").textContent="#"+event.call+"  "+event.skill+"  ·  "+usage+
       "  │  새 관측  "+list(event.new_sample_times_s)+"  │  같은 시각 재전송  "+list(event.repeated_sample_times_s)+
       "  │  이력에서 다시 실은 원본  "+list(event.history_raw_times_s);

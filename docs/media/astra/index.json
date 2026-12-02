@@ -56,6 +56,14 @@
     "seconds": 0.02
   },
   {
+    "path": "study/dropper/2026130300-C",
+    "task": "dropper",
+    "case": "2026130300-C",
+    "cohort": "study",
+    "outcome": "success",
+    "seconds": 5.42
+  },
+  {
     "path": "study/thermal_window/2026130200-A",
     "task": "thermal_window",
     "case": "2026130200-A",

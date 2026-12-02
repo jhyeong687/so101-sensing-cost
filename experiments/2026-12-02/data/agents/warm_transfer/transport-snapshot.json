@@ -1,13 +1,14 @@
 {
   "task": "warm_transfer",
-  "snapshot_utc": "2026-12-02T10:05:14+00:00",
-  "planned": 24,
-  "started": 1,
+  "snapshot_utc": "2026-12-02T10:13:39+00:00",
+  "planned": 2,
+  "registered": 24,
+  "started": 2,
   "terminal": 1,
   "pairs": 0,
-  "attempted": 11,
+  "attempted": 12,
   "received": 11,
-  "pending": 0,
+  "pending": 1,
   "confirmed_equivalent_usd": 0.9148896,
   "input_tokens": 133682,
   "output_tokens": 2532,
@@ -34,27 +35,27 @@
     }
   },
   "matched": {
-    "assigned_pairs": 12,
+    "assigned_pairs": 1,
     "terminal_pairs": 0,
     "arm_status": {
       "A": {
         "success": 1,
-        "pending": 11,
+        "pending": 0,
         "infrastructure": 0
       },
       "C": {
         "success": 0,
-        "pending": 12,
+        "pending": 1,
         "infrastructure": 0
       }
     },
     "operational_delta_bounds_over_assigned": [
       -1.0,
-      0.9166666666666666
+      0.0
     ],
     "robot_success_delta_bounds_if_interrupted_episodes_are_unknown": [
       -1.0,
-      0.9166666666666666
+      0.0
     ],
     "terminal_pairs_with_no_infrastructure_termination": 0,
     "both_successful": 0,
@@ -234,6 +235,20 @@
       "finished_utc": "2026-12-02T09:21:28.248882+00:00",
       "input": 12340,
       "output": 62,
+      "execution_error": ""
+    },
+    {
+      "case": "2026130100-C",
+      "call": 1,
+      "action": "",
+      "outcome": "in_flight",
+      "response_wall_s": null,
+      "sim_before_s": null,
+      "sim_after_s": null,
+      "submitted_utc": "2026-12-02T10:12:12.736657+00:00",
+      "finished_utc": null,
+      "input": null,
+      "output": null,
       "execution_error": ""
     }
   ]
