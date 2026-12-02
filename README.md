@@ -1,6 +1,6 @@
 # Sensor Skillbook
 
-*Selective Sensing and API Cost in Robot Manipulation* · SO-ARM101
+*Selective Sensing and the Cost of Completing a Robot Task* · SO-ARM101
 
 **모든 센서를 매번 전달하는 Astra의 성공률을 유지하면서, 한 작업의 총 API 비용을 얼마나 줄일 수 있을까?**
 
@@ -14,7 +14,7 @@
 
 [논문 PDF](https://jhyeong687.github.io/so101-sensing-cost/research/manuscript.pdf) · [그림과 한국어 결과 해설](https://jhyeong687.github.io/so101-sensing-cost/research/#results) · [8회 실행 영상과 대기 시간](https://jhyeong687.github.io/so101-sensing-cost/research/#films) · [심투리얼 계획](https://jhyeong687.github.io/so101-sensing-cost/research/#sim-to-real) · [논문과 그림 소스](paper/README.md)
 
-첫 화면에서 네 과제의 A/C 실행을 선택하면, 같은 MuJoCo 프레임의 손끝 힘과 모델 호출을 함께 볼 수 있다. 각 호출의 새 센서 입력, 이력에서 다시 보낸 관측 시각, 입력·출력 토큰과 실제 이미지·촉각 배열도 열어 볼 수 있다. 입력 뷰어 자료는 [공개 변환기](tools/publish_call_inputs.py)가 저장한 요청·이미지 해시를 검증해 만든다. 응답 대기를 포함한 실시간 길이의 기록은 전체 실행 영상에서 재생한다.
+첫 화면에서 과제 버튼을 누르면 해당 실행의 1080p·50 fps 작업 카메라가 재생된다. 영상 옆에는 Astra가 그 호출에서 받은 센서 표본과 촬영 시각, 로봇 상태, 선택한 명령, 실행 결과가 바뀐다. [얇은 캔의 16번째 판단](https://jhyeong687.github.io/so101-sensing-cost/?task=can_transfer&condition=C&call=16#top)에는 7.85초 왼쪽 RGB와 5.75초 열화상이 들어갔다. 연구자용 접촉 지도와 전체 마이크 기록도 같은 시뮬레이션 시각에서 확인할 수 있다. 8편의 고해상도 작업 카메라는 보관한 명령을 다시 실행해 만들었다. [영상 생성 코드](tools/render_study_camera.py) · [프롬프트·첨부 검증 코드](tools/publish_call_inputs.py)
 
 ![작업대의 SO-ARM101, 외부 열화상 스탠드와 마이크](docs/media/robot.webp)
 

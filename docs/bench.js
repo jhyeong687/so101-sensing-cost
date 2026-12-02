@@ -14,7 +14,7 @@ const following=isLocal && new URLSearchParams(location.search).get("follow")===
 document.body.classList.toggle("embedded",embedded);
 document.body.classList.toggle("following",following);
 id("follow-experiment").hidden=!isLocal||following;
-if(following)id("sim-image-note").textContent="계측을 켠 실험의 첫 프레임을 기다립니다.";
+if(following)id("sim-image-note").textContent="계측을 켠 실험의 첫 프레임을 기다린다.";
 if(embedded && parent!==window){
   const bench = document.querySelector("main");
   new ResizeObserver(() => {
@@ -91,7 +91,7 @@ function renderPair(snapshot){
   id("vendor-switch").textContent=app?"양쪽 접촉력 보기":"실시간 원본 앱 보기";
   id("native-label").textContent=tactileView==="solver" && !live?"솔버 접촉점":both?"양쪽 원본 · 4 Hz":showArchive?(side?"오른쪽 패드":"왼쪽 패드"):"양쪽 77점";
   id("vendor-status").textContent=app?"로컬 원본 앱":showArchive?"제조사 앱 캡처":"MuJoCo 접촉력";
-  id("vendor-info").textContent=app?"원본 앱은 가상 포트를 수신한 시각으로 그립니다.":showArchive?"표시한 시각에 가상 보드로 전달한 프레임의 원본 앱 캡처입니다.":"각 패드에 작용하는 힘입니다. Fz는 안쪽으로 눌리는 방향이 양수입니다.";
+  id("vendor-info").textContent=app?"원본 앱은 가상 포트를 수신한 시각으로 그린다.":showArchive?"표시한 시각에 가상 보드로 전달한 프레임의 원본 앱 캡처다.":"각 패드에 작용하는 힘이다. Fz는 안쪽으로 눌리는 방향이 양수다.";
   id("vector-key").hidden=showArchive||app;
   id("native-clock").textContent=showArchive?(capture?num(capture.t)+" s":"첫 캡처 대기"):num(snapshot.t)+" s";
   id("pair-time").textContent=num(snapshot.t)+" s";
@@ -141,7 +141,7 @@ function showReference(){
   const side=Number(id("side").value),idx=Number(id("taxel").value)-1;
   const xyz=same?packet.forces_N?.[side]?.[idx]:null;
 
-  id("wire-state").textContent=same?(liveWire?"가상 보드 수신 확인 · ":"제조사 복호화 기록 · ")+num(packet.t,2)+" s":(mode==="replay"?"보드 원본 대조는 0.25초마다 기록했습니다.":"선택한 시점의 수신을 기다립니다.");
+  id("wire-state").textContent=same?(liveWire?"가상 보드 수신 확인 · ":"제조사 복호화 기록 · ")+num(packet.t,2)+" s":(mode==="replay"?"보드 원본 대조는 0.25초마다 기록했다.":"선택한 시점의 수신을 기다린다.");
   id("wire-point").textContent=xyz?(side===0?"왼쪽":"오른쪽")+" #"+(idx+1):"";
   id("wire-forces").textContent=xyz?xyz.map(n=>signed(n,1)).join(" / ")+" N":"";
 }
@@ -191,7 +191,7 @@ function updateButtons(){
   const fresh=liveSnapshot && currentSample!==selectedSample;
   id("sample").disabled=busy;
   id("live-button").textContent=fresh || liveSnapshot?.terminal ? "새 시료 시험 시작" : (liveSnapshot?"로컬 MuJoCo":"로컬 MuJoCo 시작");
-  id("sample-note").textContent=fresh?"선택한 시료의 독립 시험을 시작합니다. 현재 로컬 에피소드는 교체됩니다.":"시작할 시료를 고르세요. 로컬 시뮬레이터에서 각 시험을 독립적으로 실행합니다.";
+  id("sample-note").textContent=fresh?"선택한 시료의 독립 시험을 시작한다. 현재 로컬 에피소드는 교체된다.":"시작할 시료를 고를 수 있다. 로컬 시뮬레이터에서 각 시험을 독립적으로 실행한다.";
   setHidden("sample-note",!liveReady);
   id("commands").querySelectorAll("select,button[type=submit]").forEach(b=>b.disabled=busy||!live||fresh||Boolean(liveSnapshot?.terminal));
   id("scrub").disabled=id("peak").disabled=busy||!trace||live;
@@ -221,7 +221,7 @@ function inspect(){
   if(embedded)return;
   const side=Number(id("side").value),taxel=Number(id("taxel").value);
   if(!Number.isInteger(taxel)||taxel<1||taxel>77) {
-    id("sample-id").textContent="1부터 77까지의 측정점 번호를 입력하세요.";id("axis-rows").replaceChildren();return;
+    id("sample-id").textContent="1부터 77까지의 측정점 번호를 입력해야 한다.";id("axis-rows").replaceChildren();return;
   }
   const i=taxel-1, forces=current.taxels_xyz_N?.[side]?.[i], normal=current.taxels_N?.[side];
   charts.forEach((dot,k)=>{
@@ -263,13 +263,13 @@ function draw(snapshot){
   setHidden("depth-key",camera!=="depth");
   if(camera==="depth")id("depth-key").textContent=live?"손목 깊이 · 표시 범위 0.195–2.000 m · 검은색은 무효 픽셀":"손목 깊이 · 표시 범위 0.195–0.700 m · 짙은 회색은 무효 픽셀";
   setHidden("sim-image",!live||!img);setHidden("sim-image-note",Boolean(img));
-  if(!img)id("sim-image-note").textContent="이 프레임에 해당 카메라 영상이 없습니다.";
+  if(!img)id("sim-image-note").textContent="이 프레임에 해당 카메라 영상이 없다.";
   id("sim-clock").textContent=num(snapshot.t,2)+" s";
   id("sim-source").textContent=live?(following?"실험 관측":"로컬 MuJoCo"):"시뮬레이션 기록";
   id("sum-left").textContent=num(snapshot.normal_N?.[0])+" N";id("sum-right").textContent=num(snapshot.normal_N?.[1])+" N";
   id("step-label").textContent=live?"로컬 명령":"점검 동작";
   id("step-number").textContent=live?(snapshot.terminal?"종료":"#"+String(snapshot.sequence??0)):(phaseNames[snapshot.phase]||snapshot.phase||"—");
-  id("sim-note").textContent=live?"수동 스킬 실행 · 시뮬레이션 시각 "+num(snapshot.t,3)+" s. 실제 로봇 구동과 API 호출은 이 패널의 기능 범위 밖입니다.":"카메라 50 Hz · 촉각 100 Hz · 같은 MuJoCo 시계";
+  id("sim-note").textContent=live?"수동 스킬 실행 · 시뮬레이션 시각 "+num(snapshot.t,3)+" s. 실제 로봇 구동과 API 호출은 이 패널의 기능 범위 밖이다.":"카메라 50 Hz · 촉각 100 Hz · 같은 MuJoCo 시계";
   if(live){
     const sparse=snapshot.taxels_xyz_N.map(pad=>pad.flatMap((f,i)=>f.some(v=>v!==0)?[[i+1,...f]]:[]));
     liveTotals=forceTotals(sparse);
@@ -310,7 +310,7 @@ function operatorDraw(data){
   path.setAttribute("stroke","#a3d882");path.setAttribute("stroke-width","2.5");id("op-wave").replaceChildren(path);
   const shell=id("op-shell");shell.replaceChildren();
   if(!data.shell){
-    shell.textContent="이 시료에는 캔 외피 변형 모델이 적용되지 않습니다.";return;
+    shell.textContent="이 시료에는 캔 외피 변형 모델이 적용되지 않는다.";return;
   }
   for(let side=0;side<data.shell.indent_mm.length;side++){
     const section=document.createElement("div");const title=document.createElement("b");
@@ -445,10 +445,10 @@ id("play").addEventListener("click",async()=>{
   id("play").setAttribute("aria-label","일시정지");
   const ticket=replayGeneration;
   try { await movie.play(); if(playing && ticket===replayGeneration){cancelAnimationFrame(clockId);tick();} }
-  catch(error){if(playing){pause();message("영상을 재생할 수 없습니다 · "+error.message);}}
+  catch(error){if(playing){pause();message("영상을 재생할 수 없다 · "+error.message);}}
 });
 movie.addEventListener("ended",()=>{pause();renderTime(stream.duration_s,true);});
-movie.addEventListener("error",()=>{pause();message("MuJoCo 영상 파일을 불러올 수 없습니다.");});
+movie.addEventListener("error",()=>{pause();message("MuJoCo 영상 파일을 불러올 수 없다.");});
 id("peak").addEventListener("click",()=>seekSample(peakSample));
 id("scrub").addEventListener("input",()=>seekSample(Number(id("scrub").value)));
 id("side").addEventListener("change",inspect);id("taxel").addEventListener("input",inspect);
@@ -475,7 +475,7 @@ id("skill").addEventListener("change",()=>skillFields(true));
 id("sample").addEventListener("change",updateButtons);
 async function request(path,body) {
   const r=await fetch(path,{method:body?"POST":"GET",cache:"no-store",headers:body?{"Content-Type":"application/json"}:{},body:body?JSON.stringify(body):undefined});
-  let result;try{result=await r.json();}catch{throw new Error("촉각 모니터 서버의 응답 형식을 확인해주세요.");}
+  let result;try{result=await r.json();}catch{throw new Error("촉각 모니터 서버의 응답 형식을 확인해야 한다.");}
   if(!r.ok||result.error)throw new Error(typeof result.error==="string"?result.error:"요청 실패 ("+r.status+")");
   return result;
 }
@@ -485,7 +485,7 @@ async function send(path,body) {
   try {
     await stopCursor();
     const result=await request(path,body);
-    if(!Number.isFinite(result.t)||!Array.isArray(result.taxels_xyz_N))throw new Error("시뮬레이션 스냅샷이 불완전합니다.");
+    if(!Number.isFinite(result.t)||!Array.isArray(result.taxels_xyz_N))throw new Error("시뮬레이션 스냅샷이 불완전하다.");
     liveSnapshot=result;if(path==="/api/start")currentSample=body.sample;mode="live";setHidden("frame-note",true);draw(result);
   }catch(e){message("로컬 요청 결과 · "+e.message);}
   finally{busy=false;updateButtons();skillFields(true);}
@@ -494,7 +494,7 @@ id("live-button").addEventListener("click",async()=>{
   if(liveSnapshot&&!liveSnapshot.terminal && currentSample===id("sample").value){
     pause();cancelReplayRequest();message("");mode="live";busy=true;updateButtons();
     await stopCursor();busy=false;draw(liveSnapshot);skillFields(true);
-    id("frame-note").textContent="마지막 로컬 스냅샷을 다시 표시했습니다. 새 스킬을 실행하면 브리지 입력이 갱신됩니다.";
+    id("frame-note").textContent="마지막 로컬 스냅샷을 다시 표시했다. 새 스킬을 실행하면 브리지 입력이 갱신된다.";
     setHidden("frame-note",false);
   }
   else send("/api/start",{sample:id("sample").value,publish_board:referenceMode});
@@ -528,15 +528,15 @@ async function checkStatus(){
     if(mode==="replay"&&current&&sampleIndex>=0)queueCursor(sampleIndex);
     if(result.vendor?.available){
       const url=validVendor(result.vendor.url);
-      if(!url)throw new Error("제조사 창의 로컬 주소를 확인해주세요.");
+      if(!url)throw new Error("제조사 창의 로컬 주소를 확인해야 한다.");
       mountVendor(url);
     }else{
       mountVendor("");id("vendor-title").textContent="제조사 세션 연결 대기";
-      id("vendor-desc").textContent="PXSR-GEN3를 제공하는 로컬 세션을 시작한 뒤 연결을 다시 확인하세요. MuJoCo 기록은 왼쪽에서 볼 수 있습니다.";
+      id("vendor-desc").textContent="PXSR-GEN3를 제공하는 로컬 세션을 시작한 뒤 연결을 다시 확인할 수 있다. MuJoCo 기록은 왼쪽에서 볼 수 있다.";
     }
   }catch(e){
     statusOnline=false;liveReady=false;mountVendor("");id("vendor-title").textContent="로컬 촉각 모니터 서버 연결 대기";
-    id("vendor-desc").textContent="촉각 모니터 서버를 시작하고 연결을 다시 확인하세요. "+e.message;
+    id("vendor-desc").textContent="촉각 모니터 서버를 시작하고 연결을 다시 확인할 수 있다. "+e.message;
   }finally{
     setHidden("live-button",!liveReady);setHidden("sample-control",!liveReady);id("check-vendor").disabled=false;checkingStatus=false;updateButtons();
     if((!statusOnline || (referenceMode&&!vendorURL)) && !document.hidden)retryStatusTimer=setTimeout(checkStatus,5000);
@@ -549,7 +549,7 @@ document.addEventListener("visibilitychange",()=>{
 });
 if(isLocal){
   setHidden("check-vendor",!referenceMode);
-  id("vendor-title").textContent="로컬 제조사 세션을 확인합니다";checkStatus();
+  id("vendor-title").textContent="로컬 제조사 세션을 확인한다";checkStatus();
 }
 async function loadReplay() {
   try{
@@ -578,7 +578,7 @@ async function loadReplay() {
         id("modal-side").value=query.get("side")==="1"?"1":"0";openModal();
       }
     }else if(current)draw(current);
-  }catch(e){message("기록을 불러올 수 없습니다 · "+e.message);}
+  }catch(e){message("기록을 불러올 수 없다 · "+e.message);}
 }
 loadReplay();
 if(isLocal && referenceMode)pollReference();

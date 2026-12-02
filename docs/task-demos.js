@@ -44,7 +44,7 @@ async function seekDemo(key,time) {
     if (key === demoKey && ticket === seekTicket) demoVideo.currentTime = time;
   } catch {
     demoVideos.delete(key);
-    if (key === demoKey && ticket === seekTicket) demoResult.textContent = "영상 시점을 열지 못했습니다.";
+    if (key === demoKey && ticket === seekTicket) demoResult.textContent = "영상 시점을 열지 못했다.";
   }
 }
 
@@ -122,7 +122,7 @@ async function showDemo(key,remember=false) {
     }
   } catch {
     cachedDemos.delete(key);
-    if (key === demoKey) demoResult.textContent = "계측 기록을 불러오지 못했습니다.";
+    if (key === demoKey) demoResult.textContent = "계측 기록을 불러오지 못했다.";
   }
 }
 function showDemoTime() {

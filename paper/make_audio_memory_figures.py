@@ -5,6 +5,7 @@ import json
 import subprocess
 from pathlib import Path
 from zipfile import ZipFile
+from xml.etree import ElementTree as ET
 
 import matplotlib
 matplotlib.use("Agg")
@@ -21,6 +22,20 @@ CASE = ROOT / "docs/media/astra/study/can_transfer/2026130400-C"
 INK, GREEN, BLUE, PALE = "#233547", "#517b18", "#2e7594", "#c9d2d8"
 plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 8, "axes.spines.right": False,
                      "axes.spines.top": False,"svg.hashsalt": "so101-20261202"})
+
+def write_playback_axes(start, stop):
+    # Read the plotted clip rectangles after constrained layout has finalized the SVG.
+    svg = ET.parse(WEB / "figures/sound-contact.svg").getroot()
+    ns = {"s": "http://www.w3.org/2000/svg"}
+    panels = []
+    for number in (1, 2, 3):
+        clipped = svg.find(f".//s:g[@id='axes_{number}']//*[@clip-path]", ns)
+        clip_id = clipped.attrib["clip-path"][5:-1]
+        rect = svg.find(f".//s:clipPath[@id='{clip_id}']/s:rect", ns)
+        panels.append([float(rect.attrib[key]) for key in ("x", "y", "width", "height")])
+    axes = {"viewBox": svg.attrib["viewBox"], "range_s": [start, stop], "panels": panels}
+    (WEB / "data/sound-axes.json").write_text(json.dumps(axes) + "\n")
+
 
 def audio_figure():
     record = json.loads((CASE / "record.json").read_text())
@@ -69,6 +84,7 @@ def audio_figure():
         ax.axvline(peak,color=INK,ls=":",lw=.8)
     axes[1].axvline(peak,color="#f1dfb5",ls=":",lw=.8)
     publish_figure(fig,"sound-contact")
+    write_playback_axes(start, start + duration)
     plt.close(fig)
 
 def attached_audio():

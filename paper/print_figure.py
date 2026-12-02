@@ -21,6 +21,8 @@ def publish_figure(fig, stem, print_version=True):
     if print_version:
         write_pdf(data, stem)
     screen = re.sub(r"(?<=: )#[0-9a-fA-F]{6}", lambda m: SCREEN.get(m[0].lower(),m[0]), data.decode())
+    # Matplotlib omits black fills on outlined glyph groups; SVG otherwise inherits black.
+    screen = screen.replace("<style type=\"text/css\">", '<style type="text/css">g[id^="text_"] {fill: #dae4de}\n', 1)
     (web / (stem + ".svg")).write_text("\n".join(s.rstrip() for s in screen.splitlines()) + "\n")
 
 def write_pdf(svg, stem):

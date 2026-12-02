@@ -7,7 +7,7 @@ const ui = {
   thermal: byId("thermal"), wave: byId("wave"), pads: [byId("pad-l"), byId("pad-r")],
 };
 const cameraViews = {
-  thermal_rgb: ["MLX90640 / RGB", "열 센서와 같은 위치·화각의 가상 RGB입니다. 두 화면은 0.25초마다 갱신됩니다."],
+  thermal_rgb: ["MLX90640 / RGB", "열 센서와 같은 위치·화각의 가상 RGB이다. 두 화면은 0.25초마다 갱신된다."],
   close: ["GRIP / CLOSE", "양쪽 손끝과 금속 캔의 접촉을 확대하는 연구자용 카메라."],
   rgb_left: ["SCENE / L", "로봇 좌측 고정 RGB 카메라."],
   rgb_right: ["SCENE / R", "로봇 우측 고정 RGB 카메라."],
@@ -264,7 +264,7 @@ async function load() {
     ui.play.disabled = ui.listen.disabled = ui.seek.disabled = false;
   } catch (error) {
     byId("run-meta").textContent = "기록 연결 오류";
-    ui.error.textContent = "동기화 기록을 열지 못했습니다.";
+    ui.error.textContent = "동기화 기록을 열지 못했다.";
     byId("retry-console").hidden=false;
     ui.error.hidden = false;
     console.error("Sensor replay failed to load", error);

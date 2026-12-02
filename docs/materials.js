@@ -65,11 +65,11 @@ async function loadMaterials(){
   }
   const configurations={
     strip:{heading:"요청한 용액 온도", labels:["마지막 열 판독","누적 담금 시간"],
-      detail:"열화상은 4 Hz 전체 기록입니다. 그래프와 수치는 스킬북이 열을 요청했을 때 받은 온도입니다."},
+      detail:"열화상은 4 Hz 전체 기록이다. 그래프와 수치는 스킬북이 열을 요청했을 때 받은 온도다."},
     dropper:{heading:"스포이드 버튼 이동량",labels:["양쪽 버튼 이동량","한 방울 상태"],
-      detail:"두 버튼의 실제 이동량과 물방울의 방출·종이 접촉 시점을 표시합니다."},
+      detail:"두 버튼의 실제 이동량과 물방울의 방출·종이 접촉 시점을 표시한다."},
     transport:{heading:"따뜻한 통의 높이 변화",labels:["통의 높이 변화",""],
-      detail:"트레이로 옮긴 통의 높이 변화입니다. 0 mm는 처음 작업대에 놓인 위치입니다."},
+      detail:"트레이로 옮긴 통의 높이 변화다. 0 mm는 처음 작업대에 놓인 위치다."},
   };
   function drawTraces(){
     const trial=state.trial, series=trial.series||trial.frames, end=duration();
@@ -160,8 +160,8 @@ async function loadMaterials(){
     get("mat-camera-title").textContent=aligned?"같은 시야 RGB":"작업 카메라";
     get("mat-camera-source").textContent=aligned?"가상 RGB · 4 Hz":"근접 · 50 fps";
     get("mat-camera-note").textContent=aligned
-      ?"RGB와 열화상은 고정된 열 센서 위치에서 같은 0.25초 시점을 보여줍니다."
-      :"근접 영상은 별도 카메라에서 50 fps로 재생됩니다. 열화상은 고정된 시야를 유지합니다.";
+      ?"RGB와 열화상은 고정된 열 센서 위치에서 같은 0.25초 시점을 보여준다."
+      :"근접 영상은 별도 카메라에서 50 fps로 재생된다. 열화상은 고정된 시야를 유지한다.";
     drawTime(sampleTime,true);
   }
   function drawTime(t,force=false){
@@ -272,11 +272,11 @@ async function loadMaterials(){
     const previous=state.trial?sampleTime:null;
     pause();
     get("mat-body").hidden=true;
-    get("mat-loading").textContent="시료 기록을 읽는 중입니다.";get("mat-loading").hidden=false;
+    get("mat-loading").textContent="시료 기록을 읽는 중이다.";get("mat-loading").hidden=false;
     if(!recordings.has(entry.id))recordings.set(entry.id,recording(entry));
     let source;
     try { source=await recordings.get(entry.id); }
-    catch {recordings.delete(entry.id);if(ticket===selection)get("mat-loading").textContent="시료 기록을 열 수 없습니다. 시료 이름을 눌러 다시 여세요.";return;}
+    catch {recordings.delete(entry.id);if(ticket===selection)get("mat-loading").textContent="시료 기록을 열 수 없다. 시료 이름을 눌러 다시 열 수 있다.";return;}
     if(ticket!==selection)return;
     const {trial}=source;
     if(remember)rememberReplay("material",trial.id);
@@ -371,7 +371,7 @@ async function loadMaterials(){
     const requested=new URLSearchParams(location.search).get("material");
     await choose([...trials,...extraTrials].find(t=>t.id===requested)||trials.find(t=>t.id==="can-strong")||trials[0]);
   }catch{
-    get("mat-loading").textContent="시료 계측 데이터를 불러올 수 없습니다. 연결을 확인하고 페이지를 다시 여세요.";return;
+    get("mat-loading").textContent="시료 계측 데이터를 불러올 수 없다. 연결을 확인하고 페이지를 다시 열 수 있다.";return;
   }
 
 }

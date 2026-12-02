@@ -4,32 +4,32 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#101212">
   <title>그리퍼 촉각 모니터 · Sensor Skillbook</title>
-  <meta name="description" content="SO-ARM101 MuJoCo에서 양쪽 접촉 위치와 힘을 같은 시각에 확인합니다.">
-  <link rel="stylesheet" href="style.css?v=solver-motion"><link rel="stylesheet" href="bench.css?v=solver-motion"><script src="replay-media.js?v=solver-motion" defer></script><script src="force-field.js?v=solver-motion" defer></script><script src="bench.js?v=solver-motion" defer></script>
-<script src="playback-speed.js" defer></script>
+  <meta name="description" content="SO-ARM101 MuJoCo에서 양쪽 접촉 위치와 힘을 같은 시각에 확인한다.">
+  <link rel="stylesheet" href="style.css?v=decision-camera-2"><link rel="stylesheet" href="bench.css?v=decision-camera-2"><script src="replay-media.js?v=decision-camera-2" defer></script><script src="force-field.js?v=decision-camera-2" defer></script><script src="bench.js?v=decision-camera-2" defer></script>
+<script src="playback-speed.js?v=decision-camera-2" defer></script>
 </head>
 <body>
 <header class="mast"><div class="wrap mast-in"><a class="brand" href="index.html" aria-label="SO-ARM101 프로젝트 홈">SO-ARM101</a><nav aria-label="촉각 모니터 메뉴"><a href="index.html#skillbook">센서 스킬북</a><a class="github" href="https://github.com/jhyeong687/so101-sensing-cost">GitHub ↗</a></nav></div></header>
 <main class="wrap bench">
-  <header class="intro"><h1>그리퍼 촉각 모니터</h1><p>MuJoCo에서 접촉 순간을 고르면 양쪽 손끝에 걸린 힘을 볼 수 있습니다. PaXini 패드의 측정점을 눌러 세 축의 힘을 확인하세요.</p></header>
+  <header class="intro"><h1>그리퍼 촉각 모니터</h1><p>MuJoCo에서 접촉 순간을 고르면 양쪽 손끝에 걸린 힘을 볼 수 있다. PaXini 패드의 측정점을 눌러 세 축의 힘을 확인할 수 있다.</p></header>
   <div class="trial-select"><label for="trial">시연 선택</label><select id="trial"><option value="can">얇은 금속 캔 · 15초 파지와 변형</option><option value="vial">물 바이알 · 중앙 접촉과 들어 올리기</option><option value="deep">사각 통 · 깊게 잡아 들어 올리기</option><option value="check">잡았다 놓기 · 센서 점검</option></select><a id="follow-experiment" hidden href="?follow=1">진행 중인 실험 보기</a></div>
   <div data-speed-control="그리퍼 모니터"></div><div class="playback" id="playback"><button id="play" class="play" disabled>재생</button><label class="sr" for="scrub">두 화면의 재생 시점</label><div class="replay-slider"><input id="scrub" type="range" min="0" max="0" step="1" value="0" disabled><span class="replay-playhead" aria-hidden="true"></span></div><output class="mono" id="pair-time">— s</output><button id="peak" disabled>최대 접촉</button></div>
   <div class="bench-grid">
     <section class="station sim-station"><header class="station-head"><div><small>ROBOT SIMULATOR</small><h2><span class="station-full">SO-ARM101 · </span>MuJoCo</h2></div><span class="flag" id="sim-source">시뮬레이션 기록</span></header>
       <div class="station-tools"><div class="camera-tabs" aria-label="시뮬레이터 카메라"><button data-cam="close" aria-pressed="true">접촉 확대</button><button data-cam="rgb_left" aria-pressed="false">좌 RGB</button><button data-cam="rgb_right" aria-pressed="false">우 RGB</button><button data-cam="wrist_rgb" aria-pressed="false">손목 RGB</button><button data-cam="depth" aria-pressed="false">손목 깊이</button></div><select id="camera-menu" aria-label="MuJoCo 카메라"><option value="close">접촉 확대</option><option value="rgb_left">좌 RGB</option><option value="rgb_right">우 RGB</option><option value="wrist_rgb">손목 RGB</option><option value="depth">손목 깊이</option></select><output id="sim-clock" class="mono">— s</output></div>
-      <figure class="sim-photo"><div id="atlas-clip" hidden><video id="motion" muted playsinline preload="auto" aria-label="같은 실험에서 초당 50장 렌더링한 MuJoCo 카메라"></video></div><img id="sim-image" alt="MuJoCo 카메라의 선택 시점" hidden><span id="sim-image-note">시뮬레이션 기록을 읽고 있습니다.</span></figure>
+      <figure class="sim-photo"><div id="atlas-clip" hidden><video id="motion" muted playsinline preload="auto" aria-label="같은 실험에서 초당 50장 렌더링한 MuJoCo 카메라"></video></div><img id="sim-image" alt="MuJoCo 카메라의 선택 시점" hidden><span id="sim-image-note">시뮬레이션 기록을 읽고 있다.</span></figure>
       <p id="depth-key" class="clock-note" hidden></p>
       <div class="mode-bar"><button data-source="replay" aria-pressed="true">점검 기록</button><label id="sample-control" hidden>시료 <select id="sample"><option value="fixture">센서 점검 장면</option><option value="can">변형 캔</option><option value="vial">밀폐 물 바이알</option></select></label><button id="live-button" data-source="live" aria-pressed="false" hidden>로컬 MuJoCo 시작</button></div>
       <p id="sample-note" class="clock-note" hidden></p>
 
       <dl class="state"><div><dt>왼쪽 Fz</dt><dd id="sum-left">— N</dd></div><div><dt>오른쪽 Fz</dt><dd id="sum-right">— N</dd></div><div class="sim-phase"><dt id="step-label">점검 동작</dt><dd id="step-number">—</dd></div></dl>
-      <p class="clock-note" id="sim-note">가상 카메라와 촉각은 시뮬레이션 시각을 공유합니다.</p>
+      <p class="clock-note" id="sim-note">가상 카메라와 촉각은 시뮬레이션 시각을 공유한다.</p>
       <form id="commands" class="commands" hidden><label for="skill">로컬에서 실행할 스킬</label><div class="command-line"><select id="skill">
         <option value="feel_contact">양쪽 손끝 느끼기</option><option value="look_left">왼쪽 RGB 보기</option><option value="look_right">오른쪽 RGB 보기</option><option value="look_wrist">손목 RGB 보기</option><option value="measure_depth">깊이 재기</option><option value="sense_heat">열화상 보기</option><option value="listen">소리 듣기</option><option value="move">목표로 이동</option><option value="set_grip">턱 간격 설정</option><option value="finish">완료 선언</option><option value="give_up">포기 선언</option></select><button type="submit" class="run">한 스킬 실행</button></div>
         <div id="move-fields" class="argument-grid" hidden><label>X(m)<input id="mx" type="number" step="any" required></label><label>Y(m)<input id="my" type="number" step="any" required></label><label>Z(m)<input id="mz" type="number" step="any" required></label></div>
         <label id="grip-field" class="grip-field" hidden>턱 간격(mm)<input id="gap" type="number" step="any" min="10.414" max="82.414" required></label>
         <details><summary>현재 로봇 상태와 마지막 응답</summary><pre id="feedback"></pre></details></form>
-      <section id="operator" class="operator" hidden><header><h3>실험자 센서 모니터</h3><span>로컬 MuJoCo</span></header><p>사람이 보는 전체 계측입니다. 정책에는 선택한 스킬의 응답이 전달됩니다.</p>
+      <section id="operator" class="operator" hidden><header><h3>실험자 센서 모니터</h3><span>로컬 MuJoCo</span></header><p>사람이 보는 전체 계측이다. 정책에는 선택한 스킬의 응답이 전달된다.</p>
         <div class="operator-images"><figure><figcaption>고정 열화상 <span id="op-thermal-time"></span></figcaption><img id="op-thermal" alt="현재 로컬 시점의 가상 열화상"><small id="op-temp"></small></figure><figure><figcaption>마이크 파형</figcaption><svg id="op-wave" viewBox="0 0 200 60" preserveAspectRatio="none" role="img" aria-label="로컬 합성 마이크의 64구간 피크"></svg><small id="op-level"></small></figure></div>
         <div id="op-shell" class="op-shell"></div>
       </section><p id="sim-error" class="notice" role="status" hidden></p><p id="frame-note" class="clock-note" role="status" hidden></p>
@@ -44,17 +44,17 @@
       <label class="pad-orientation" id="bench-orientation-label">패드 시점 <select id="bench-orientation"><option value="surface">같은 표면 방향</option><option value="mounted">그리퍼 장착 방향</option></select></label>
       <div class="vendor-stage"><svg id="force-field" viewBox="0 0 600 310" role="img" aria-label="양쪽 CP-M3025의 실제 점 좌표에 투영한 MuJoCo 접촉력" hidden></svg>
         <div id="archive-pair" hidden><figure><div><img id="archive-left" alt="PXSR-GEN3 왼쪽 가상 모듈의 원본 3D 화면" hidden></div><figcaption>왼쪽</figcaption></figure><figure><div><img id="archive-right" alt="PXSR-GEN3 오른쪽 가상 모듈의 원본 3D 화면" hidden></div><figcaption>오른쪽</figcaption></figure></div>
-        <figure id="paired-view"><img id="paired-image" hidden alt="PaXini PXSR-GEN3 원본 앱의 왼쪽 패드 기록"><figcaption id="paired-caption">접촉 기록을 읽고 있습니다.</figcaption></figure>
+        <figure id="paired-view"><img id="paired-image" hidden alt="PaXini PXSR-GEN3 원본 앱의 왼쪽 패드 기록"><figcaption id="paired-caption">접촉 기록을 읽고 있다.</figcaption></figure>
         <div id="vendor-empty" hidden><h3 id="vendor-title">제조사 세션 연결 대기</h3><p id="vendor-desc"></p></div>
         <iframe id="vendor-frame" title="로컬에서 실행 중인 실제 PaXini PXSR-GEN3" allowfullscreen hidden></iframe>
       </div>
       <dl class="state native-state"><div><dt>Fx</dt><dd id="native-fx">—</dd></div><div><dt>Fy</dt><dd id="native-fy">—</dd></div><div><dt>Fz</dt><dd id="native-fz">—</dd></div></dl>
-      <div class="vendor-footer"><p id="vendor-info">각 패드에 작용하는 힘입니다.</p><div><button id="check-vendor" hidden>연결 다시 확인</button><a id="vendor-tab" hidden target="_blank" rel="noopener">실시간 원본 앱 크게 열기 ↗</a></div></div>
+      <div class="vendor-footer"><p id="vendor-info">각 패드에 작용하는 힘이다.</p><div><button id="check-vendor" hidden>연결 다시 확인</button><a id="vendor-tab" hidden target="_blank" rel="noopener">실시간 원본 앱 크게 열기 ↗</a></div></div>
       <div class="wire-receipt" id="wire-receipt" hidden>
         <h3>제조사 보드 예제 수신값</h3>
-        <p id="wire-state" role="status">가상 직렬 포트의 프레임을 기다립니다.</p>
+        <p id="wire-state" role="status">가상 직렬 포트의 프레임을 기다린다.</p>
         <p><span id="wire-point"></span> <strong id="wire-forces"></strong></p>
-        <small>별도 가상 포트에서 Hand_UI.py가 읽은 Fx · Fy · Fz (N). 위 3D 앱의 그래프와 수신 경로가 다릅니다.</small>
+        <small>별도 가상 포트에서 Hand_UI.py가 읽은 Fx · Fy · Fz (N). 위 3D 앱의 그래프와 수신 경로가 다르다.</small>
       </div>
     </section>
   </div>
@@ -71,9 +71,9 @@
   </figure>
 
   <section class="inspect"><div class="inspect-head"><div><span class="eyebrow">TAXEL ALIGNMENT</span><h2>측정점 번호로 대조하기</h2></div><div class="inspect-controls"><label>가상 패드<select id="side"><option value="0">왼쪽</option><option value="1" selected>오른쪽</option></select></label><label>측정점 번호<input type="number" id="taxel" min="1" max="77" step="1" value="21"></label></div></div>
-    <div class="inspect-grid"><div class="pad-preview"><svg id="dots" viewBox="-17 -33 34 38" role="img" aria-label="실측 좌표에 배치한 77개 측정점. 점을 눌러 선택할 수 있습니다."></svg><span id="selected-xyz" class="mono">—</span></div>
-    <div class="codec"><p id="sample-id">가상 패드의 측정점을 선택하세요.</p><table><thead><tr><th>축</th><th>시뮬레이션 (N)</th><th>보드 형식 환산 (N)</th><th>1바이트</th></tr></thead><tbody id="axis-rows"></tbody></table><p>양쪽 가상 패드의 기준 모델은 PX6AX-GEN3-CP-M3025-Core(품번 PXSR-STDCP03B)입니다. 가상 측정값을 0.1 N 간격으로 반올림합니다. Fx·Fy는 부호 있는 바이트, Fz는 압축이 양수인 부호 없는 바이트입니다. 양쪽 패드가 서로 마주 보므로 같은 번호는 각각의 패드 좌표계에서 찾습니다.</p></div></div>
-    <div class="audit"><h3>센서 점검 기록 · 원본 Hand_UI 복호화 대조</h3><dl><div><dt>대조한 3축 벡터</dt><dd>69,300개</dd></div><div><dt>원본과 다른 복호화 성분</dt><dd>0개</dd></div><div><dt>0.1 N 양자화 최대 오차</dt><dd>0.04999 N</dd></div></dl><p>100 Hz 원본의 점당 최대 압축력은 2.876 N이었고 4 Hz 표시 프레임에서는 1.953 N이었습니다. 4 Hz는 제조사 앱 캡처 주기이며 위 양쪽 그래프에는 100 Hz 원본을 사용합니다. 네 시연의 100 Hz 접촉 위치, 양쪽 힘과 영상 시각도 대조했습니다. <a href="media/monitor/audit.json">시연별 검증값 보기</a></p></div>
+    <div class="inspect-grid"><div class="pad-preview"><svg id="dots" viewBox="-17 -33 34 38" role="img" aria-label="실측 좌표에 배치한 77개 측정점. 점을 눌러 선택할 수 있다."></svg><span id="selected-xyz" class="mono">—</span></div>
+    <div class="codec"><p id="sample-id">가상 패드의 측정점을 선택할 수 있다.</p><table><thead><tr><th>축</th><th>시뮬레이션 (N)</th><th>보드 형식 환산 (N)</th><th>1바이트</th></tr></thead><tbody id="axis-rows"></tbody></table><p>양쪽 가상 패드의 기준 모델은 PX6AX-GEN3-CP-M3025-Core(품번 PXSR-STDCP03B)이다. 가상 측정값을 0.1 N 간격으로 반올림한다. Fx·Fy는 부호 있는 바이트, Fz는 압축이 양수인 부호 없는 바이트다. 양쪽 패드가 서로 마주 보므로 같은 번호는 각각의 패드 좌표계에서 찾는다.</p></div></div>
+    <div class="audit"><h3>센서 점검 기록 · 원본 Hand_UI 복호화 대조</h3><dl><div><dt>대조한 3축 벡터</dt><dd>69,300개</dd></div><div><dt>원본과 다른 복호화 성분</dt><dd>0개</dd></div><div><dt>0.1 N 양자화 최대 오차</dt><dd>0.04999 N</dd></div></dl><p>100 Hz 원본의 점당 최대 압축력은 2.876 N이었고 4 Hz 표시 프레임에서는 1.953 N이었다. 4 Hz는 제조사 앱 캡처 주기이며 위 양쪽 그래프에는 100 Hz 원본을 사용한다. 네 시연의 100 Hz 접촉 위치, 양쪽 힘과 영상 시각도 대조했다. <a href="media/monitor/audit.json">시연별 검증값 보기</a></p></div>
     <div class="evidence-links"><a href="media/paxini-alignment.json">좌표·부호 검증 JSON ↗</a><a href="media/paxini-readback.json">2.00초·4.50초 제조사 예제 수신값 ↗</a><a href="https://github.com/jhyeong687/so101-sensing-cost/blob/main/protocol/PAXINI.ko.md">제조사 규격과 보정 절차 ↗</a><a href="index.html#tactile">3축 촉각 확대 보기 ↗</a></div>
   </section>
   <dialog id="native-modal" aria-labelledby="native-modal-title">

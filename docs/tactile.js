@@ -153,12 +153,12 @@ function setupTactilePanel(trace, rightToLeft) {
       ["x","y","z"].forEach((axis,c)=>get("pad-f"+axis).textContent=signed(frame.taxels_xyz_N[side][i][c]));
     }else{
       get("pad-inspect-label").textContent="측정점 조회";
-      get("pad-pos").textContent="패드를 탭하거나 방향키로 점을 고르세요.";
+      get("pad-pos").textContent="패드를 탭하거나 방향키로 점을 고를 수 있다.";
       ["x","y","z"].forEach(axis=>get("pad-f"+axis).textContent="—");
     }
     get("pad-note").textContent=vectors
-      ? (mode==="front"?"화살표는 패드 XY면의 전단력입니다.":"화살표는 현재 시점에서 본 점별 3축 힘의 투영입니다.")+" 길이 "+mmPerNewton+" mm/N, Fz는 압축이 양수입니다."
-      :"점의 크기와 초록색 농도는 법선 압축력, 상단 숫자는 패드 전체의 법선 압축력입니다.";
+      ? (mode==="front"?"화살표는 패드 XY면의 전단력이다.":"화살표는 현재 시점에서 본 점별 3축 힘의 투영이다.")+" 길이 "+mmPerNewton+" mm/N, Fz는 압축이 양수다."
+      :"점의 크기와 초록색 농도는 법선 압축력, 상단 숫자는 패드 전체의 법선 압축력이다.";
   }
   for(const button of document.querySelectorAll("[data-pad-mode]")) button.addEventListener("click",()=>{
     mode=button.dataset.padMode; get("rotate-pad").hidden=mode!=="oblique";

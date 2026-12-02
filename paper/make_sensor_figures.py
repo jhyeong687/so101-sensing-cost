@@ -1,4 +1,6 @@
 """Build the report figures from the archived calls, images, and force samples."""
+import base64
+from io import BytesIO
 import csv
 import json
 from pathlib import Path
@@ -137,6 +139,20 @@ def decision_clocks(narrow=False):
     fig.legend(*axes[0].get_legend_handles_labels(), loc="outside lower center", ncol=2, frameon=False)
     save_variant(fig, "decision-clocks", narrow)
 
+def decision_packet():
+    bundle = json.loads((ROOT / "docs/media/astra-inputs/2026130400-C.json").read_text())
+    packets = bundle["calls"][15]["images"]
+    fig, axes = plt.subplots(1, 2, figsize=(3.42, 1.52), layout="constrained")
+    for ax, (channel, digest, stamp, origin) in zip(axes, packets, strict=True):
+        with Image.open(BytesIO(base64.b64decode(bundle["images"][digest]))) as image:
+            ax.imshow(np.asarray(image.convert("RGB")), interpolation="nearest")
+        label = {"rgb_left": "Left RGB", "thermal": "Thermal"}[channel]
+        source = {"latest": "New", "history": "Retained"}[origin]
+        ax.set_title(f"{source} {label}  {stamp:.2f} s", loc="left", fontsize=8.4)
+        ax.set_axis_off()
+    save(fig, "can-call-input")
+
+
 def task_scenes():
     cases = [("warm_transfer", "2026130100", "Rigid container"), ("thermal_window", "2026130200", "Thermal strip"),
              ("dropper", "2026130300", "Metered dropper"), ("can_transfer", "2026130400", "Thin can")]
@@ -152,6 +168,7 @@ def task_scenes():
     save(fig, "task-scenes")
 
 if __name__ == "__main__":
+    decision_packet()
     task_scenes()
     for narrow in (False, True):
         decision_clocks(narrow)

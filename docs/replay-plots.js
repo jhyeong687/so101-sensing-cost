@@ -97,14 +97,14 @@ function setupAudioViews(url, sampleRate) {
     spec.hidden=!showSpec; note.hidden=!showSpec; wave.toggleAttribute("hidden",showSpec);
     if(!showSpec) return;
     if(!renderPending) {
-      note.textContent="녹음 파일에서 주파수 분포를 계산하는 중입니다.";
+      note.textContent="녹음 파일에서 주파수 분포를 계산하는 중이다.";
       renderPending=renderSpectrogram(url,sampleRate,spec.querySelector("canvas"));
     }
     try {
       await renderPending;
       note.textContent="WAV 구간별 Hann FFT 512점 · 로그 주파수 · 색 범위 −90~−25 dBFS (정현파 피크 기준)";
     } catch {
-      note.textContent="이 브라우저에서 WAV를 분석할 수 없습니다. 내려받은 원본에서도 주파수 분석이 가능합니다.";
+      note.textContent="이 브라우저에서 WAV를 분석할 수 없다. 내려받은 원본에서도 주파수 분석이 가능하다.";
       renderPending=undefined;
     }
   });

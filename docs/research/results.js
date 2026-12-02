@@ -56,6 +56,6 @@
     }
     field("paper-metrics").hidden=false;
   } catch {
-    field("paper-status").textContent="집계 파일을 열 수 없습니다. 아래 데이터와 재현 링크에서 원자료를 볼 수 있습니다.";
+    field("paper-status").textContent="집계 파일을 열 수 없다. 아래 데이터와 재현 링크에서 원자료를 볼 수 있다.";
   }
 })();
