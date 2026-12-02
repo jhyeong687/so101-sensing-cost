@@ -37,6 +37,12 @@
 .thermal-check {margin:1.5rem 0}
 .thermal-check img {display:block;width:100%;height:auto}
 .thermal-check figcaption {margin-top:.6rem;color:var(--muted);font-size:.88rem}
+.thermal-pair {display:flex;align-items:flex-end;gap:clamp(1rem,4vw,2.5rem);margin:1.25rem 0;flex-wrap:wrap}
+.thermal-pair figure {margin:0}
+.thermal-pair img {display:block;width:auto;height:clamp(85px,18vw,144px);image-rendering:pixelated}
+.thermal-pair figcaption {margin-top:.5rem;color:var(--muted);font-size:.875rem}
+.thermal-crop-region {position:relative;width:fit-content}
+.thermal-crop-region::after {content:"";position:absolute;left:43.75%;top:41.6667%;width:12.5%;height:16.6667%;outline:1px solid white}
 
 .film-selectors,.film-actions,.film-files {display:flex;flex-wrap:wrap;align-items:center;gap:.65rem 1.2rem;margin:.5rem 0 1rem}
 .episode-films select,.episode-films button {border:1px solid var(--line);border-radius:0;background:#19211c;color:var(--ink);font:inherit;padding:.32em .55em}

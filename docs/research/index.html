@@ -69,7 +69,13 @@
       <thead><tr><th>과제</th><th>A 전체 센서</th><th>C 선택 관측</th><th>A 환산비</th><th>C 환산비</th><th>비용 변화</th><th>사용 기록 / 호출</th></tr></thead><tbody id="paper-conditions"></tbody>
     </table></div>
     <p>호출 수를 누르면 각 판단에 전달한 감각과 모델이 선택한 행동을 볼 수 있다. 원격 추론 동안 물리 시계는 멈춘다. 응답을 기다린 시간은 아래 표에 그대로 기록했다. 종료와 모든 호출의 사용량이 확인된 에피소드에만 총액을 표시한다.</p>
-    <details><summary>시험지 과제의 작은 열화상이 실제로 전달됐나요?</summary><p>선택 관측에서 모델은 컵 중앙만 요청했다. 시뮬레이션 3.25초에 얻은 4 × 4픽셀은 같은 시각 전체 열화상(32 × 24)의 중앙 16픽셀과 모두 일치했다. 5번째 판단에는 이 이미지와 중앙값 34.65 °C가 관측 이력으로 다시 들어갔다. 모델은 그리퍼 간격 10.414 mm를 명령했다. 이미지와 숫자가 각각 판단에 얼마나 기여했는지는 이 실행만으로 구분할 수 없다. <a href="https://github.com/jhyeong687/so101-sensing-cost/blob/main/experiments/2026-12-02/data/agents/thermal_window/call-005-thermal-crop.json">5번째 호출 입력·응답 대조 기록 ↗</a></p></details>
+    <details id="thermal-input"><summary>시험지 과제의 작은 열화상이 실제로 전달됐나요?</summary>
+      <div class="thermal-pair">
+        <figure><div class="thermal-crop-region"><img src="data/thermal-window-3p25-full.png" width="32" height="24" alt="컵 중앙에 표시한 네모가 선택 관측 영역인 전체 열화상"></div><figcaption>전체 센서(A) · 32 × 24픽셀</figcaption></figure>
+        <figure><img src="data/thermal-window-3p25-crop.png" width="4" height="4" alt="선택 관측에서 실제로 전달한 중앙 16픽셀"><figcaption>선택 관측(C) · 4 × 4픽셀</figcaption></figure>
+      </div>
+      <p>선택 관측에서 모델은 컵 중앙만 요청했다. 시뮬레이션 3.25초에 얻은 4 × 4픽셀은 같은 시각 전체 열화상의 중앙 16픽셀과 모두 일치했다. 5번째 판단에는 이 이미지와 중앙값 34.65 °C가 관측 이력으로 다시 들어갔다. 모델은 그리퍼 간격 10.414 mm를 명령했다. 이미지와 숫자가 각각 판단에 얼마나 기여했는지는 이 실행만으로 구분할 수 없다. <a href="https://github.com/jhyeong687/so101-sensing-cost/blob/main/experiments/2026-12-02/data/agents/thermal_window/call-005-thermal-crop.json">5번째 호출 입력·응답 대조 기록 ↗</a></p>
+    </details>
     <h3>호출별 응답 대기</h3>
     <label>과제와 실행 <select id="wait-case" aria-label="응답 대기를 볼 실행"></select></label>
     <div class="paper-table"><table><caption>공개 집계 시각에 저장한 원장 · 대기는 호출별 실제 경과 타이머</caption><thead><tr><th>호출</th><th>스킬 · 상태</th><th>응답 대기</th><th>MuJoCo 전 → 후</th><th>입력 / 출력 토큰</th></tr></thead><tbody id="wait-rows"></tbody></table></div>
