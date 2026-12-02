@@ -87,7 +87,7 @@
 #top .camera-buttons button{border:1px solid #54685a;line-height:1.3;padding:5px 9px;margin:0}
 #top .hero-pads{display:none}#top .pads-enlarged .hero-pads{display:block;top:9px;right:9px;padding:5px}
 #top .hero-review-grid{align-items:start;background:#101713;border-block:1px solid var(--line)}
-#top .packet{background:#151d19;min-height:100%}
+#top .packet{background:#151d19;align-self:stretch;min-height:0}
 .packet p{font-size:13px}
 .packet-nav button{padding:6px 9px}
 @media(max-width:860px){#top .film-title h1{font-size:clamp(26px,6.7vw,36px);max-width:30ch}#top .film-title p{font-size:10px}
