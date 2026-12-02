@@ -6,13 +6,14 @@
   <title>그리퍼 촉각 모니터 · Sensor Skillbook</title>
   <meta name="description" content="SO-ARM101 MuJoCo에서 양쪽 접촉 위치와 힘을 같은 시각에 확인합니다.">
   <link rel="stylesheet" href="style.css?v=solver-motion"><link rel="stylesheet" href="bench.css?v=solver-motion"><script src="replay-media.js?v=solver-motion" defer></script><script src="force-field.js?v=solver-motion" defer></script><script src="bench.js?v=solver-motion" defer></script>
+<script src="playback-speed.js" defer></script>
 </head>
 <body>
 <header class="mast"><div class="wrap mast-in"><a class="brand" href="index.html" aria-label="SO-ARM101 프로젝트 홈">SO-ARM101</a><nav aria-label="촉각 모니터 메뉴"><a href="index.html#skillbook">센서 스킬북</a><a class="github" href="https://github.com/jhyeong687/so101-sensing-cost">GitHub ↗</a></nav></div></header>
 <main class="wrap bench">
   <header class="intro"><h1>그리퍼 촉각 모니터</h1><p>MuJoCo에서 접촉 순간을 고르면 양쪽 손끝에 걸린 힘을 볼 수 있습니다. PaXini 패드의 측정점을 눌러 세 축의 힘을 확인하세요.</p></header>
   <div class="trial-select"><label for="trial">시연 선택</label><select id="trial"><option value="can">얇은 금속 캔 · 15초 파지와 변형</option><option value="vial">물 바이알 · 중앙 접촉과 들어 올리기</option><option value="deep">사각 통 · 깊게 잡아 들어 올리기</option><option value="check">잡았다 놓기 · 센서 점검</option></select><a id="follow-experiment" hidden href="?follow=1">진행 중인 실험 보기</a></div>
-  <div class="playback" id="playback"><button id="play" class="play" disabled>재생</button><label class="sr" for="scrub">두 화면의 재생 시점</label><div class="replay-slider"><input id="scrub" type="range" min="0" max="0" step="1" value="0" disabled><span class="replay-playhead" aria-hidden="true"></span></div><output class="mono" id="pair-time">— s</output><button id="peak" disabled>최대 접촉</button></div>
+  <div data-speed-control="그리퍼 모니터"></div><div class="playback" id="playback"><button id="play" class="play" disabled>재생</button><label class="sr" for="scrub">두 화면의 재생 시점</label><div class="replay-slider"><input id="scrub" type="range" min="0" max="0" step="1" value="0" disabled><span class="replay-playhead" aria-hidden="true"></span></div><output class="mono" id="pair-time">— s</output><button id="peak" disabled>최대 접촉</button></div>
   <div class="bench-grid">
     <section class="station sim-station"><header class="station-head"><div><small>ROBOT SIMULATOR</small><h2><span class="station-full">SO-ARM101 · </span>MuJoCo</h2></div><span class="flag" id="sim-source">시뮬레이션 기록</span></header>
       <div class="station-tools"><div class="camera-tabs" aria-label="시뮬레이터 카메라"><button data-cam="close" aria-pressed="true">접촉 확대</button><button data-cam="rgb_left" aria-pressed="false">좌 RGB</button><button data-cam="rgb_right" aria-pressed="false">우 RGB</button><button data-cam="wrist_rgb" aria-pressed="false">손목 RGB</button><button data-cam="depth" aria-pressed="false">손목 깊이</button></div><select id="camera-menu" aria-label="MuJoCo 카메라"><option value="close">접촉 확대</option><option value="rgb_left">좌 RGB</option><option value="rgb_right">우 RGB</option><option value="wrist_rgb">손목 RGB</option><option value="depth">손목 깊이</option></select><output id="sim-clock" class="mono">— s</output></div>
@@ -78,7 +79,7 @@
   <dialog id="native-modal" aria-labelledby="native-modal-title">
     <header><h2 id="native-modal-title">PaXini 원본 앱</h2><select id="modal-side" aria-label="원본 앱 패드"><option value="0">왼쪽 패드</option><option value="1">오른쪽 패드</option></select><button id="close-native">닫기</button></header>
     <div class="native-large-view"><img id="native-large-image" alt="현재 시각의 원본 PaXini 점 분포와 세 축 그래프 확대"><p id="modal-note" role="status"></p></div>
-    <div class="modal-transport"><button id="modal-play">재생</button><label class="sr" for="modal-seek">확대 화면의 시점</label><input type="range" id="modal-seek" min="0" max="0" step="1" value="0"><output id="modal-time" class="mono"></output></div>
+    <div data-speed-control="확대 모니터"></div><div class="modal-transport"><button id="modal-play">재생</button><label class="sr" for="modal-seek">확대 화면의 시점</label><input type="range" id="modal-seek" min="0" max="0" step="1" value="0"><output id="modal-time" class="mono"></output></div>
   </dialog>
 </main>
 <footer><div class="wrap"><a class="brand" href="index.html">Sensor Skillbook</a><a href="index.html#skillbook">스킬북으로 돌아가기 ↗</a></div></footer>

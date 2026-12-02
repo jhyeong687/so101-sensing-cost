@@ -37,3 +37,8 @@
 .thermal-check {margin:1.5rem 0}
 .thermal-check img {display:block;width:100%;height:auto}
 .thermal-check figcaption {margin-top:.6rem;color:var(--muted);font-size:.88rem}
+
+.film-selectors,.film-actions,.film-files {display:flex;flex-wrap:wrap;align-items:center;gap:.65rem 1.2rem;margin:.5rem 0 1rem}
+.episode-films select,.episode-films button {border:1px solid var(--line);border-radius:0;background:#19211c;color:var(--ink);font:inherit;padding:.32em .55em}
+.episode-films label {font-size:.88rem}
+.episode-films video {display:block;width:100%;aspect-ratio:1152/608;background:#101512}

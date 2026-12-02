@@ -1,0 +1,92 @@
+{
+  "task": "thermal_window",
+  "case": "2026122000-A",
+  "cohort": "deadline-pilot",
+  "source_sha256": {
+    "result.json": "af56aaa0f2f17857dcd7dd9b2dd99844ece5c4bffb9d148a9ac9d4e0a9c0a6e7",
+    "turns.jsonl": "fdd10c8942fba5179e471a6a9ac0ebb871a2870062aad36a3b9cef7698c15db2",
+    "attempts.jsonl": "8b79c41154ee2843730c16fee398bf0bdc91107d2ecbd63c95edb8c06d9df707"
+  },
+  "media_sha256": {
+    "episode.mp4": "8316dc0f67e291157be641f10a757fe3eff02c2c4a363edc6fe3a6d31be17d8b",
+    "sensors.npz": "d1854398d80db9045a7027405bcd36693f762546aa274eb0053add9dc50a8cb4",
+    "poster.webp": "666c4096f9fbb28b67af56f15a77a1b40fcec0cc9ccfa68b8aa46bc2316b1aa6"
+  },
+  "endpoint": {
+    "case": "2026122000-A",
+    "task": "thermal_window",
+    "recorded_outcome": "infrastructure_error",
+    "recorded_reason": "decision_wall_timeout",
+    "replayed_actions": 2,
+    "final_sim_s": 3.77,
+    "hypothetical_finish": false,
+    "hypothetical_reason": "dip_duration_incomplete",
+    "diagnostics": {
+      "true_first_crossing_s": 2.6059999999999346,
+      "first_wet_s": null,
+      "longest_dip_s": 0.0
+    }
+  },
+  "fps": 50,
+  "frames": 177,
+  "media_s": 3.54,
+  "start_sim_s": 0.25,
+  "peak_bilateral_media_s": 0.0,
+  "synthetic_audio": true,
+  "events": [
+    {
+      "call": 1,
+      "skill": "sense_heat",
+      "action": {
+        "skill": "sense_heat",
+        "at_s": 12,
+        "roi_at_least_C": 34,
+        "detail": "cup_roi"
+      },
+      "at_s": 0.25,
+      "until_s": 3.0,
+      "wall_s": 91.09597420808859,
+      "error": null,
+      "prompt_sha256": "27f5526c12623a61c275d405703c3e69a77e70af010e202ddf9aee1a2255c20d"
+    },
+    {
+      "call": 2,
+      "skill": "move",
+      "action": {
+        "skill": "move",
+        "xyz_m": [
+          0.189,
+          0.046,
+          0.038
+        ],
+        "tilt_deg": 0,
+        "roll_deg": -87.2
+      },
+      "at_s": 3.0,
+      "until_s": 3.77,
+      "wall_s": 40.42561670904979,
+      "error": null,
+      "prompt_sha256": "082648b3ccd5197cb89d361bb5860d8bf295b8ed8f99c227b3e695735f957f85"
+    },
+    {
+      "call": 3,
+      "skill": "decision_wall_timeout",
+      "action": null,
+      "at_s": 3.77,
+      "until_s": 3.77,
+      "wall_s": 240.01887458306737,
+      "error": "decision_wall_timeout",
+      "prompt_sha256": "e58765ebe42f45145edf3e700b9891547f9c81d0f869eb5c18c4918498e8cd7c"
+    },
+    {
+      "call": 4,
+      "skill": "decision_wall_timeout",
+      "action": null,
+      "at_s": 3.77,
+      "until_s": 3.77,
+      "wall_s": 240.01572691602632,
+      "error": "decision_wall_timeout",
+      "prompt_sha256": "e58765ebe42f45145edf3e700b9891547f9c81d0f869eb5c18c4918498e8cd7c"
+    }
+  ]
+}

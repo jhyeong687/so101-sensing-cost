@@ -121,6 +121,28 @@ def state(group, fallback_pid):
             "frames": latest_frames, "turns": latest_list[-25:]}
 
 
+def task_overview(folder):
+    spec = read_json(folder / "manifest.json")
+    latest_activity = 0.
+    receipts = input_tokens = output_tokens = terminal = 0
+    for row in spec["plan"]:
+        case = folder / f"{row['seed']}-{row['condition']}"
+        attempts = case / "attempts.jsonl"
+        if not attempts.exists():
+            continue
+        terminal += (case / "result.json").is_file()
+        latest_activity = max(latest_activity, attempts.stat().st_mtime)
+        for turn in records(case / "turns.jsonl"):
+            usage = turn.get("usage")
+            if usage:
+                receipts += 1
+                input_tokens += usage["input_tokens"]
+                output_tokens += usage["output_tokens"]
+    return dict(name=folder.name, task=spec["task"], planned=len(spec["plan"]), terminal=terminal,
+                input_tokens=input_tokens, output_tokens=output_tokens, receipts=receipts,
+                running=running(folder, None), latest_activity=latest_activity)
+
+
 class Monitor(BaseHTTPRequestHandler):
     def __init__(self, *args, group, pid, **kwargs):
         self.group, self.pid = group, pid
@@ -144,12 +166,11 @@ class Monitor(BaseHTTPRequestHandler):
         elif path == "/state":
             runs = {p.name:p for p in self.group if (p/"manifest.json").exists()}
             selected = parse_qs(urlsplit(self.path).query).get("run", [""])[0]
-            choices = [runs[selected]] if selected in runs else self.group
-            summary = state(choices, self.pid)
-            summary["runs"] = [{"name":p.name,"task":(read_json(p/"manifest.json") or {}).get("task","warm_transfer"),
-                                "terminal":sum(1 for _ in p.glob("*-?/result.json")),
-                                "planned":len((read_json(p/"manifest.json") or {}).get("plan",[]))}
-                               for p in runs.values()]
+            overview = [task_overview(path) for path in runs.values()]
+            if selected not in runs and overview:
+                selected = max(overview, key=lambda r: (r["running"], r["latest_activity"]))["name"]
+            summary = state([runs[selected]] if selected in runs else [], self.pid)
+            summary["runs"] = overview
             self.send(json.dumps(summary, ensure_ascii=False, allow_nan=False).encode(),
                       "application/json; charset=utf-8")
         else:

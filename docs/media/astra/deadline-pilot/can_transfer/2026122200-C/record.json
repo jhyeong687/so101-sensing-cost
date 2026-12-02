@@ -1,0 +1,115 @@
+{
+  "task": "can_transfer",
+  "case": "2026122200-C",
+  "cohort": "deadline-pilot",
+  "source_sha256": {
+    "result.json": "792fe4f70cef615632f80dee8543f1d03a2c39283b507c4ea926550119462432",
+    "turns.jsonl": "9f7abdeffc3af08441cc30cd7d98205d3bd134cec1b896a8f34ee19abfa4ffd0",
+    "attempts.jsonl": "3f6278618fcf3d2f1c6b3564c0d264cc3bd2b907a75d2c14eca00115dd606fba"
+  },
+  "media_sha256": {
+    "episode.mp4": "b2d6f2840089ad25b40aece6903ccf2ef1be5ee80681b6441c24ce2ecc2a6d4a",
+    "sensors.npz": "20116b17733d180942f90c6cfebcb910c3b40ecb4ce13e80d66bdd0f7af65f42",
+    "poster.webp": "285581e805f8209a6ea45edf2cf2f5b01b37ead73dbfc59148cb3836dc9c7bdd"
+  },
+  "endpoint": {
+    "case": "2026122200-C",
+    "task": "can_transfer",
+    "recorded_outcome": "infrastructure_error",
+    "recorded_reason": "decision_wall_timeout",
+    "replayed_actions": 3,
+    "final_sim_s": 1.018,
+    "hypothetical_finish": false,
+    "hypothetical_reason": "target_outside",
+    "diagnostics": {
+      "target_center_m": [
+        0.1835015554009011,
+        0.03843557206764735,
+        0.01920761296082664
+      ],
+      "distractor_center_m": [
+        0.25515394391598134,
+        0.0384355720604267,
+        0.019207612960826653
+      ]
+    }
+  },
+  "fps": 50,
+  "frames": 39,
+  "media_s": 0.78,
+  "start_sim_s": 0.25,
+  "peak_bilateral_media_s": 0.0,
+  "synthetic_audio": true,
+  "events": [
+    {
+      "call": 1,
+      "skill": "look_left",
+      "action": {
+        "skill": "look_left"
+      },
+      "at_s": 0.25,
+      "until_s": 0.25,
+      "wall_s": 19.576776333153248,
+      "error": null,
+      "prompt_sha256": "f5cce3b6c0192c280d3a9146b57a9c69f860f0d7a306862d3fb2665982190de4"
+    },
+    {
+      "call": 2,
+      "skill": "move",
+      "action": {
+        "skill": "move",
+        "xyz_m": [
+          0.1815,
+          0.0423,
+          0.085
+        ],
+        "tilt_deg": 0,
+        "roll_deg": -87.2
+      },
+      "at_s": 0.25,
+      "until_s": 0.25,
+      "wall_s": 23.70735495793633,
+      "error": "IK target outside tolerance: [-49.7 -14.8 -14.9] mm. Same XYZ/roll is reachable at tilt_deg=-20. Arm stationary.",
+      "prompt_sha256": "fea874bea8fcb040c5739471239e4c39cc032de5c7fbfcc6dff57e034c4d70c2"
+    },
+    {
+      "call": 3,
+      "skill": "move",
+      "action": {
+        "skill": "move",
+        "xyz_m": [
+          0.1815,
+          0.0423,
+          0.085
+        ],
+        "tilt_deg": -20,
+        "roll_deg": -87.2
+      },
+      "at_s": 0.25,
+      "until_s": 1.018,
+      "wall_s": 16.32140229200013,
+      "error": null,
+      "prompt_sha256": "1a25577ca0dd42eaa5299cceb4a6decbe4ec1d0e22ce0b366e0be15e4ab3d0a1"
+    },
+    {
+      "call": 4,
+      "skill": "decision_wall_timeout",
+      "action": null,
+      "at_s": 1.018,
+      "until_s": 1.018,
+      "wall_s": 240.01102791703306,
+      "error": "decision_wall_timeout",
+      "prompt_sha256": "bd0fd4b49143efe99560443350dd0a5b6d3be4a245403bb05232c52cdf426afd"
+    },
+    {
+      "call": 5,
+      "skill": "decision_wall_timeout",
+      "action": null,
+      "at_s": 1.018,
+      "until_s": 1.018,
+      "wall_s": 240.01439066696912,
+      "error": "decision_wall_timeout",
+      "prompt_sha256": "bd0fd4b49143efe99560443350dd0a5b6d3be4a245403bb05232c52cdf426afd"
+    }
+  ]
+}

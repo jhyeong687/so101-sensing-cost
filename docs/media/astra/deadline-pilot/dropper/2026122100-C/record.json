@@ -1,0 +1,71 @@
+{
+  "task": "dropper",
+  "case": "2026122100-C",
+  "cohort": "deadline-pilot",
+  "source_sha256": {
+    "result.json": "91edc5a88ae616d760592d96b95ce0a0fd6c4a2a36aaf70caa54e2624ec84df2",
+    "turns.jsonl": "477067f24ec3aa9a16c5e3d0a487d2032494b18dad289f1a3e9de8c64087204d",
+    "attempts.jsonl": "641e8c79716a489c9921c40b62409ef8af9c4676ea127737a7fac9dc7f9f0a42"
+  },
+  "media_sha256": {
+    "episode.mp4": "7f0c346dc1883797444bb1317ada76b81119b7a4d3203073521825ae6dcc7781",
+    "sensors.npz": "7eb9548b81758456c8b541fefaaab9181fa17ac1c6122c1ba78a8a95ba47b462",
+    "poster.webp": "9ff85349f27fe23f4a44622462250083b2a21f54fc2a614a392018436813cb88"
+  },
+  "endpoint": {
+    "case": "2026122100-C",
+    "task": "dropper",
+    "recorded_outcome": "infrastructure_error",
+    "recorded_reason": "decision_wall_timeout",
+    "replayed_actions": 1,
+    "final_sim_s": 0.25,
+    "hypothetical_finish": false,
+    "hypothetical_reason": "paper_not_touched_by_drop",
+    "diagnostics": {
+      "release_s": null,
+      "landed_s": null,
+      "button_travel_mm": 0.0,
+      "post_landing_rgb_available": false
+    }
+  },
+  "fps": 50,
+  "frames": 1,
+  "media_s": 0.02,
+  "start_sim_s": 0.25,
+  "peak_bilateral_media_s": 0.0,
+  "synthetic_audio": false,
+  "events": [
+    {
+      "call": 1,
+      "skill": "look_left",
+      "action": {
+        "skill": "look_left"
+      },
+      "at_s": 0.25,
+      "until_s": 0.25,
+      "wall_s": 18.16719033406116,
+      "error": null,
+      "prompt_sha256": "56fd2499772f58c0cb7899e083f9489f59ec878532590379b6cffa17e829d85e"
+    },
+    {
+      "call": 2,
+      "skill": "decision_wall_timeout",
+      "action": null,
+      "at_s": 0.25,
+      "until_s": 0.25,
+      "wall_s": 240.01606495911255,
+      "error": "decision_wall_timeout",
+      "prompt_sha256": "7b161c125123d9adccdee2aecea210976702674b1ee3f486b2b13c565debf9f8"
+    },
+    {
+      "call": 3,
+      "skill": "decision_wall_timeout",
+      "action": null,
+      "at_s": 0.25,
+      "until_s": 0.25,
+      "wall_s": 240.0199169581756,
+      "error": "decision_wall_timeout",
+      "prompt_sha256": "7b161c125123d9adccdee2aecea210976702674b1ee3f486b2b13c565debf9f8"
+    }
+  ]
+}

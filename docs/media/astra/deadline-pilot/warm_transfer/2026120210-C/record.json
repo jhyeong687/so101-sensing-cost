@@ -1,0 +1,65 @@
+{
+  "task": "warm_transfer",
+  "case": "2026120210-C",
+  "cohort": "deadline-pilot",
+  "source_sha256": {
+    "result.json": "9922a8cf54c3285c234c69b3ada88af2c4ca5a00e317220c38fd2b3dc880a313",
+    "turns.jsonl": "53e3885bef33f02f979f57ce94e8c8fcb1785d9e68bc12bbda3a542e342c3f3e",
+    "attempts.jsonl": "0b309adebe154b6001d579019f38030be6c08e047ea40b339c413886b1988f14"
+  },
+  "media_sha256": {
+    "episode.mp4": "6e21f7ef5a3816a15e55615c66a3d962107de59b4752283603af37250b1b0103",
+    "sensors.npz": "1d4c9b2649d036469fe11c87401dff962f91edecea8f0976aa5156fa74590105",
+    "poster.webp": "cd8a23c46b134db891e1a0db96c33eb98a8a1faccbacfbeec4d7a8d4a36b4bfa"
+  },
+  "endpoint": {
+    "case": "2026120210-C",
+    "task": "warm_transfer",
+    "recorded_outcome": "infrastructure_error",
+    "recorded_reason": "decision_wall_timeout",
+    "replayed_actions": 0,
+    "final_sim_s": 0.25,
+    "hypothetical_finish": false,
+    "hypothetical_reason": "target_outside",
+    "diagnostics": {
+      "target_center_m": [
+        0.24717831198317153,
+        0.030104550294238662,
+        0.014262237358393638
+      ],
+      "distractor_center_m": [
+        0.17941398692386595,
+        0.030104550294238662,
+        0.014262237358393638
+      ]
+    }
+  },
+  "fps": 50,
+  "frames": 1,
+  "media_s": 0.02,
+  "start_sim_s": 0.25,
+  "peak_bilateral_media_s": 0.0,
+  "synthetic_audio": false,
+  "events": [
+    {
+      "call": 1,
+      "skill": "decision_wall_timeout",
+      "action": null,
+      "at_s": 0.25,
+      "until_s": 0.25,
+      "wall_s": 240.02493916708045,
+      "error": "decision_wall_timeout",
+      "prompt_sha256": "f5cce3b6c0192c280d3a9146b57a9c69f860f0d7a306862d3fb2665982190de4"
+    },
+    {
+      "call": 2,
+      "skill": "decision_wall_timeout",
+      "action": null,
+      "at_s": 0.25,
+      "until_s": 0.25,
+      "wall_s": 240.0203426668886,
+      "error": "decision_wall_timeout",
+      "prompt_sha256": "f5cce3b6c0192c280d3a9146b57a9c69f860f0d7a306862d3fb2665982190de4"
+    }
+  ]
+}

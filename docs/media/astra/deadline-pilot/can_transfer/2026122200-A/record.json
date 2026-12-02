@@ -1,0 +1,65 @@
+{
+  "task": "can_transfer",
+  "case": "2026122200-A",
+  "cohort": "deadline-pilot",
+  "source_sha256": {
+    "result.json": "af7c64c96a01aa101b6e7e69ad6d276b75bdc5ac3401ac59d080c392ecfc4a77",
+    "turns.jsonl": "6cca81016a391f7f9f14538fc1825379f70151094784008e05ed1d3fdf1a545c",
+    "attempts.jsonl": "cb44d04c1f24336dbc4d6c7a0b535141f4bb8357efcab432525e2500f64ac5dc"
+  },
+  "media_sha256": {
+    "episode.mp4": "783973bffc0ca5e7fb0658b93f69da39d9a013562d9a10cb6c21a56abf3c7d9d",
+    "sensors.npz": "c5a74677d12f1c90704323e8d35ba1bdcb712773999e59c2fa6c4d79d306d697",
+    "poster.webp": "c7fc933c6e776a499baa54a0ac2e52b9e637a7b61e93fd87972d3f02924484e5"
+  },
+  "endpoint": {
+    "case": "2026122200-A",
+    "task": "can_transfer",
+    "recorded_outcome": "infrastructure_error",
+    "recorded_reason": "decision_wall_timeout",
+    "replayed_actions": 0,
+    "final_sim_s": 0.25,
+    "hypothetical_finish": false,
+    "hypothetical_reason": "target_outside",
+    "diagnostics": {
+      "target_center_m": [
+        0.18350155540477373,
+        0.038435572066410004,
+        0.019207636694803333
+      ],
+      "distractor_center_m": [
+        0.2551539439182183,
+        0.03843557206641001,
+        0.019207636694803333
+      ]
+    }
+  },
+  "fps": 50,
+  "frames": 1,
+  "media_s": 0.02,
+  "start_sim_s": 0.25,
+  "peak_bilateral_media_s": 0.0,
+  "synthetic_audio": false,
+  "events": [
+    {
+      "call": 1,
+      "skill": "decision_wall_timeout",
+      "action": null,
+      "at_s": 0.25,
+      "until_s": 0.25,
+      "wall_s": 240.0180288751144,
+      "error": "decision_wall_timeout",
+      "prompt_sha256": "36d6b75511cc295b9ed1ac7fba629eb8c8bee602ff38dc6644683d7ad23aeb3e"
+    },
+    {
+      "call": 2,
+      "skill": "decision_wall_timeout",
+      "action": null,
+      "at_s": 0.25,
+      "until_s": 0.25,
+      "wall_s": 240.01600216701627,
+      "error": "decision_wall_timeout",
+      "prompt_sha256": "36d6b75511cc295b9ed1ac7fba629eb8c8bee602ff38dc6644683d7ad23aeb3e"
+    }
+  ]
+}

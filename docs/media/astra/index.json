@@ -1,0 +1,66 @@
+[
+  {
+    "path": "deadline-pilot/can_transfer/2026122200-A",
+    "task": "can_transfer",
+    "case": "2026122200-A",
+    "cohort": "deadline-pilot",
+    "outcome": "infrastructure_error",
+    "seconds": 0.02
+  },
+  {
+    "path": "deadline-pilot/can_transfer/2026122200-C",
+    "task": "can_transfer",
+    "case": "2026122200-C",
+    "cohort": "deadline-pilot",
+    "outcome": "infrastructure_error",
+    "seconds": 0.78
+  },
+  {
+    "path": "deadline-pilot/dropper/2026122100-A",
+    "task": "dropper",
+    "case": "2026122100-A",
+    "cohort": "deadline-pilot",
+    "outcome": "infrastructure_error",
+    "seconds": 0.02
+  },
+  {
+    "path": "deadline-pilot/dropper/2026122100-C",
+    "task": "dropper",
+    "case": "2026122100-C",
+    "cohort": "deadline-pilot",
+    "outcome": "infrastructure_error",
+    "seconds": 0.02
+  },
+  {
+    "path": "deadline-pilot/thermal_window/2026122000-A",
+    "task": "thermal_window",
+    "case": "2026122000-A",
+    "cohort": "deadline-pilot",
+    "outcome": "infrastructure_error",
+    "seconds": 3.54
+  },
+  {
+    "path": "deadline-pilot/warm_transfer/2026120210-A",
+    "task": "warm_transfer",
+    "case": "2026120210-A",
+    "cohort": "deadline-pilot",
+    "outcome": "infrastructure_error",
+    "seconds": 7.52
+  },
+  {
+    "path": "deadline-pilot/warm_transfer/2026120210-C",
+    "task": "warm_transfer",
+    "case": "2026120210-C",
+    "cohort": "deadline-pilot",
+    "outcome": "infrastructure_error",
+    "seconds": 0.02
+  },
+  {
+    "path": "study/warm_transfer/2026130100-A",
+    "task": "warm_transfer",
+    "case": "2026130100-A",
+    "cohort": "study",
+    "outcome": "success",
+    "seconds": 7.46
+  }
+]

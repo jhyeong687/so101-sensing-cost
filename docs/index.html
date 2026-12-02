@@ -18,6 +18,7 @@
   <script src="app.js?v=visitor-review" defer></script>
   <link rel="stylesheet" href="task-demos.css?v=visitor-review">
   <script src="task-demos.js?v=visitor-review" defer></script>
+<script src="playback-speed.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">본문으로 이동</a>
@@ -46,7 +47,8 @@
         <button type="button" data-case="below" aria-pressed="false">12초까지 미도달</button>
       </div>
     </div>
-    <div class="task-video"><video id="task-film" controls playsinline preload="none" poster="media/lab-tasks/warming.webp" aria-label="용액이 34 °C에 도달해 시험지를 담그는 MuJoCo 시연"><source src="media/lab-tasks/warming.mp4" type="video/mp4"></video></div>
+    <div data-speed-control="작업 시연"></div>
+<div class="task-video"><video id="task-film" controls playsinline preload="none" poster="media/lab-tasks/warming.webp" aria-label="용액이 34 °C에 도달해 시험지를 담그는 MuJoCo 시연"><source src="media/lab-tasks/warming.mp4" type="video/mp4"></video></div>
     <div class="task-result"><strong id="task-result" role="status">4.00초 · 열화상 34.30 °C에서 진행 결정</strong><a id="task-data" href="media/lab-tasks/warming.json" download>계측 JSON</a></div>
     <p class="task-now" id="task-now" hidden></p>
     <div class="task-moments" id="task-moments" aria-label="영상 시점 이동"></div>
@@ -63,7 +65,8 @@
   <div class="workspace-switch" aria-label="관측 화면"><button data-workspace="all" aria-pressed="true" id="all-sensors">연구자용 전체 동기화 기록</button><button data-workspace="book" aria-pressed="false">스킬북 · 하나씩 보기</button></div>
   <div class="console" id="console" data-workspace="all" data-kind="tactile" data-camera="aligned" aria-busy="true">
     <div class="console-title"><span class="recorded"><i></i>얇은 금속 캔 · 15초 파지</span><span id="run-meta" class="mono">기록 불러오는 중</span></div>
-    <div class="timeline"><button id="play" class="play" aria-label="측정 기록 처음부터 재생" disabled><span class="play-icon" aria-hidden="true">▶</span><span class="play-text">처음부터</span></button><label class="sr" for="seek">측정 시점</label><input id="seek" type="range" min="0" max="0" value="0" step="1" disabled><output id="time" class="clock">— s</output></div>
+    <div data-speed-control="동기화 기록"></div>
+<div class="timeline"><button id="play" class="play" aria-label="측정 기록 처음부터 재생" disabled><span class="play-icon" aria-hidden="true">▶</span><span class="play-text">처음부터</span></button><label class="sr" for="seek">측정 시점</label><input id="seek" type="range" min="0" max="0" value="0" step="1" disabled><output id="time" class="clock">— s</output></div>
     <div class="stagebar"><span>점검 동작 <b id="phase">—</b></span><div class="stage-tools"><button id="yield-jump" class="listen" disabled>첫 잔류 변형</button><button id="jump" class="listen" disabled>최대 접촉 시점</button><button id="listen" class="listen" aria-pressed="false" disabled>소리 듣기</button></div></div>
     <p id="load-error" class="error" role="status" hidden></p><button id="retry-console" class="listen" type="button" hidden>기록 다시 불러오기</button>
     <div class="book-layout"><aside class="skill-menu" aria-label="스킬 목록"><h3>관측</h3>
@@ -157,12 +160,13 @@
 
 <section class="section wrap materials" id="materials" aria-labelledby="mat-title">
   <div class="section-head"><div><h2 id="mat-title">작업별 센서 계측</h2></div><p>파지·분주·시험지 검사·이송을 골라 카메라, 양쪽 촉각, 열화상과 소리를 같은 시간축에서 확인하세요.</p></div>
-  <details class="material-film"><summary>약한 파지와 강한 파지를 영상으로 비교</summary><video controls playsinline preload="none" poster="media/materials/grip-poster.webp?v=solver-motion" aria-label="얇은 캔 두 파지 조건의 압축력과 잔류 변형 비교"><source src="media/materials/grip-comparison.mp4?v=solver-motion" type="video/mp4"></video></details>
+  <details class="material-film"><summary>약한 파지와 강한 파지를 영상으로 비교</summary><div data-speed-control="파지 비교"></div><video controls playsinline preload="none" poster="media/materials/grip-poster.webp?v=solver-motion" aria-label="얇은 캔 두 파지 조건의 압축력과 잔류 변형 비교"><source src="media/materials/grip-comparison.mp4?v=solver-motion" type="video/mp4"></video></details>
   <div class="materials-console"><header class="mat-top"><div id="mat-trials" class="mat-tabs" role="group" aria-label="계측 기록 선택"></div><span class="mono" id="mat-source">근접 RGB 50 fps · 촉각 100 Hz · 열 4 Hz</span></header>
     <p id="mat-loading" role="status">시료 기록을 읽는 중입니다.</p>
     <div id="mat-body" hidden>
       <div class="mat-view-controls"><div class="view-toggle" role="group" aria-label="작업 카메라 선택"><button type="button" data-material-view="thermal" aria-pressed="true">열화상과 같은 시야</button><button type="button" data-material-view="close" aria-pressed="false">작업 근접 영상</button></div><p id="mat-camera-note"></p></div>
-      <div class="mat-play"><button id="mat-play" class="play" type="button">재생</button><label for="mat-time" class="sr">카메라·촉각·열화상 재생 시점</label><input id="mat-time" type="range" min="0" max="0" value="0" step="1"><output id="mat-clock"></output><button id="mat-sound" type="button" aria-pressed="false">소리 듣기</button></div>
+      <div data-speed-control="시료 기록"></div>
+<div class="mat-play"><button id="mat-play" class="play" type="button">재생</button><label for="mat-time" class="sr">카메라·촉각·열화상 재생 시점</label><input id="mat-time" type="range" min="0" max="0" value="0" step="1"><output id="mat-clock"></output><button id="mat-sound" type="button" aria-pressed="false">소리 듣기</button></div>
       <div class="mat-images"><figure><figcaption><div><b id="mat-camera-title">같은 시야 RGB</b><small id="mat-camera-source">고정 · 4 Hz</small></div><span id="mat-image-time"></span></figcaption><div class="mat-rgb-view"><div id="mat-camera"></div><canvas id="mat-aligned-rgb" width="384" height="288" role="img" aria-label="열 센서와 같은 고정 시야의 가상 RGB"></canvas><svg class="mat-roi" id="mat-rgb-roi" viewBox="0 0 32 24" aria-hidden="true" hidden><rect x="14" y="10" width="4" height="4" vector-effect="non-scaling-stroke"/></svg></div></figure><figure><figcaption><div><b>고정 열화상</b><small>MLX90640 · 32 × 24</small></div><span id="mat-heat-time"></span></figcaption><div class="mat-heat-view">
           <img id="mat-heat" alt="기록된 32×24 가상 열화상">
           <svg class="mat-roi" id="mat-cup-roi" viewBox="0 0 32 24" aria-hidden="true" hidden><rect x="14" y="10" width="4" height="4" vector-effect="non-scaling-stroke"/></svg>
@@ -212,7 +216,7 @@
   <div class="warm-pair"><figure><img id="warm-camera" loading="lazy" src="media/warm/labelled-left.jpg" alt="온도 색 표시를 사용한 초기 장면의 왼쪽 RGB 관측"><figcaption><b>고정 RGB</b><span id="warm-cam-text">왼쪽</span></figcaption></figure><figure><img id="warm-thermal" loading="lazy" src="media/warm/labelled-thermal.png" alt="같은 초기 장면에서 측정한 32×24 가상 열화상"><figcaption><b>열화상</b><span>32 × 24 · 색 범위 18–38 °C</span></figcaption></figure></div>
   <p class="warm-explain" id="warm-explain">온도 반응 패치가 주황색과 회색으로 보이면 RGB로 온도 단서를 얻을 수 있습니다.</p><p class="warm-sample" id="warm-sample"></p><a class="warm-data" href="media/warm/pair.json" download>온도 픽셀 원본과 메타데이터 ↓</a>
   <details class="transport-run"><summary>전체 경로로 본 통 이송 영상</summary>
-  <video controls preload="none" playsinline poster="media/warm/transport.webp"><source src="media/warm/transport.mp4" type="video/mp4"></video>
+  <div data-speed-control="이송 경로"></div><video controls preload="none" playsinline poster="media/warm/transport.webp"><source src="media/warm/transport.mp4" type="video/mp4"></video>
   <p class="read-note">좁은 배치에서 트레이까지 옮긴 별도의 기구 점검 기록입니다.</p></details>
   </section>
   <div class="method-head"><h3>네 가지 전송 방식</h3><span>같은 장면 시드 · 같은 센서 표현 · 같은 성공 판정</span></div>

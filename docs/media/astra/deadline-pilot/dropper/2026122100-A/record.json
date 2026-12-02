@@ -1,0 +1,78 @@
+{
+  "task": "dropper",
+  "case": "2026122100-A",
+  "cohort": "deadline-pilot",
+  "source_sha256": {
+    "result.json": "56a476f4f2e355cccf802fc0be53c3aa6d9804354085586f32494167d8d355c6",
+    "turns.jsonl": "07c9627abc6321c96ad677124f2ec325d0a9c3a8f36386b0749953cc9d705088",
+    "attempts.jsonl": "495b6c50724b83c9bbdecb939372def83bac9ff06d136a63b54ff8032051c179"
+  },
+  "media_sha256": {
+    "episode.mp4": "40e2a248ee7a86f9f7346d955b4a81d94722413cd6c2f7e50eb45106d1bde1fe",
+    "sensors.npz": "7eb9548b81758456c8b541fefaaab9181fa17ac1c6122c1ba78a8a95ba47b462",
+    "poster.webp": "f7d19337adddf25aed2c91192cffd25b0e5a8878fb317691a5628130cf2ca27b"
+  },
+  "endpoint": {
+    "case": "2026122100-A",
+    "task": "dropper",
+    "recorded_outcome": "infrastructure_error",
+    "recorded_reason": "decision_wall_timeout",
+    "replayed_actions": 1,
+    "final_sim_s": 0.25,
+    "hypothetical_finish": false,
+    "hypothetical_reason": "paper_not_touched_by_drop",
+    "diagnostics": {
+      "release_s": null,
+      "landed_s": null,
+      "button_travel_mm": 0.0,
+      "post_landing_rgb_available": false
+    }
+  },
+  "fps": 50,
+  "frames": 1,
+  "media_s": 0.02,
+  "start_sim_s": 0.25,
+  "peak_bilateral_media_s": 0.0,
+  "synthetic_audio": false,
+  "events": [
+    {
+      "call": 1,
+      "skill": "move",
+      "action": {
+        "skill": "move",
+        "xyz_m": [
+          0.1958,
+          0.0504,
+          0.057
+        ],
+        "tilt_deg": 0,
+        "roll_deg": -87.2
+      },
+      "at_s": 0.25,
+      "until_s": 0.25,
+      "wall_s": 27.387879290850833,
+      "error": "IK target outside tolerance: [-0.9 -0.3 -0. ] mm. Same XYZ/roll is reachable at tilt_deg=-5. Arm stationary.",
+      "prompt_sha256": "8788dd531531cf1b22c9d4940c78bbbf60ef26ea507955a2c671f81ead834e63"
+    },
+    {
+      "call": 2,
+      "skill": "decision_wall_timeout",
+      "action": null,
+      "at_s": 0.25,
+      "until_s": 0.25,
+      "wall_s": 240.01010824996047,
+      "error": "decision_wall_timeout",
+      "prompt_sha256": "727b46a46398344bdc405f2ab30368522e99de2f5803fee10b4fa022a27a4410"
+    },
+    {
+      "call": 3,
+      "skill": "decision_wall_timeout",
+      "action": null,
+      "at_s": 0.25,
+      "until_s": 0.25,
+      "wall_s": 240.01607549982145,
+      "error": "decision_wall_timeout",
+      "prompt_sha256": "727b46a46398344bdc405f2ab30368522e99de2f5803fee10b4fa022a27a4410"
+    }
+  ]
+}

@@ -124,3 +124,6 @@ input[type="range"]::-moz-range-thumb {
   .console-title {flex-wrap:wrap;gap:5px 10px}
   .console .timeline .play {min-width:78px;padding-inline:6px;white-space:nowrap}
 }
+
+.film-speed {display:inline-flex;align-items:center;gap:.6em;margin:.45rem 0;font-size:.84rem;color:var(--muted,#b1beb3)}
+.film-speed select {font:inherit;color:#dce9dc;background:#172019;border:1px solid #526052;padding:.28em .5em;border-radius:0}

@@ -1,0 +1,232 @@
+{
+  "task": "warm_transfer",
+  "case": "2026130100-A",
+  "cohort": "study",
+  "source_sha256": {
+    "result.json": "c67fec6f30d66b7da2134130243ff153b067bd2504fbbb7febd4a1dd065dd8b7",
+    "turns.jsonl": "c5be52df9e5981d7df29640ca38a80b7aab9df037eaa3ece82608c6177c29186",
+    "attempts.jsonl": "21b5cfec72e19f9c4b60ed6c45fec1723596cba2ab2d75a70ee8ef777a9440b9"
+  },
+  "media_sha256": {
+    "episode.mp4": "a5835cfa02ffae4116dd4427b5b9faa145c1f4d37e138bdae8418254386048bc",
+    "sensors.npz": "0fa0ea1d102e687db3e379cd4e0e0db6d2b4037d26a122ca9648821f057aaac7",
+    "poster.webp": "000b47ba37ca93e989ebb85066db1835a68d069b24d589794a861dc498129857"
+  },
+  "endpoint": {
+    "case": "2026130100-A",
+    "task": "warm_transfer",
+    "recorded_outcome": "success",
+    "recorded_reason": "success",
+    "replayed_actions": 11,
+    "final_sim_s": 7.702,
+    "hypothetical_finish": true,
+    "hypothetical_reason": "success",
+    "diagnostics": {
+      "target_center_m": [
+        0.20267774117924808,
+        -0.07541771178899906,
+        0.018262280352652094
+      ],
+      "distractor_center_m": [
+        0.18008063310089925,
+        0.03402223904550236,
+        0.0142622803526521
+      ]
+    }
+  },
+  "fps": 50,
+  "frames": 373,
+  "media_s": 7.46,
+  "start_sim_s": 0.25,
+  "peak_bilateral_media_s": 3.98,
+  "synthetic_audio": true,
+  "events": [
+    {
+      "call": 1,
+      "skill": "move",
+      "action": {
+        "skill": "move",
+        "xyz_m": [
+          0.253,
+          0.034,
+          0.082
+        ],
+        "tilt_deg": 0,
+        "roll_deg": -87.2
+      },
+      "at_s": 0.25,
+      "until_s": 0.25,
+      "wall_s": 428.75668916711584,
+      "error": "IK target outside tolerance: [-94.2 -15.  -99.6] mm. Same XYZ/roll is reachable at tilt_deg=-15. Arm stationary.",
+      "prompt_sha256": "36d6b75511cc295b9ed1ac7fba629eb8c8bee602ff38dc6644683d7ad23aeb3e"
+    },
+    {
+      "call": 2,
+      "skill": "move",
+      "action": {
+        "skill": "move",
+        "xyz_m": [
+          0.253,
+          0.034,
+          0.082
+        ],
+        "tilt_deg": -15,
+        "roll_deg": -87.2
+      },
+      "at_s": 0.25,
+      "until_s": 1.974,
+      "wall_s": 22.43575429194607,
+      "error": null,
+      "prompt_sha256": "9f17a2533e24bd4f74ab60d4231ef58d56dae38540ab7c5d3f7e31949a1ff1b5"
+    },
+    {
+      "call": 3,
+      "skill": "move",
+      "action": {
+        "skill": "move",
+        "xyz_m": [
+          0.253,
+          0.034,
+          0.017
+        ],
+        "tilt_deg": 0,
+        "roll_deg": -87.2
+      },
+      "at_s": 1.974,
+      "until_s": 2.916,
+      "wall_s": 46.7422940840479,
+      "error": null,
+      "prompt_sha256": "07a5fab44f75de502467660e503922a41c140c613f54461f211b12b43589b572"
+    },
+    {
+      "call": 4,
+      "skill": "set_grip",
+      "action": {
+        "skill": "set_grip",
+        "gap_mm": 26
+      },
+      "at_s": 2.916,
+      "until_s": 4.188,
+      "wall_s": 541.7646863749251,
+      "error": null,
+      "prompt_sha256": "0969dde757f41803a68b16491edcba82bd02fa95409d6f9f2dbbb16e24b8ba75"
+    },
+    {
+      "call": 5,
+      "skill": "move",
+      "action": {
+        "skill": "move",
+        "xyz_m": [
+          0.253,
+          0.034,
+          0.052
+        ],
+        "tilt_deg": 0,
+        "roll_deg": -87.2
+      },
+      "at_s": 4.188,
+      "until_s": 4.188,
+      "wall_s": 24.455153957940638,
+      "error": "IK target outside tolerance: [-13.6  -2.2  -1. ] mm. Same XYZ/roll is reachable at tilt_deg=-5. Arm stationary.",
+      "prompt_sha256": "98c2a563136aa3afe2885cf3854134b30d785d905523a11db36383dc4bab363b"
+    },
+    {
+      "call": 6,
+      "skill": "move",
+      "action": {
+        "skill": "move",
+        "xyz_m": [
+          0.253,
+          0.034,
+          0.052
+        ],
+        "tilt_deg": -5,
+        "roll_deg": -87.2
+      },
+      "at_s": 4.188,
+      "until_s": 4.65,
+      "wall_s": 22.70671633305028,
+      "error": null,
+      "prompt_sha256": "c6c4d58bc046c06972cb2e7b5a71bab9e71e08edd7f93882ce875a362338622c"
+    },
+    {
+      "call": 7,
+      "skill": "move",
+      "action": {
+        "skill": "move",
+        "xyz_m": [
+          0.205,
+          -0.076,
+          0.047
+        ],
+        "tilt_deg": 0,
+        "roll_deg": -87.2
+      },
+      "at_s": 4.65,
+      "until_s": 5.93,
+      "wall_s": 543.1639452499803,
+      "error": null,
+      "prompt_sha256": "b3d1abdc5085a4f0c21a729a048bdfaf2b0bd1b21d15fbbd6dd06d402b022084"
+    },
+    {
+      "call": 8,
+      "skill": "move",
+      "action": {
+        "skill": "move",
+        "xyz_m": [
+          0.205,
+          -0.076,
+          0.023
+        ],
+        "tilt_deg": 0,
+        "roll_deg": -87.2
+      },
+      "at_s": 5.93,
+      "until_s": 6.442,
+      "wall_s": 25.64906045794487,
+      "error": null,
+      "prompt_sha256": "000d70c87185881e9688155e997477ce1f4c95554aec5b67cfd6be10fd284505"
+    },
+    {
+      "call": 9,
+      "skill": "set_grip",
+      "action": {
+        "skill": "set_grip",
+        "gap_mm": 62
+      },
+      "at_s": 6.442,
+      "until_s": 7.702,
+      "wall_s": 22.934352833079174,
+      "error": null,
+      "prompt_sha256": "08d2b9d02277551af36639b1ae6fa888d42de01064a094080cef9638bd5b6f84"
+    },
+    {
+      "call": 10,
+      "skill": "finish",
+      "action": {
+        "skill": "finish",
+        "valid_facts": [
+          "주황색 패치가 있는 따뜻한 통 하나만 트레이 안에 똑바로 서 있다.",
+          "그리퍼는 통을 놓았고, 회색 패치가 있는 통은 트레이 밖에 있다."
+        ]
+      },
+      "at_s": 7.702,
+      "until_s": 7.702,
+      "wall_s": 20.609612292144448,
+      "error": "Combine no other skill or parameters with this request",
+      "prompt_sha256": "3bd10ab95ad3202da52e7652e00ad679a4e1121eff79cb5cf11e6c282ea9ac6f"
+    },
+    {
+      "call": 11,
+      "skill": "finish",
+      "action": {
+        "skill": "finish"
+      },
+      "at_s": 7.702,
+      "until_s": 7.702,
+      "wall_s": 535.660925833974,
+      "error": null,
+      "prompt_sha256": "da91615b6f5901f33af294b4979dc79e8c07f6425823aa3d29eaeb4aee05740e"
+    }
+  ]
+}

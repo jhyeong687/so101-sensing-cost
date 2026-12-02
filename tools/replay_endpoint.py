@@ -9,7 +9,7 @@ import numpy as np
 from run_astra_study import Bench, DropperKey, EpisodeKey, ThermalKey, Skillbook
 
 
-def check(case):
+def check(case, recorder=None):
     parent=case.parent
     spec=json.loads((parent/"manifest.json").read_text())
     outcome=json.loads((case/"result.json").read_text())
@@ -24,12 +24,16 @@ def check(case):
         try:
             book=Skillbook(bench,outcome["condition"],lab,spec.get("heat_timing"),spec.get("select_heat_detail",False))
             book.greeting()
+            if recorder is not None:
+                recorder.attach(bench)
             consequence=None
             replayed=0
             received_rgb_after_landing=False
             for line in (case/"turns.jsonl").read_text().splitlines():
                 turn=json.loads(line)
                 assert abs(bench.data.time-turn["simulation_before_s"])<1e-5
+                if recorder is not None:
+                    recorder.decision(turn)
                 if turn.get("action") and not turn.get("failure"):
                     try:
                         consequence=book.step(turn["action"])
@@ -38,6 +42,10 @@ def check(case):
                         consequence={"error":str(e)}
                     else:
                         assert "error" not in turn["result"]
+                        for side in ("touch_left", "touch_right"):
+                            if side in consequence.get("sensors", {}):
+                                np.testing.assert_allclose(consequence["sensors"][side]["xyz_N"],
+                                                           turn["result"]["sensors"][side]["xyz_N"], atol=1e-6)
                         if "ee_m" in consequence:
                             np.testing.assert_allclose(consequence["ee_m"],turn["result"]["ee_m"],atol=1e-5)
                         if task=="dropper" and bench.lab.landed is not None and set(consequence.get("sensors",{})) & {"rgb_left","rgb_right","wrist_rgb"}:

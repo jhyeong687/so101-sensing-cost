@@ -9,12 +9,14 @@
   <link rel="stylesheet" href="../style.css">
   <link rel="stylesheet" href="paper.css">
   <script defer src="results.js"></script>
+<script src="../playback-speed.js" defer></script>
+<script src="films.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#study">본문으로 이동</a>
 <header class="mast"><div class="wrap mast-in">
   <a class="brand" href="../">Sensor Skillbook</a>
-  <nav aria-label="논문 메뉴"><a href="#methods">방법</a><a href="#results">결과</a><a href="#data">자료</a></nav>
+  <nav aria-label="논문 메뉴"><a href="#methods">방법</a><a href="#results">결과</a><a href="#films">영상</a><a href="#data">자료</a></nav>
 </div></header>
 <main id="study" class="wrap paper">
   <header class="paper-title">
@@ -67,6 +69,23 @@
     <p>각 행에서 호출 수를 누르면 어떤 감각이 전달됐고 모델이 무슨 행동을 골랐는지 확인할 수 있다. 원격 추론 동안 물리 시계는 멈춘다. 주 실험에는 판단별 대기시간 제한이 없다. 사용량은 호출 영수증이 도착하면 기록하며, 영수증이 누락된 에피소드의 총액은 미상으로 둔다.</p>
     <details><summary>초기 4분 제한에서 일어난 일</summary>
     <p>기존 운영 파일럿에서 7개 에피소드가 응답 시간 초과로 종료됐다. 첫 통 이송은 동작 9개를 재현했을 때 이미 기립·배치·해제 판정을 통과했지만 모델의 완료 선언이 없었다. 이 7회는 보존했으며, 대기 제한을 없앤 뒤 새 시드에서 시작한 위 집계와 별도로 공개한다. <a href="https://github.com/jhyeong687/so101-sensing-cost/tree/main/experiments/2026-12-02/data/deadline-pilot">기존 입력·영수증·종료 상태 ↗</a></p></details>
+  </section>
+
+  <section class="paper-section episode-films" id="films" aria-labelledby="films-title">
+    <h2 id="films-title">Astra 실행 영상</h2>
+    <p>모델이 보낸 명령을 같은 장면에서 재실행했습니다. 왼쪽은 작업 카메라, 오른쪽은 고정 열센서와 같은 시야의 RGB·열화상과 양쪽 촉각입니다. 재생 시간은 MuJoCo 시계로 표시합니다.</p>
+    <div class="film-selectors">
+      <label>실험 <select id="film-cohort"><option value="study">대기 제한을 없앤 실험</option><option value="deadline-pilot">초기 4분 제한 파일럿</option></select></label>
+      <label>과제 <select id="film-task"><option value="warm_transfer">단단한 통 이송</option><option value="can_transfer">얇은 캔 이송</option><option value="thermal_window">가열 시험지</option><option value="dropper">스포이드 분주</option></select></label>
+      <label>조건 · 시드 <select id="film-case"></select></label>
+      <span data-speed-control="Astra 실행"></span>
+    </div>
+    <p id="film-status" role="status">영상 목록을 읽고 있습니다.</p>
+    <div id="film-player" hidden>
+      <video controls playsinline preload="metadata" id="agent-film" aria-label="선택한 Astra 에피소드의 동기화 영상"></video>
+      <div class="film-actions"><button type="button" id="film-contact">양쪽 접촉 최대 시점</button><label>판단으로 이동 <select id="film-call"></select></label></div>
+      <div class="film-files"><a id="film-mp4" download>영상 MP4 ↓</a><a id="film-json" download>판단과 검증 JSON ↓</a><a id="film-npz" download>촉각·열 원자료 NPZ ↓</a></div>
+    </div>
   </section>
 
   <section class="paper-section" aria-labelledby="limits-title">

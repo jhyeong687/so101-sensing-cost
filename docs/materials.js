@@ -32,6 +32,9 @@ async function loadMaterials(){
     return {video,data,trial,paintRgb};
   }
   const audio=new Audio();audio.preload="metadata";
+  const syncAudioRate=()=>document.dispatchEvent(new CustomEvent("study-attach-media",{detail:audio}));
+  audio.addEventListener("loadedmetadata",syncAudioRate);
+  document.addEventListener("study-speed-change",syncAudioRate);
   let cursors=[], sectorCells=[], sampleTime=0, sampleIndex=-1, comparisonScale={force:1,dent:.1,wave:0};
   function svg(parent,name,attrs){
     const node=document.createElementNS("http://www.w3.org/2000/svg",name);
