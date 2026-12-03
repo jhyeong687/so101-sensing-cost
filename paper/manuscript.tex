@@ -31,7 +31,15 @@ When a remote model can choose which sensor to read, a cheaper decision can crea
 Suppose a robot has just closed its fingers around a warm can. A new tactile sample could confirm that the can is held, whereas another thermal image could repeat an earlier identification. Asking for the missing evidence can itself consume a model call. We ask whether selective sensing lowers the total price of completing an assigned task while preserving the success probability of an agent that receives every channel. The comparison depends jointly on which channels are sent, when they are acquired, and which earlier observations are sent again.
 
 \section{Experimental unit and controls}
-Each pair shares an initial scene, goal, physical success evaluator, model, controller and encoding. Figure~\ref{fig:tasks} shows the four scenes. The model emits one skill per decision. A local controller solves Cartesian end-effector targets by inverse kinematics and executes the grip command. The model can revise a plan after seeing an action result, finish, or give up. The simulator advances during local actions and holds its state while waiting for the model. Scene lengths therefore depend on decisions. Rejected commands and their usage stay in the episode.
+Each pair shares an initial scene, goal, physical success evaluator, model, controller and encoding. Figure~\ref{fig:decision-pipeline} shows how a request becomes a single local skill. The simulator advances while executing local actions and holds state during remote inference. A local controller solves Cartesian end-effector targets by inverse kinematics and executes grip commands. Nonterminal results, including command rejections, feed back into the next request. The \texttt{finish} skill invokes a physical evaluator. \texttt{give\_up} ends the episode as a failure. Rejected commands and their usage stay in the episode.
+
+\begin{figure*}[!t]
+\centering\includegraphics[width=\linewidth]{figures/decision-pipeline.pdf}
+\caption{Sensor Skillbook decision loop in the paired pilot. The generated illustration shows the thin-can task setup. In A, the initial and subsequent decision packets carry the latest full sensor bundle. In C, the initial packet carries robot state and equipment information, and new sensor evidence follows an explicit observation skill. Both reuse the same history policy. The trace shows three archived calls from the thin-can C episode. Call 11 also received the earlier left RGB. Calls 12--20 are omitted, and the timestamps mark sensor acquisition in MuJoCo.}
+\label{fig:decision-pipeline}
+\end{figure*}
+
+Figure~\ref{fig:tasks} shows the four scenes.
 
 The two transfer scenes used the same instruction (translated): “Stand just the warm container upright inside the tray.” Both specified that the container should retain its original shape. For the strip, the instruction asked the robot to watch for a 34~\degC{} crossing in the first 12~s, then immerse and withdraw the tip after at least half a second; otherwise it should finish with the strip dry. For the dropper, the robot was asked to press both buttons, dispense one drop inside the marked circle, inspect the mark, release the buttons and finish.
 
@@ -63,6 +71,12 @@ Thin can & Meet the transfer requirements and preserve both can shells. Residual
 \centering\includegraphics[width=\linewidth]{figures/can-call-input.pdf}
 \caption{Both images supplied to thin-can decision 16 in condition C. The left RGB view was newly available at 7.85~s. The 5.75~s thermal frame was sent again. Both originate in the archived request.}
 \label{fig:can-input}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering\includegraphics[width=\linewidth]{figures/decision-clocks.pdf}
+\caption{Model wait and simulated episode duration for the same eight assignments, shown on separate, labeled scales. For the selective can transfer the calls accumulated 99.8 minutes of waiting while the episode advanced 11.1 simulated seconds. In a physical experiment the object continues to evolve during each wait.}
+\label{fig:clocks}
 \end{figure}
 
 \begin{figure*}[!tp]
@@ -118,12 +132,6 @@ $T_e$ is the number of calls through termination, including rejected requests. F
 At decision 16 the gripper was open 30.28~mm and its tip was at $(0.204,-0.076,0.069)$~m. With the two images in Fig.~\ref{fig:can-input}, Astra returned a move to $(0.205,-0.076,0.027)$~m. The controller reported a 1.94~mm position error at 8.67~s. Decision 17 received the same images, with no fresh sensor sample, and requested a 62~mm opening. The archive establishes which evidence was available and which action followed. It does not identify the model's private rationale.
 
 For the thermal and tactile records in Figs.~\ref{fig:thermal-decision} and~\ref{fig:bilateral-grasp}, the replay clock follows the local simulation. In C, decision 5 received the earlier thermal crop, its median and two RGB views. It requested a 10.414 mm jaw gap. We can verify the submitted pixels and the resulting command. The separate contribution of image and number is unknown. A and C kept the strip immersed for 1.29 and 1.01 s. Their success establishes that they acted \emph{after} a qualifying event. Requiring immersion \emph{while hot} would give a different grade.
-
-\begin{figure}[!htbp]
-\centering\includegraphics[width=\linewidth]{figures/decision-clocks.pdf}
-\caption{Model wait and simulated episode duration for the same eight assignments, shown on separate, labeled scales. For the selective can transfer the calls accumulated 99.8 minutes of waiting while the episode advanced 11.1 simulated seconds. In a physical experiment the object continues to evolve during each wait.}
-\label{fig:clocks}
-\end{figure}
 
 \textbf{Sound available to the observer.} The thin-can C episode recorded synthesized motor and contact audio. Astra issued two bilateral tactile requests and no audio request. Both pad loads first exceeded 0.01 N at 3.13 s. Figure~\ref{fig:sound} places the sound next to these loads to distinguish environmental availability from model exposure. Acoustic events alone do not establish plastic deformation. The can evaluator uses residual shell indentation. The online companion provides the soundtrack and a hash-verified audio feature image submitted in decision 6 of the full-sensor condition.
 

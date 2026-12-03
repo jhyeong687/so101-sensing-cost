@@ -13,7 +13,7 @@
   <link rel="stylesheet" href="materials.css?v=decision-camera-2">
   <link rel="stylesheet" href="task-demos.css?v=decision-camera-2">
   <link rel="stylesheet" href="pilot.css?v=decision-camera-2">
-  <link rel="stylesheet" href="story.css?v=lab-chapters-1">
+  <link rel="stylesheet" href="story.css?v=decision-pipeline-1">
   <script defer src="force-field.js?v=sensor-board-1"></script>
   <script defer src="sensor-board.js?v=sensor-board-1"></script>
   <script defer src="pilot.js?v=sensor-board-1"></script>
@@ -31,14 +31,14 @@
 <a class="skip" href="#main">본문으로 이동</a>
 <header class="mast"><div class="wrap mast-in">
   <a class="brand" href="#top" aria-label="Sensor Skillbook 홈">Sensor Skillbook</a>
-  <nav aria-label="주요 메뉴"><a href="#contents">연구 안내</a><a href="#episodes">실험 영상</a><a href="#field-study">센서 실험실</a><a href="research/manuscript.pdf">Paper</a><a class="github" href="https://github.com/jhyeong687/so101-sensing-cost">GitHub ↗</a></nav>
+  <nav aria-label="주요 메뉴"><a href="#contents">연구 안내</a><a href="#episodes">실험 영상</a><a href="#field-study">센서 실험실</a><a href="research/Selective%20Sensing%20and%20the%20Cost%20of%20Completing%20a%20Robot%20Task.pdf" download="Selective Sensing and the Cost of Completing a Robot Task.pdf">Paper</a><a class="github" href="https://github.com/jhyeong687/so101-sensing-cost">GitHub ↗</a></nav>
 </div></header>
 <main id="main">
 <section class="wrap pilot-hero" id="top">
   <figure class="pilot-run">
     <header class="film-title"><p>SO-ARM101 <span>/</span> MuJoCo <span>/</span> GPT-6.2 Astra</p><h1 lang="en">Selective Sensing and the Cost of Completing a Robot Task</h1><p class="research-question">로봇이 필요한 순간에 센서를 골라 보면, 한 과제를 끝내는 데 드는 비용은 어떻게 달라질까?</p></header>
     <div class="cover-credits"><div class="pilot-authors" lang="en">Jinhyeong Lee<sup>*</sup> · Dowon Kim<sup>*</sup> · Sia Park<sup>*</sup> · Seunghyeon Park<sup>*</sup> · Donggeun Choi<sup>*</sup><small>* Equal contribution · Co-first authors</small></div>
-    <div class="cover-resources"><a class="button lime" href="research/manuscript.pdf">Paper PDF ↓</a><a class="button quiet" href="https://github.com/jhyeong687/so101-sensing-cost">Code ↗</a><a class="button quiet" href="research/">연구보고서</a></div></div>
+    <div class="cover-resources"><a class="button lime" href="research/Selective%20Sensing%20and%20the%20Cost%20of%20Completing%20a%20Robot%20Task.pdf" download="Selective Sensing and the Cost of Completing a Robot Task.pdf">Paper PDF ↓</a><a class="button quiet" href="https://github.com/jhyeong687/so101-sensing-cost">Code ↗</a><a class="button quiet" href="research/">연구보고서</a></div></div>
 <div class="run-tabs" aria-label="실험 장면 선택"><a href="research/?film=study/can_transfer/2026130400-C&amp;clock=episode#films" data-source="media/astra/study/can_transfer/2026130400-C/poster.webp" data-title="얇은 캔 이송" data-time="8.45" data-alt="빨간 캔을 잡은 그리퍼와 트레이" aria-current="true">얇은 캔</a>
 <a href="research/?film=study/warm_transfer/2026130100-C&amp;clock=episode#films" data-source="media/astra/study/warm_transfer/2026130100-C/poster.webp" data-title="따뜻한 통 이송" data-time="4.61" data-alt="단단한 시료통을 양쪽 손끝으로 잡은 그리퍼">단단한 통</a>
 <a href="research/?film=study/thermal_window/2026130200-C&amp;clock=episode#films" data-source="media/astra/study/thermal_window/2026130200-C/poster.webp" data-title="순간 가열 시험지" data-time="12.30" data-alt="컵 옆에서 시험지를 잡고 있는 그리퍼">시험지</a>
@@ -90,6 +90,45 @@
     <section id="how-it-works"><h2>같은 장면에서 관측 방식만 바꾼다</h2>
       <p>네 과제에 각각 하나의 장면을 정했다. 각 장면에서 같은 지시와 초기 상태를 두 번 주고, 같은 Astra 모델이 매 호출마다 관측·이동·파지·종료 중 한 가지 스킬을 고르게 했다. 이동 목표는 MuJoCo의 로컬 제어기가 실행한다.</p>
       <dl class="study-arms"><div><dt>A · 전체 센서</dt><dd>매 판단에 좌우와 손목 RGB, 깊이, 양손 촉각, 열화상, 소리의 최신 표본을 보낸다.</dd></div><div><dt>C · 선택 관측</dt><dd>모델이 관측 스킬을 요청하면 결과가 다음 판단에 들어간다. 이전 표본도 같은 이력 보존 규칙에 따라 다시 전달될 수 있다.</dd></div></dl>
+      <figure class="decision-pipeline" id="decision-pipeline" aria-labelledby="pipeline-title">
+        <h3 id="pipeline-title">로봇은 판단을 어떻게 이어갈까?</h3>
+        <div class="pipeline-overview">
+          <div class="pipeline-schematic">
+            <img src="research/figures/pipeline-scene.jpg" width="1536" height="1024" loading="lazy" alt="로봇 팔, 빨간 캔 두 개와 파란 트레이를 그린 삽화">
+            <small>얇은 캔 이송 장면을 그린 생성 삽화</small>
+          </div>
+          <div>
+            <ol class="pipeline-flow">
+              <li><strong>요청 구성</strong><span>과제, 로봇 상태와 관측 이력을 묶는다.</span></li>
+              <li><strong>Astra 판단</strong><span>스킬 하나를 고른다.</span></li>
+              <li><strong>MuJoCo 실행</strong><span>관측, 이동, 파지 또는 종료를 실행한다.</span></li>
+              <li><strong>결과 반환</strong><span>상태, 센서 표본 또는 오류를 돌려준다.</span></li>
+            </ol>
+            <p class="pipeline-loop">종료 전까지 결과를 다음 요청에 넣는다. Astra가 <code>finish</code>를 보내면 독립 평가기가 물리 상태를 검사한다.</p>
+          </div>
+        </div>
+        <figcaption>
+          <h4>얇은 캔 이송에서 Astra가 받은 세 입력</h4>
+          <p>선택 관측 기록에서 세 호출을 골랐다. 장면을 누르면 그 호출의 센서 입력과 명령이 열린다.</p>
+          <ol class="pipeline-calls">
+            <li><a href="?task=can_transfer&amp;condition=C&amp;call=10#top">
+              <span class="pipeline-still"><img src="research/figures/pipeline-can-call-10.png" width="640" height="360" loading="lazy" alt="그리퍼와 빨간 캔이 보이는 왼쪽 작업대 영상"></span>
+              <span class="pipeline-index">호출 #10 · 새 입력 4.41초</span>
+              <strong>왼쪽 RGB</strong><span>열화상을 요청했다.</span>
+            </a></li>
+            <li><a href="?task=can_transfer&amp;condition=C&amp;call=11#top">
+              <span class="pipeline-still"><img src="research/figures/pipeline-can-call-11.png" width="32" height="24" loading="lazy" alt="32 × 24 열화상에서 밝게 보이는 캔 표면"></span>
+              <span class="pipeline-index">호출 #11 · 새 입력 4.50초</span>
+              <strong>열화상과 앞선 RGB</strong><span>잡고 있던 캔을 들어 올렸다.</span>
+            </a></li>
+            <li><a href="?task=can_transfer&amp;condition=C&amp;call=21#top">
+              <span class="pipeline-still"><img src="research/figures/pipeline-can-call-21.png" width="640" height="360" loading="lazy" alt="빨간 캔이 트레이 위에 서 있는 왼쪽 작업대 영상"></span>
+              <span class="pipeline-index">호출 #21 · 이력 입력 11.33초</span>
+              <strong>다시 보낸 왼쪽 RGB</strong><span>완료를 선언했고, 평가기가 성공으로 판정했다.</span>
+            </a></li>
+          </ol>
+        </figcaption>
+      </figure>
       <p>성공은 독립 평가기가 장면 상태로 판정한다. 비용은 첫 지시부터 종료까지 기록된 입력·캐시 입력·출력 토큰을 API 단가로 환산해 합산한다. <a href="research/#methods">평가 방법과 센서 구성</a></p>
     </section>
     <section id="episodes"><h2>네 과제의 실행 영상</h2><p>각 과제에서 전체 센서와 선택 관측을 한 번씩 실행했다. 조건을 고르면 그 실행의 로봇 영상과 모델 입력이 함께 재생된다.</p><div class="episode-library">
@@ -316,7 +355,7 @@
 <div class="archive" id="resources"><h3>설계 기록과 재현 자료</h3><p>과제와 성공 판정, 센서 선택 근거, 측정 규칙의 변경 이력을 저장소에 남긴다.</p><dl class="lab-resources">
   <div><dt><a href="research/#sound">소리와 접촉력 듣기</a></dt><dd>얇은 캔을 옮길 때의 합성음과 양손 압축력을 같은 시간축에서 비교한다.</dd></div>
   <div><dt><a href="research/#sim-to-real">실물 교정 계획</a></dt><dd>실제 로봇에서 힘과 온도를 어떤 기준 기기로 대조할지 정리했다.</dd></div>
-  <div><dt><a href="research/manuscript.pdf">논문 PDF</a></dt><dd>네 과제의 실험 방법, 결과와 한계를 담은 영문 보고서다.</dd></div>
+  <div><dt><a href="research/Selective%20Sensing%20and%20the%20Cost%20of%20Completing%20a%20Robot%20Task.pdf" download="Selective Sensing and the Cost of Completing a Robot Task.pdf">논문 PDF</a></dt><dd>네 과제의 실험 방법, 결과와 한계를 담은 영문 보고서다.</dd></div>
   <div><dt><a href="research/#data">데이터와 재현 코드</a></dt><dd>호출별 입력·응답 원본, 성공 판정, 토큰과 비용을 집계한 코드를 볼 수 있다.</dd></div></dl>
   <div><a href="https://github.com/jhyeong687/so101-sensing-cost#readme">환경 실행 방법 ↗</a><a href="https://github.com/jhyeong687/so101-sensing-cost/blob/main/environment/skillbook.py">로컬 스킬북 ↗</a><a href="https://github.com/jhyeong687/so101-sensing-cost/blob/main/protocol/STUDY.ko.md">실험 계획서 ↗</a><a href="https://github.com/jhyeong687/so101-sensing-cost/blob/main/protocol/LAB-TASKS.ko.md">작업 시연과 실물 교정 ↗</a><a href="https://github.com/jhyeong687/so101-sensing-cost/blob/main/protocol/HARDWARE.ko.md">하드웨어 설정 ↗</a><a href="https://github.com/jhyeong687/so101-sensing-cost/blob/main/protocol/DESIGN-LOG.ko.md">설계 결정 이력 ↗</a></div></div>
 </section>

@@ -27,14 +27,14 @@
     <h1 lang="en">Selective Sensing and the Cost of Completing a Robot Task</h1>
     <p class="report-authors">Jinhyeong Lee · Dowon Kim · Sia Park · Seunghyeon Park · Donggeun Choi <span>Equal contribution · Co-first authors</span></p>
     <p class="paper-subtitle">같은 로봇 목표에서 필요한 센서만 요청하면 전체 작업 비용도 줄어들까?</p>
-    <div class="paper-actions"><a class="button lime" href="manuscript.pdf">논문 PDF ↓</a><a class="button quiet" href="#results">네 과제 비교</a><a class="button quiet" href="#films">실행 영상</a></div>
+    <div class="paper-actions"><a class="button lime" href="Selective%20Sensing%20and%20the%20Cost%20of%20Completing%20a%20Robot%20Task.pdf" download="Selective Sensing and the Cost of Completing a Robot Task.pdf">논문 PDF ↓</a><a class="button quiet" href="#results">네 과제 비교</a><a class="button quiet" href="#films">실행 영상</a></div>
   </header>
   <details class="jump-mobile"><summary>연구 목차</summary><nav aria-label="모바일 연구 목차"><a href="#abstract">연구 질문</a><a href="#results">네 과제의 비용</a><a href="#interpretation">열과 손끝의 기록</a><a href="#sound">캔 이송의 소리</a><a href="#films">Astra 실행 영상</a><a href="#methods">실험 방법</a><a href="#timed-sensing">관측 시점 대조</a><a href="#next-study">후속 실험</a><a href="#sim-to-real">실물 검증</a><a href="#data">자료와 소스</a></nav></details>
 
   <section class="paper-section" aria-labelledby="abstract">
     <h2 id="abstract">초록</h2>
     <p>모델이 관측을 고르면 한 판단의 입력은 작아질 수 있지만, 빠진 증거를 다시 요청하는 판단이 늘어날 수 있다. 이 연구는 SO-ARM101이 단단한 통과 얇은 캔을 옮기고, 용액 온도에 따라 시험지를 다루고, 스포이드로 한 방울을 떨어뜨리는 과제에서 <strong>전체 작업 성공률</strong>과 <strong>종료까지의 사용량</strong>을 함께 측정한다. GPT-6.2 Astra xhigh가 관측, Cartesian 목표, 그리퍼 간격과 종료를 정한다. 같은 시드에서 센서를 모두 전달하는 조건과 스킬북으로 하나씩 요청하는 조건을 비교한다.</p>
-    <figure class="result-plate"><a href="../?task=can_transfer&amp;condition=C&amp;call=16#top"><img src="figures/can-call-input.svg?v=aligned-3" alt="캔 16번째 판단에 첨부한 왼쪽 RGB와 이전 열화상" loading="lazy"></a><figcaption>캔 이송의 16번째 판단에는 7.85초 왼쪽 RGB와 5.75초 열화상이 함께 들어갔다. Astra는 손끝 목표 높이를 6.9 cm에서 2.7 cm로 내리는 이동을 명령했다. 17번째에는 같은 두 장을 받고 턱을 62 mm로 벌렸다. <a href="../?task=can_transfer&amp;condition=C&amp;call=16#top">16번째 판단부터 직접 보기 ↗</a></figcaption></figure>
+    <figure class="result-plate"><a href="../?task=can_transfer&amp;condition=C&amp;call=16#top"><img src="figures/can-call-input.svg?v=aligned-3" alt="캔 16번째 판단에 첨부한 왼쪽 RGB와 이전 열화상" loading="lazy" width="2462" height="920"></a><figcaption>캔 이송의 16번째 판단에는 7.85초 왼쪽 RGB와 5.75초 열화상이 함께 들어갔다. Astra는 손끝 목표 높이를 6.9 cm에서 2.7 cm로 내리는 이동을 명령했다. 17번째에는 같은 두 장을 받고 턱을 62 mm로 벌렸다. <a href="../?task=can_transfer&amp;condition=C&amp;call=16#top">16번째 판단부터 직접 보기 ↗</a></figcaption></figure>
     <div class="read-example"><h3>같은 지시를 받은 두 로봇</h3><p><strong>A · 전체 센서</strong>는 그리퍼를 닫은 다음 판단에서 카메라 세 대, 깊이, 양손 촉각, 열화상, 소리를 함께 받는다. <strong>C · 선택 관측</strong>은 필요한 감각을 스킬북에서 요청한다. 손끝을 확인하고 싶으면 한 번의 판단을 써서 양손 촉각을 얻고, 다음 판단에서 들어 올릴지 정할 수 있다. 이때 추가로 쓴 판단도 작업 비용에 들어간다.</p></div>
     <p class="study-findings" id="paper-findings">네 과제의 첫 장면에서 두 조건 모두 4/4회 성공했다. 합산 환산비는 전체 센서 $3.6604, 선택 관측 $5.0299였다. 과제당 한 쌍으로 성공률 유지 여부를 판정하기는 어렵다.</p>
   </section>
@@ -42,7 +42,7 @@
   <section class="paper-section" id="results" aria-labelledby="results-title">
     <h2 id="results-title">Astra가 직접 수행한 네 과제</h2>
     <p class="result-lede">선택 관측은 한 번의 판단을 평균 20.6% 싸게 만들었다. 작업을 끝내기까지 판단 횟수가 늘면서 네 과제의 비용 합계는 37.4% 높아졌다.</p>
-    <figure class="result-plate"><a href="figures/paired-cost.svg?v=labels-2" aria-label="과제별 전체 센서와 선택 관측의 에피소드 환산비 및 호출 수 · 그림 확대"><img src="figures/paired-cost.svg?v=labels-2" alt="과제별 전체 센서와 선택 관측의 에피소드 환산비 및 호출 수" loading="lazy"></a><figcaption>같은 행의 두 점은 같은 장면이다. 네 과제 모두 선택 관측에서 비용이 늘었다. 차이가 가장 컸던 스포이드에서는 7회 호출이 15회가 되며 $0.5030에서 $1.0694로 올랐다. <a href="https://github.com/jhyeong687/so101-sensing-cost/blob/main/experiments/2026-12-02/presentation/comparison.csv">원자료 ↗</a></figcaption></figure>
+    <figure class="result-plate"><a href="figures/paired-cost.svg?v=labels-2" aria-label="과제별 전체 센서와 선택 관측의 에피소드 환산비 및 호출 수 · 그림 확대"><img src="figures/paired-cost.svg?v=labels-2" alt="과제별 전체 센서와 선택 관측의 에피소드 환산비 및 호출 수" loading="lazy" width="5076" height="1800"></a><figcaption>같은 행의 두 점은 같은 장면이다. 네 과제 모두 선택 관측에서 비용이 늘었다. 차이가 가장 컸던 스포이드에서는 7회 호출이 15회가 되며 $0.5030에서 $1.0694로 올랐다. <a href="https://github.com/jhyeong687/so101-sensing-cost/blob/main/experiments/2026-12-02/presentation/comparison.csv">원자료 ↗</a></figcaption></figure>
     <p><a href="https://github.com/jhyeong687/so101-sensing-cost/tree/main/experiments/2026-12-02/presentation">과제별 비교표와 영상 ↗</a> · <a href="https://github.com/jhyeong687/so101-sensing-cost/releases/download/pilot-four-pairs-20261202/Sensor-Skillbook-4pairs.zip">실험 전체 ZIP 받기 ↓</a></p>
     <p id="paper-status" role="status">공개된 실행 기록을 읽는 중이다.</p>
     <div id="paper-metrics" hidden class="paper-table"><table>
@@ -51,7 +51,7 @@
     </table></div>
     <p>호출 수를 누르면 각 판단에 전달한 감각과 모델이 선택한 행동을 볼 수 있다. 원격 추론 동안 물리 시계는 멈춘다. 응답을 기다린 시간은 아래 표에 그대로 기록했다. 종료와 모든 호출의 사용량이 확인된 에피소드에만 총액을 표시한다.</p>
     <h3>관측을 다시 묻는 데 든 비용</h3>
-    <figure class="result-plate"><a href="figures/decision-mix.svg?v=labels-2" aria-label="관측 요청과 기타 명령으로 나눈 호출 수 및 환산비 · 그림 확대"><img src="figures/decision-mix.svg?v=labels-2" alt="관측 요청과 기타 명령으로 나눈 호출 수 및 환산비" loading="lazy"></a><figcaption>초록색은 관측을 요청한 판단이다. 네 장면을 합치면 관측 요청은 2회에서 29회, 이동·파지·종료는 39회에서 42회로 바뀌었다. 막대는 그 판단 전체의 비용을 선택한 스킬에 따라 분류한다. <a href="https://github.com/jhyeong687/so101-sensing-cost/blob/main/experiments/2026-12-02/data/call-decomposition.csv">원자료 ↗</a></figcaption></figure>
+    <figure class="result-plate"><a href="figures/decision-mix.svg?v=labels-2" aria-label="관측 요청과 기타 명령으로 나눈 호출 수 및 환산비 · 그림 확대"><img src="figures/decision-mix.svg?v=labels-2" alt="관측 요청과 기타 명령으로 나눈 호출 수 및 환산비" loading="lazy" width="5076" height="1476"></a><figcaption>초록색은 관측을 요청한 판단이다. 네 장면을 합치면 관측 요청은 2회에서 29회, 이동·파지·종료는 39회에서 42회로 바뀌었다. 막대는 그 판단 전체의 비용을 선택한 스킬에 따라 분류한다. <a href="https://github.com/jhyeong687/so101-sensing-cost/blob/main/experiments/2026-12-02/data/call-decomposition.csv">원자료 ↗</a></figcaption></figure>
     <details><summary>선택 관측에서 30번 더 호출한 이유</summary>
       <p>전체 센서 조건은 관측을 2번, 선택 관측 조건은 29번 요청했다. 추가 호출 30회 중 27회가 이 차이에 해당한다. 이동·그리퍼·종료 명령은 각각 39번과 42번이었다. 각 호출을 그때 선택한 스킬로 분류하면, 선택 관측에서 관측 요청의 합산 환산비는 $1.7260 높았고 나머지 명령의 합계는 $0.3565 낮았다. <a href="https://github.com/jhyeong687/so101-sensing-cost/blob/main/experiments/2026-12-02/README.md#선택-관측에서-호출이-늘어난-이유">관측 이력·명령 오류와 원자료 ↗</a></p>
     </details>
@@ -63,7 +63,7 @@
       <p>선택 관측에서 모델은 컵 중앙만 요청했다. 시뮬레이션 3.25초에 얻은 4 × 4픽셀은 같은 시각 전체 열화상의 중앙 16픽셀과 모두 일치했다. 5번째 판단에는 이 이미지와 중앙값 34.65 °C가 관측 이력으로 다시 들어갔다. 모델은 그리퍼 간격 10.414 mm를 명령했다. 이미지와 숫자가 각각 판단에 얼마나 기여했는지는 이 실행만으로 구분할 수 없다. <a href="https://github.com/jhyeong687/so101-sensing-cost/blob/main/experiments/2026-12-02/data/agents/thermal_window/call-005-thermal-crop.json">5번째 호출 입력·응답 대조 기록 ↗</a></p>
     </details>
     <h3>로봇 시간과 사람이 기다린 시간</h3>
-    <figure class="result-plate"><a href="figures/decision-clocks.svg?v=labels-2"><img src="figures/decision-clocks.svg?v=labels-2" loading="lazy" alt="네 과제에서 모델 응답을 기다린 시간은 분, 물체가 움직인 시뮬레이션 시간은 초 단위로 표시한 그래프"></a><figcaption>얇은 캔을 옮긴 선택 관측 실행은 시뮬레이션에서 11.1초 걸렸다. 모델 응답 대기를 합하면 99.8분이었다. 실제 물체는 그동안에도 식거나 미끄러질 수 있다. <a href="https://github.com/jhyeong687/so101-sensing-cost/blob/main/experiments/2026-12-02/presentation/comparison.csv">시간 원장 ↗</a></figcaption></figure>
+    <figure class="result-plate"><a href="figures/decision-clocks.svg?v=labels-2"><img src="figures/decision-clocks.svg?v=labels-2" loading="lazy" alt="네 과제에서 모델 응답을 기다린 시간은 분, 물체가 움직인 시뮬레이션 시간은 초 단위로 표시한 그래프" width="5076" height="1598"></a><figcaption>얇은 캔을 옮긴 선택 관측 실행은 시뮬레이션에서 11.1초 걸렸다. 모델 응답 대기를 합하면 99.8분이었다. 실제 물체는 그동안에도 식거나 미끄러질 수 있다. <a href="https://github.com/jhyeong687/so101-sensing-cost/blob/main/experiments/2026-12-02/presentation/comparison.csv">시간 원장 ↗</a></figcaption></figure>
     <details class="wait-disclosure"><summary>호출별 응답 대기와 토큰</summary>
     <label>과제와 실행 <select id="wait-case" aria-label="응답 대기를 볼 실행"></select></label>
     <div class="paper-table"><table><caption>공개 집계 시각에 저장한 원장 · 대기는 호출별 실제 경과 타이머</caption><thead><tr><th>호출</th><th>스킬 · 상태</th><th>응답 대기</th><th>MuJoCo 전 → 후</th><th>입력 / 출력 토큰</th></tr></thead><tbody id="wait-rows"></tbody></table></div>
@@ -75,11 +75,11 @@
   <section class="paper-section" id="interpretation" aria-labelledby="limits-title">
     <h2 id="limits-title">열을 본 순간과 실제로 닿은 순간</h2>
     <p>시험지 지시는 “12초 안에 34 °C에 도달한 적이 있으면 담갔다 꺼내 줘”였다. 두 실행 모두 그 지시를 충족했다. 같은 장면에서도 “34 °C 이상인 동안 담가 줘”라는 지시로 바꾸면 첫 침지 시점의 판정은 달라진다.</p>
-    <figure class="result-plate"><a href="figures/thermal-decision.svg?v=aligned-3" aria-label="시험지 실행에서 실제 전송한 열화상과 양 조건의 첫 침지 시각 · 그림 확대"><img src="figures/thermal-decision.svg?v=aligned-3" alt="시험지 실행에서 실제 전송한 열화상과 양 조건의 첫 침지 시각" loading="lazy"></a><figcaption>3.25초의 컵 중앙은 34.65 °C였다. 시뮬레이션에서 시험지가 처음 젖은 시점은 전체 센서 8.16초, 선택 관측 13.78초였다. 두 경우 모두 이때의 용액 표면은 26.0 °C였다. <a href="https://github.com/jhyeong687/so101-sensing-cost/blob/main/experiments/2026-12-02/data/agents/thermal_window/endpoint-checks">원자료 ↗</a></figcaption></figure><p><a href="?film=study/thermal_window/2026130200-C&amp;clock=episode#films">시험지 실행의 판단과 동작 보기 ↗</a></p>
+    <figure class="result-plate"><a href="figures/thermal-decision.svg?v=aligned-3" aria-label="시험지 실행에서 실제 전송한 열화상과 양 조건의 첫 침지 시각 · 그림 확대"><img src="figures/thermal-decision.svg?v=aligned-3" alt="시험지 실행에서 실제 전송한 열화상과 양 조건의 첫 침지 시각" loading="lazy" width="5076" height="1764"></a><figcaption>3.25초의 컵 중앙은 34.65 °C였다. 시뮬레이션에서 시험지가 처음 젖은 시점은 전체 센서 8.16초, 선택 관측 13.78초였다. 두 경우 모두 이때의 용액 표면은 26.0 °C였다. <a href="https://github.com/jhyeong687/so101-sensing-cost/blob/main/experiments/2026-12-02/data/agents/thermal_window/endpoint-checks">원자료 ↗</a></figcaption></figure><p><a href="?film=study/thermal_window/2026130200-C&amp;clock=episode#films">시험지 실행의 판단과 동작 보기 ↗</a></p>
     <h3 id="can-forces">얇은 캔은 양손 어디에 닿았을까?</h3>
-    <figure class="result-plate"><a href="figures/bilateral-grasp.svg?v=labels-2" aria-label="얇은 캔 이송 중 손끝의 법선력 시계열과 8.45초의 양쪽 패드 분포 · 그림 확대"><img src="figures/bilateral-grasp.svg?v=labels-2" alt="얇은 캔 이송 중 손끝의 법선력 시계열과 8.45초의 양쪽 패드 분포" loading="lazy"></a><figcaption>선택 관측 실행을 물리적으로 재현했다. 왼쪽 곡선은 양손의 100 Hz 법선 압축력이다. 오른쪽 두 지도는 8.45초의 패드를 같은 방향으로 펼쳐 보여 준다. 각 원의 면적은 해당 지점의 하중에 비례한다. <a href="../media/astra/study/can_transfer/2026130400-C/sensors.npz">원자료 ↗</a></figcaption></figure><p><a href="?film=study/can_transfer/2026130400-C&amp;clock=episode#films">센서·카메라 동기화 실행 보기 ↗</a></p>
+    <figure class="result-plate"><a href="figures/bilateral-grasp.svg?v=labels-2" aria-label="얇은 캔 이송 중 손끝의 법선력 시계열과 8.45초의 양쪽 패드 분포 · 그림 확대"><img src="figures/bilateral-grasp.svg?v=labels-2" alt="얇은 캔 이송 중 손끝의 법선력 시계열과 8.45초의 양쪽 패드 분포" loading="lazy" width="5076" height="1872"></a><figcaption>선택 관측 실행을 물리적으로 재현했다. 왼쪽 곡선은 양손의 100 Hz 법선 압축력이다. 오른쪽 두 지도는 8.45초의 패드를 같은 방향으로 펼쳐 보여 준다. 각 원의 면적은 해당 지점의 하중에 비례한다. <a href="../media/astra/study/can_transfer/2026130400-C/sensors.npz">원자료 ↗</a></figcaption></figure><p><a href="?film=study/can_transfer/2026130400-C&amp;clock=episode#films">센서·카메라 동기화 실행 보기 ↗</a></p>
     <h3 id="sound">캔을 옮기는 동안 무슨 소리가 났을까?</h3>
-    <figure class="result-plate"><a class="sound-plot" href="figures/sound-contact.svg?v=labels-2" aria-label="음향·촉각 그래프 확대"><img src="figures/sound-contact.svg?v=labels-2" loading="lazy" alt="같은 캔 이송의 합성 음향 파형, 0~8 kHz 주파수 분포와 양손 압축력. 8.45초가 점선으로 표시되어 있다."><svg id="sound-playhead" aria-hidden="true"></svg></a><figcaption>위부터 음량의 순간 변화, 주파수별 크기, 양손의 힘이다. 밝은 실선은 음원의 현재 위치다. 고정 점선은 양손 접촉이 가장 강했던 8.45초다. 가로축은 모두 시뮬레이션 시간이다. 영상에 실린 합성음에는 모터와 접촉 성분이 함께 들어간다. 소리만으로 캔의 변형을 판정할 수 없다. <a href="../media/astra/study/can_transfer/2026130400-C/episode.mp4">동기화 영상 ↗</a></figcaption></figure>
+    <figure class="result-plate"><a class="sound-plot" href="figures/sound-contact.svg?v=labels-2" aria-label="음향·촉각 그래프 확대"><img src="figures/sound-contact.svg?v=labels-2" loading="lazy" alt="같은 캔 이송의 합성 음향 파형, 0~8 kHz 주파수 분포와 양손 압축력. 8.45초가 점선으로 표시되어 있다." width="5076" height="2520"><svg id="sound-playhead" aria-hidden="true"></svg></a><figcaption>위부터 음량의 순간 변화, 주파수별 크기, 양손의 힘이다. 밝은 실선은 음원의 현재 위치다. 고정 점선은 양손 접촉이 가장 강했던 8.45초다. 가로축은 모두 시뮬레이션 시간이다. 영상에 실린 합성음에는 모터와 접촉 성분이 함께 들어간다. 소리만으로 캔의 변형을 판정할 수 없다. <a href="../media/astra/study/can_transfer/2026130400-C/episode.mp4">동기화 영상 ↗</a></figcaption></figure>
     <div class="audio-study"><div class="sound-head"><strong>실행 음원 듣기</strong><span>MuJoCo <output id="recorded-sim-time">0.25 s</output></span></div>
     <audio id="recorded-sound" data-start="0.25" controls preload="metadata" aria-label="얇은 캔 선택 관측 실행의 48 kHz 합성음" src="data/can-selective.m4a"></audio>
     <div class="sound-buttons"><button type="button" data-sound-time="0.25">처음부터</button><button type="button" data-sound-time="3.13">첫 양손 하중 · 3.13초</button><button type="button" data-sound-time="8.45" id="listen-peak">최대 접촉 · 8.45초</button></div>
@@ -116,6 +116,7 @@
 
   <section class="paper-section" id="methods" aria-labelledby="methods-title">
     <h2 id="methods-title">방법</h2>
+    <p>센서 입력을 묶는 단계부터 로봇 실행과 다음 호출까지, 얇은 캔이 움직이는 실제 기록과 함께 볼 수 있다. <a href="../#decision-pipeline">Sensor Skillbook 파이프라인</a></p>
     <p class="paper-goal">“따뜻한 통 하나만 트레이 안에 똑바로 세워 줘.”</p>
     <div class="paper-columns">
       <div><h3>장면과 성공 판정</h3><p>후속 이송 실험에서는 온도 표시 패치 유무와 통 간격을 교차한다. 이번 파일럿의 두 이송 장면에는 표시가 있었고 통 사이 간격이 넓었다. 모델은 픽셀, 점별 접촉력과 로봇 자세를 받는다. 독립 평가기는 0.5초 동안 따뜻한 통의 트레이 내 배치, 바닥 지지, 기립 안정성, 그리퍼 분리와 다른 통의 위치를 확인한다.</p></div>
@@ -151,7 +152,7 @@
       <article><h3>언제 볼까?</h3><p>가열 시작 시각·지속 시간·컵 위치를 바꾼 새 장면에서 주기 전송, 모델이 고른 시점, 현장 임계치 감시를 비교한다. 로컬에서 읽은 프레임과 모델에 보낸 프레임을 각각 센다. 뜨거워진 이력을 알아야 하는 지시와 뜨거울 때 행동해야 하는 지시에 별도의 성공 기준을 둔다.</p></article>
       <article><h3>무엇을 기억할까?</h3><p>선택 관측의 71회 중 58회에는 과거 원본이 다시 들어갔다. 그중 38회는 이후에 찍은 원본 없이 이전 관측만 담았다. 물체가 그대로 있는 장면과 자리가 바뀐 장면을 짝지어, 마지막 원본·시각이 붙은 요약·변화가 생기면 폐기하는 사실 기억을 비교한다.</p></article>
     </div>
-    <figure class="result-plate" id="history"><a href="figures/history-payload.svg?v=labels-2"><img src="figures/history-payload.svg?v=labels-2" loading="lazy" alt="이전 이미지를 저장하는 세 방식에 따른 첨부 수. 선택 관측은 117장, 94장, 23장이다."></a><figcaption>같은 112개 요청을 다시 구성했다. 위에서부터 전체 이력, 채널별 마지막 원본, 과거 원본 제외 순이다. 두 그래프의 가로축 범위는 다르다. 이력 정책을 바꾼 모델 호출은 하지 않았으므로 여기서 확인한 값은 이미지 첨부 수다. <a href="https://github.com/jhyeong687/so101-sensing-cost/blob/main/experiments/2026-12-02/data/four-pair-memory-replay.csv">336개 구성 기록 ↗</a></figcaption></figure>
+    <figure class="result-plate" id="history"><a href="figures/history-payload.svg?v=labels-2"><img src="figures/history-payload.svg?v=labels-2" loading="lazy" alt="이전 이미지를 저장하는 세 방식에 따른 첨부 수. 선택 관측은 117장, 94장, 23장이다." width="5076" height="1512"></a><figcaption>같은 112개 요청을 다시 구성했다. 위에서부터 전체 이력, 채널별 마지막 원본, 과거 원본 제외 순이다. 두 그래프의 가로축 범위는 다르다. 이력 정책을 바꾼 모델 호출은 하지 않았으므로 여기서 확인한 값은 이미지 첨부 수다. <a href="https://github.com/jhyeong687/so101-sensing-cost/blob/main/experiments/2026-12-02/data/four-pair-memory-replay.csv">336개 구성 기록 ↗</a></figcaption></figure>
     <p><strong>비교 기준.</strong> 이번에는 더 큰 실험을 계획한 뒤 두 실행 종료 시점에 과제별 첫 쌍으로 공개 범위를 줄였다. 다음 실험은 허용할 성공률 차이와 필요한 장면 수를 결과를 보기 전에 결정한다. 새 장면에서 실행 순서를 균형 있게 배정하고, 짝지은 성공률 차이와 합산 비용 비율에 구간 추정치를 붙인다. 실패·재시도와 사용 기록 누락을 모두 남긴다.</p>
   </section>
   <section class="paper-section" id="sim-to-real">
@@ -166,7 +167,7 @@
   <section class="paper-section" id="data" aria-labelledby="data-title">
     <h2 id="data-title">데이터와 재현</h2>
     <ul class="paper-links">
-      <li><a href="manuscript.pdf">영문 파일럿 연구보고서 PDF ↓</a> · <a href="manuscript-source.zip">편집용 LaTeX ZIP ↓</a> · <a href="https://github.com/jhyeong687/so101-sensing-cost/tree/main/paper">논문·그림 생성 소스 ↗</a></li>
+      <li><a href="Selective%20Sensing%20and%20the%20Cost%20of%20Completing%20a%20Robot%20Task.pdf" download="Selective Sensing and the Cost of Completing a Robot Task.pdf">영문 파일럿 연구보고서 PDF ↓</a> · <a href="manuscript-source.zip">편집용 LaTeX ZIP ↓</a> · <a href="https://github.com/jhyeong687/so101-sensing-cost/tree/main/paper">논문·그림 생성 소스 ↗</a></li>
       <li><a href="https://github.com/jhyeong687/so101-sensing-cost/blob/main/protocol/DECISION-WAIT.ko.md">대기 규칙과 시드 배정 ↗</a></li>
       <li><a href="https://github.com/jhyeong687/so101-sensing-cost/blob/main/tools/run_astra_study.py">폐루프 실행기 ↗</a></li>
       <li><a href="https://github.com/jhyeong687/so101-sensing-cost/blob/main/tools/summarize_astra_study.py">사용량과 비용 집계 코드 ↗</a></li>
