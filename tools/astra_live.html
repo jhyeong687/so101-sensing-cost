@@ -20,15 +20,15 @@ thead{color:#c6d7c1;background:#19201a}th,td{text-align:left;border-bottom:1px s
 <main>
 <h1>Astra 실험 모니터</h1><p class="subtitle">SO-ARM101 · MuJoCo</p><h2>과제별 실험 상태</h2>
 <p id="study-progress" class="space" role="status"></p>
-<div class="well"><table aria-label="과제별 전체 센서와 선택 관측 상태"><thead><tr><th scope="col">과제</th><th scope="col">A · 전체 센서</th><th scope="col">C · 선택 관측</th></tr></thead><tbody id="arm-states"></tbody></table></div>
-<p class="sub">A는 매 판단에 8개 센서 채널을 받고, C는 Astra가 관측 스킬을 고릅니다.</p>
+<div class="well"><table aria-label="과제와 관측 조건별 실행 상태"><thead><tr><th scope="col">과제</th><th scope="col">A · 전체 센서</th><th scope="col">C · 선택 관측</th><th scope="col" id="arm-e" hidden>E · 동작 직후 관측</th></tr></thead><tbody id="arm-states"></tbody></table></div>
+<p class="sub">A는 매 판단에 8개 채널을 받고, C는 센서를 읽을 때 관측 명령을 하나 쓴다. <span id="explain-e" hidden>E는 이동이나 파지를 지시할 때 동작 직후에 읽을 센서도 함께 고른다.</span></p>
 <label for="run">자세히 볼 과제 </label><select id="run" style="font:inherit;padding:5px"></select>
 <p class="status" id="status" role="status">실험에 연결 중</p>
 <h2 id="case">현재 에피소드</h2>
 <div class="metrics">
 <div class="metric"><small>현재 조건 · 누적 입력</small><b id="input">—</b><small id="cache"></small></div>
 <div class="metric"><small>현재 조건 · 누적 출력</small><b id="output">—</b><small id="reason"></small></div>
-<div class="metric"><small>이 과제의 A + C · 입력·출력 합계</small><b id="total">—</b><small id="call-count"></small></div>
+<div class="metric"><small>이 과제의 모든 조건 · 입력·출력 합계</small><b id="total">—</b><small id="call-count"></small></div>
 <div class="metric"><small>현재 조건 · API 단가 환산액</small><b id="cost">—</b><small id="cost-note">Standard 공개 단가</small></div>
 </div>
 <p class="scope">토큰은 각 호출의 사용 기록이 도착하면 합산합니다. 응답을 기다리는 동안의 사용량은 미집계 상태입니다.</p>
@@ -53,7 +53,7 @@ thead{color:#c6d7c1;background:#19201a}th,td{text-align:left;border-bottom:1px s
 <script>
 const get=id=>document.getElementById(id), num=v=>Number.isFinite(v)?v.toLocaleString("ko-KR"):"—";
 const span=v=>Number.isFinite(v)?v.toFixed(2)+" s":"—";
-const labels={A:"전체 센서",B:"고정 센서",C:"단계별 선택",D:"선택과 기억"};
+const labels={A:"전체 센서",B:"고정 센서",C:"단계별 선택",D:"선택과 기억",E:"동작 직후 관측"};
 const taskNames={warm_transfer:"단단한 통 이송",can_transfer:"얇은 캔 이송",thermal_window:"순간 가열 시험지",dropper:"스포이드 한 방울"};
 let selectedRun=sessionStorage.getItem("selected-run")||"";
 get("run").addEventListener("change",e=>{selectedRun=e.target.value;sessionStorage.setItem("selected-run",selectedRun);});
@@ -124,9 +124,12 @@ async function refresh(){
    chooser.replaceChildren(new Option("최근 요청한 과제 자동 표시",""),...s.runs.map(r=>new Option("",r.name)));
    chooser.dataset.names=names;
   }
-  const states=s.runs.map(r=>[taskNames[r.task]||r.task,armState(r.conditions.A,r.running),armState(r.conditions.C,r.running)]);
+  const showE=s.runs.some(r=>r.conditions.E);
+  get("arm-e").hidden=get("explain-e").hidden=!showE;
+  const arms=showE?["A","C","E"]:["A","C"];
+  const states=s.runs.map(r=>[taskNames[r.task]||r.task,...arms.map(k=>armState(r.conditions[k],r.running))]);
   for(let i=0;i<states.length;i++){
-   const [label,a,c]=states[i], option=chooser.options[i+1], display=label+" · A "+a+" / C "+c;
+   const [label,...statuses]=states[i], option=chooser.options[i+1], display=label+" · "+arms.map((k,j)=>k+" "+statuses[j]).join(" / ");
    if(option.text!==display)option.text=display;
   }
   rows("arm-states",states);

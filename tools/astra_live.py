@@ -13,7 +13,7 @@ from study_scope import active_plan
 from summarize_astra_study import per_call
 
 FIELDS = ("input_tokens", "cached_input_tokens", "cache_write_input_tokens", "output_tokens", "reasoning_output_tokens")
-CASE = re.compile(r"[0-9]+-[ABCD]")
+CASE = re.compile(r"[0-9]+-[ABCDE]")
 FRAME = re.compile(r"[0-9]+-(rgb_left|rgb_right|wrist_rgb|depth|thermal(?:-crop)?|audio)\.png")
 
 

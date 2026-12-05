@@ -168,13 +168,10 @@ def main():
                 agent = DirectAstra(root / "contract", "can_transfer", "A", key, budget, case.name)
                 simulate(EpisodeKey(2026155000, "labelled", "open", "can"), "A", case, agent, 2, 5,
                          "native_attachments", "event", "last_seen", False, True)
-                turns = [json.loads(line) for line in (case / "turns.jsonl").read_text().splitlines()]
-                passed = bool(turns) and all(t.get("action") and t.get("request_id") and t.get("rate_card_usd")
-                                             and "error" not in t["result"] and "failure" not in t for t in turns)
-                write_json(root / "check.json", {"purpose": "development_only", "passed": passed,
-                           "decisions": len(turns), "model": MODEL, "condition": "A",
-                           "held_out_episodes": 0})
-                return 0 if passed else 2
+                from check_astra_calibration import calibration
+                report = calibration(case, "direct_responses")
+                write_json(root / "check.json", {**report, "condition": "A"})
+                return 0 if report["passed"] else 2
             finally:
                 budget.db.close()
     status = run(rows, RUN, args.remaining_credit_usd, args.episodes, args.workers)

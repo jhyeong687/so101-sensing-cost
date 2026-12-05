@@ -1,0 +1,88 @@
+{
+  "purpose": "development_only",
+  "model": "gpt-6.2-astra",
+  "backend": "chatgpt_subscription_codex_cli",
+  "held_out_episodes": 0,
+  "decisions": 2,
+  "calls": [
+    {
+      "index": 1,
+      "skill": "move",
+      "action": {
+        "skill": "move",
+        "xyz_m": [
+          0.188,
+          0.041,
+          0.088
+        ],
+        "tilt_deg": 0,
+        "roll_deg": -87.2
+      },
+      "sensor_channels": [
+        "rgb_left",
+        "rgb_right",
+        "wrist_rgb",
+        "depth",
+        "touch_left",
+        "touch_right",
+        "thermal",
+        "audio"
+      ],
+      "wall_s": 22.32337404205464,
+      "input_tokens": 11422,
+      "output_tokens": 474,
+      "usage_receipt_verified": true,
+      "simulation_before_s": 0.25,
+      "simulation_after_s": 0.25,
+      "execution_error": "IK target outside tolerance: [-56.6 -15.6 -19.5] mm. Same XYZ/roll is reachable at tilt_deg=-20. Arm stationary.",
+      "motion": null
+    },
+    {
+      "index": 2,
+      "skill": "move",
+      "action": {
+        "skill": "move",
+        "xyz_m": [
+          0.188,
+          0.041,
+          0.088
+        ],
+        "tilt_deg": -20,
+        "roll_deg": -87.2
+      },
+      "sensor_channels": [
+        "rgb_left",
+        "rgb_right",
+        "wrist_rgb",
+        "depth",
+        "touch_left",
+        "touch_right",
+        "thermal",
+        "audio"
+      ],
+      "wall_s": 15.88531554210931,
+      "input_tokens": 11634,
+      "output_tokens": 327,
+      "usage_receipt_verified": true,
+      "simulation_before_s": 0.25,
+      "simulation_after_s": 1.004,
+      "execution_error": null,
+      "motion": {
+        "before_xyz_m": [
+          0.23366,
+          -0.00016,
+          0.11619
+        ],
+        "after_xyz_m": [
+          0.18719,
+          0.04075,
+          0.0868
+        ],
+        "before_gap_mm": 62.41,
+        "after_gap_mm": 62.41,
+        "toward_command": true
+      }
+    }
+  ],
+  "passed": true
+}

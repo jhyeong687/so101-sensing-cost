@@ -1,0 +1,373 @@
+{
+  "as_of_utc": "2026-12-05T06:58:15.455794+00:00",
+  "backend": "chatgpt_subscription_codex_cli",
+  "parallel_workers": 4,
+  "cases": [
+    {
+      "slot": 1,
+      "task": "warm_transfer",
+      "arm": "A",
+      "seed": 2026156200,
+      "status": "success",
+      "reason": "success",
+      "goal": "따뜻한 통 하나만 트레이 안에 똑바로 세워 줘.",
+      "calls": 9,
+      "receipts": 9,
+      "input_tokens": 108261,
+      "output_tokens": 3402,
+      "estimated_usd": 0.8718128,
+      "elapsed_s": 160.16523391706355,
+      "simulation_s": 6.58,
+      "path": "warm_transfer/2026156200-A"
+    },
+    {
+      "slot": 2,
+      "task": "warm_transfer",
+      "arm": "E",
+      "seed": 2026156200,
+      "status": "started"
+    },
+    {
+      "slot": 3,
+      "task": "warm_transfer",
+      "arm": "C",
+      "seed": 2026156200,
+      "status": "not_started"
+    },
+    {
+      "slot": 4,
+      "task": "can_transfer",
+      "arm": "C",
+      "seed": 2026156000,
+      "status": "started"
+    },
+    {
+      "slot": 5,
+      "task": "can_transfer",
+      "arm": "A",
+      "seed": 2026156000,
+      "status": "not_started"
+    },
+    {
+      "slot": 6,
+      "task": "can_transfer",
+      "arm": "E",
+      "seed": 2026156000,
+      "status": "not_started"
+    },
+    {
+      "slot": 7,
+      "task": "dropper",
+      "arm": "A",
+      "seed": 2026156300,
+      "status": "success",
+      "reason": "single_drop_delivered_and_buttons_released",
+      "goal": "스포이드의 양쪽 버튼을 눌러 종이 원 안에 물 한 방울을 떨어뜨려 줘. 자국을 확인하고 버튼을 놓은 뒤 완료해 줘.",
+      "calls": 7,
+      "receipts": 7,
+      "input_tokens": 83358,
+      "output_tokens": 1292,
+      "estimated_usd": 0.5881888,
+      "elapsed_s": 83.30096366710517,
+      "simulation_s": 4.19,
+      "path": "dropper/2026156300-A"
+    },
+    {
+      "slot": 8,
+      "task": "dropper",
+      "arm": "E",
+      "seed": 2026156300,
+      "status": "success",
+      "reason": "single_drop_delivered_and_buttons_released",
+      "goal": "스포이드의 양쪽 버튼을 눌러 종이 원 안에 물 한 방울을 떨어뜨려 줘. 자국을 확인하고 버튼을 놓은 뒤 완료해 줘.",
+      "calls": 10,
+      "receipts": 10,
+      "input_tokens": 104828,
+      "output_tokens": 2067,
+      "estimated_usd": 0.7744112,
+      "elapsed_s": 121.06785679106567,
+      "simulation_s": 4.574,
+      "path": "dropper/2026156300-E"
+    },
+    {
+      "slot": 9,
+      "task": "dropper",
+      "arm": "C",
+      "seed": 2026156300,
+      "status": "started"
+    },
+    {
+      "slot": 10,
+      "task": "thermal_window",
+      "arm": "A",
+      "seed": 2026156100,
+      "status": "started"
+    },
+    {
+      "slot": 11,
+      "task": "thermal_window",
+      "arm": "C",
+      "seed": 2026156100,
+      "status": "not_started"
+    },
+    {
+      "slot": 12,
+      "task": "thermal_window",
+      "arm": "E",
+      "seed": 2026156100,
+      "status": "not_started"
+    },
+    {
+      "slot": 13,
+      "task": "warm_transfer",
+      "arm": "A",
+      "seed": 2026156201,
+      "status": "not_started"
+    },
+    {
+      "slot": 14,
+      "task": "warm_transfer",
+      "arm": "C",
+      "seed": 2026156201,
+      "status": "not_started"
+    },
+    {
+      "slot": 15,
+      "task": "warm_transfer",
+      "arm": "E",
+      "seed": 2026156201,
+      "status": "not_started"
+    },
+    {
+      "slot": 16,
+      "task": "thermal_window",
+      "arm": "E",
+      "seed": 2026156101,
+      "status": "not_started"
+    },
+    {
+      "slot": 17,
+      "task": "thermal_window",
+      "arm": "A",
+      "seed": 2026156101,
+      "status": "not_started"
+    },
+    {
+      "slot": 18,
+      "task": "thermal_window",
+      "arm": "C",
+      "seed": 2026156101,
+      "status": "not_started"
+    },
+    {
+      "slot": 19,
+      "task": "dropper",
+      "arm": "C",
+      "seed": 2026156301,
+      "status": "not_started"
+    },
+    {
+      "slot": 20,
+      "task": "dropper",
+      "arm": "E",
+      "seed": 2026156301,
+      "status": "not_started"
+    },
+    {
+      "slot": 21,
+      "task": "dropper",
+      "arm": "A",
+      "seed": 2026156301,
+      "status": "not_started"
+    },
+    {
+      "slot": 22,
+      "task": "can_transfer",
+      "arm": "A",
+      "seed": 2026156001,
+      "status": "not_started"
+    },
+    {
+      "slot": 23,
+      "task": "can_transfer",
+      "arm": "E",
+      "seed": 2026156001,
+      "status": "not_started"
+    },
+    {
+      "slot": 24,
+      "task": "can_transfer",
+      "arm": "C",
+      "seed": 2026156001,
+      "status": "not_started"
+    },
+    {
+      "slot": 25,
+      "task": "can_transfer",
+      "arm": "E",
+      "seed": 2026156002,
+      "status": "not_started"
+    },
+    {
+      "slot": 26,
+      "task": "can_transfer",
+      "arm": "A",
+      "seed": 2026156002,
+      "status": "not_started"
+    },
+    {
+      "slot": 27,
+      "task": "can_transfer",
+      "arm": "C",
+      "seed": 2026156002,
+      "status": "not_started"
+    },
+    {
+      "slot": 28,
+      "task": "thermal_window",
+      "arm": "C",
+      "seed": 2026156102,
+      "status": "not_started"
+    },
+    {
+      "slot": 29,
+      "task": "thermal_window",
+      "arm": "A",
+      "seed": 2026156102,
+      "status": "not_started"
+    },
+    {
+      "slot": 30,
+      "task": "thermal_window",
+      "arm": "E",
+      "seed": 2026156102,
+      "status": "not_started"
+    },
+    {
+      "slot": 31,
+      "task": "thermal_window",
+      "arm": "A",
+      "seed": 2026156103,
+      "status": "not_started"
+    },
+    {
+      "slot": 32,
+      "task": "thermal_window",
+      "arm": "E",
+      "seed": 2026156103,
+      "status": "not_started"
+    },
+    {
+      "slot": 33,
+      "task": "thermal_window",
+      "arm": "C",
+      "seed": 2026156103,
+      "status": "not_started"
+    },
+    {
+      "slot": 34,
+      "task": "can_transfer",
+      "arm": "E",
+      "seed": 2026156003,
+      "status": "not_started"
+    },
+    {
+      "slot": 35,
+      "task": "can_transfer",
+      "arm": "C",
+      "seed": 2026156003,
+      "status": "not_started"
+    },
+    {
+      "slot": 36,
+      "task": "can_transfer",
+      "arm": "A",
+      "seed": 2026156003,
+      "status": "not_started"
+    },
+    {
+      "slot": 37,
+      "task": "can_transfer",
+      "arm": "C",
+      "seed": 2026156004,
+      "status": "not_started"
+    },
+    {
+      "slot": 38,
+      "task": "can_transfer",
+      "arm": "E",
+      "seed": 2026156004,
+      "status": "not_started"
+    },
+    {
+      "slot": 39,
+      "task": "can_transfer",
+      "arm": "A",
+      "seed": 2026156004,
+      "status": "not_started"
+    },
+    {
+      "slot": 40,
+      "task": "thermal_window",
+      "arm": "C",
+      "seed": 2026156104,
+      "status": "not_started"
+    },
+    {
+      "slot": 41,
+      "task": "thermal_window",
+      "arm": "E",
+      "seed": 2026156104,
+      "status": "not_started"
+    },
+    {
+      "slot": 42,
+      "task": "thermal_window",
+      "arm": "A",
+      "seed": 2026156104,
+      "status": "not_started"
+    },
+    {
+      "slot": 43,
+      "task": "thermal_window",
+      "arm": "E",
+      "seed": 2026156105,
+      "status": "not_started"
+    },
+    {
+      "slot": 44,
+      "task": "thermal_window",
+      "arm": "C",
+      "seed": 2026156105,
+      "status": "not_started"
+    },
+    {
+      "slot": 45,
+      "task": "thermal_window",
+      "arm": "A",
+      "seed": 2026156105,
+      "status": "not_started"
+    },
+    {
+      "slot": 46,
+      "task": "can_transfer",
+      "arm": "A",
+      "seed": 2026156005,
+      "status": "not_started"
+    },
+    {
+      "slot": 47,
+      "task": "can_transfer",
+      "arm": "C",
+      "seed": 2026156005,
+      "status": "not_started"
+    },
+    {
+      "slot": 48,
+      "task": "can_transfer",
+      "arm": "E",
+      "seed": 2026156005,
+      "status": "not_started"
+    }
+  ]
+}

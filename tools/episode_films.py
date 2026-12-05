@@ -179,7 +179,7 @@ def annotate_requests(case, record):
 
 
 def export(case, cohort, media_root=None):
-    direct = cohort == "direct"
+    motion_only = cohort in {"direct", "subscription-feedback"}
     outcome = json.loads((case / "result.json").read_text())
     task = replay_settings(case, outcome)["task"]
     dest = (media_root if media_root is not None else MEDIA/cohort) / task / case.name
@@ -189,7 +189,7 @@ def export(case, cohort, media_root=None):
         if sources!=old["source_sha256"]:
             raise ValueError(f"Source changed after export: {case.name}")
         if old.get("film_version") == 2:
-            if direct and not all((dest / name).is_file() and digest(dest / name) == checksum
+            if motion_only and not all((dest / name).is_file() and digest(dest / name) == checksum
                                   for name, checksum in old["media_sha256"].items()):
                 raise ValueError(f"Review damaged media before exporting again: {dest}")
             return
@@ -200,9 +200,9 @@ def export(case, cohort, media_root=None):
         with ExitStack() as stack:
             movie=EpisodeFilm(stage,stack,task,case.name)
             report=check(case,movie)
-            info=movie.finish(report, keep_audio=direct)
+            info=movie.finish(report, keep_audio=motion_only)
         annotate_requests(case, info)
-        if not direct:
+        if not motion_only:
             encode_wallclock(stage/"episode.mp4",stage/"elapsed.mp4",info,info["real_clock"])
         with np.load(stage/"sensors.npz") as raw:
             xyz = raw["force_xyz_N"]
@@ -215,7 +215,7 @@ def export(case, cohort, media_root=None):
             (stage/"forces.json").write_text(json.dumps(dict(hz=100,positions_mm=(POINTS_M*1000).tolist(),
                                                         rows=rows),separators=(",",":"),allow_nan=False))
         names = ["episode.mp4", "forces.json", "sensors.npz", "poster.webp"]
-        if not direct:
+        if not motion_only:
             names.append("elapsed.mp4")
         elif info["synthetic_audio"]:
             names.append("audio.wav")
@@ -232,14 +232,16 @@ def export(case, cohort, media_root=None):
 
 def export_registered(root, dest):
     manifest = json.loads((root / "manifest.json").read_text())
-    if manifest.get("backend") != "direct_responses":
-        raise ValueError("Expected a registered direct Responses API run")
+    cohorts = {"direct_responses": "direct", "chatgpt_subscription_codex_cli": "subscription-feedback"}
+    cohort = cohorts.get(manifest.get("backend"))
+    if cohort is None or not all("slot" in row for row in manifest["plan"]):
+        raise ValueError("Expected a registered experiment with numbered slots")
     catalog = []
     for row in manifest["plan"]:
         case = root / row["task"] / f"{row['seed']}-{row['arm']}"
         if not (case / "result.json").is_file():
             continue
-        export(case, "direct", dest)
+        export(case, cohort, dest)
         relative = Path(row["task"]) / case.name
         record = json.loads((dest / relative / "record.json").read_text())
         catalog.append(dict(slot=int(row["slot"]), task=row["task"], case=case.name,
@@ -253,7 +255,7 @@ def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("--watch",action="store_true")
     p.add_argument("--include-legacy",action="store_true")
-    p.add_argument("--registered-run", type=Path, help="Export completed direct-API episodes")
+    p.add_argument("--registered-run", type=Path, help="Export completed registered subscription or direct-API episodes")
     p.add_argument("--output", type=Path, help="Registered films directory (default: RUN/films)")
     args=p.parse_args()
     if args.registered_run:

@@ -421,6 +421,8 @@ def main():
     parser.add_argument("--max-new-episodes", type=int, help="Yield the run lock after this many new terminal episodes; resume preserves the assigned order")
     parser.add_argument("--register-only", action="store_true", help="Write and verify the run manifest, instructions, and schema without sending a model request")
     parser.add_argument("--plan-only", action="store_true", help="Print the fixed schedule without using ChatGPT")
+    parser.add_argument("--registered-feedback-study", action="store_true",
+                        help="Use the task's exact scenes and arm order from the registered 48-slot feedback study")
     args = parser.parse_args()
     if args.call_limit is None:
         args.call_limit = 72 if args.task == "thermal_window" else 30
@@ -431,7 +433,16 @@ def main():
     strata = [tuple(args.one_stratum)] if args.one_stratum else [(v,s) for v in VISIBILITY for s in SPACING]
     if any(v not in VISIBILITY or s not in SPACING for v,s in strata):
         parser.error("Unknown scene stratum")
-    if args.task == "thermal_window":
+    if args.registered_feedback_study:
+        from run_registered_astra import episode_key, registration
+        if (args.condition != "ACE" or args.one_stratum or args.engineering or args.history_turns != 5
+                or args.image_mode != "native_attachments" or args.history_media != "last_seen"
+                or not args.sparse_touch or args.heat_timing != "event" or args.decision_timeout
+                or args.select_heat_detail != (args.task == "thermal_window")
+                or args.call_limit != (72 if args.task == "thermal_window" else 30)):
+            parser.error("Use the registered A/C/E observation, timing and call-limit settings")
+        plan = [(episode_key(r), r["arm"]) for r in registration() if r["task"] == args.task]
+    elif args.task == "thermal_window":
         if args.one_stratum:
             parser.error("--one-stratum selects warm-transfer geometry only")
         strata = [(profile,) for profile in PULSE_PROFILES]
