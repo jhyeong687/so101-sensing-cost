@@ -1,0 +1,194 @@
+{
+  "type": "decoder-only local round trip",
+  "external_calls": 0,
+  "purpose": "Decision sequence only; no new physics rollouts or provider invoices",
+  "slots": 12,
+  "responses": 20,
+  "finished": 12,
+  "sequence_accuracy": 0.8333333333333334,
+  "off_recorded_branch": 0,
+  "by_arm": {
+    "current": {
+      "complete": 6,
+      "correct": 6
+    },
+    "stale": {
+      "complete": 6,
+      "correct": 4
+    }
+  },
+  "complete_pairs": 6,
+  "paired": [
+    {
+      "case": "s01",
+      "current": true,
+      "stale": true,
+      "current_minus_stale": 0
+    },
+    {
+      "case": "s02",
+      "current": true,
+      "stale": false,
+      "current_minus_stale": 1
+    },
+    {
+      "case": "s03",
+      "current": true,
+      "stale": false,
+      "current_minus_stale": 1
+    },
+    {
+      "case": "s04",
+      "current": true,
+      "stale": true,
+      "current_minus_stale": 0
+    },
+    {
+      "case": "s05",
+      "current": true,
+      "stale": true,
+      "current_minus_stale": 0
+    },
+    {
+      "case": "s06",
+      "current": true,
+      "stale": true,
+      "current_minus_stale": 0
+    }
+  ],
+  "actual_billed_usd": null,
+  "results": [
+    {
+      "slot": 1,
+      "case": "s01",
+      "arm": "current",
+      "status": "ended_at_first_release",
+      "queried_first": true,
+      "first_correct": true,
+      "queried_second": false,
+      "second_correct": null,
+      "sequence_correct": true
+    },
+    {
+      "slot": 2,
+      "case": "s01",
+      "arm": "stale",
+      "status": "ended_at_first_release",
+      "queried_first": true,
+      "first_correct": true,
+      "queried_second": false,
+      "second_correct": null,
+      "sequence_correct": true
+    },
+    {
+      "slot": 3,
+      "case": "s02",
+      "arm": "stale",
+      "status": "ended_at_second",
+      "queried_first": true,
+      "first_correct": true,
+      "queried_second": true,
+      "second_correct": false,
+      "sequence_correct": false
+    },
+    {
+      "slot": 4,
+      "case": "s02",
+      "arm": "current",
+      "status": "ended_at_second",
+      "queried_first": true,
+      "first_correct": true,
+      "queried_second": true,
+      "second_correct": true,
+      "sequence_correct": true
+    },
+    {
+      "slot": 5,
+      "case": "s03",
+      "arm": "current",
+      "status": "ended_at_second",
+      "queried_first": true,
+      "first_correct": true,
+      "queried_second": true,
+      "second_correct": true,
+      "sequence_correct": true
+    },
+    {
+      "slot": 6,
+      "case": "s03",
+      "arm": "stale",
+      "status": "ended_at_second",
+      "queried_first": true,
+      "first_correct": true,
+      "queried_second": true,
+      "second_correct": false,
+      "sequence_correct": false
+    },
+    {
+      "slot": 7,
+      "case": "s04",
+      "arm": "stale",
+      "status": "ended_at_second",
+      "queried_first": true,
+      "first_correct": true,
+      "queried_second": true,
+      "second_correct": true,
+      "sequence_correct": true
+    },
+    {
+      "slot": 8,
+      "case": "s04",
+      "arm": "current",
+      "status": "ended_at_second",
+      "queried_first": true,
+      "first_correct": true,
+      "queried_second": true,
+      "second_correct": true,
+      "sequence_correct": true
+    },
+    {
+      "slot": 9,
+      "case": "s05",
+      "arm": "current",
+      "status": "ended_at_first_release",
+      "queried_first": true,
+      "first_correct": true,
+      "queried_second": false,
+      "second_correct": null,
+      "sequence_correct": true
+    },
+    {
+      "slot": 10,
+      "case": "s05",
+      "arm": "stale",
+      "status": "ended_at_first_release",
+      "queried_first": true,
+      "first_correct": true,
+      "queried_second": false,
+      "second_correct": null,
+      "sequence_correct": true
+    },
+    {
+      "slot": 11,
+      "case": "s06",
+      "arm": "stale",
+      "status": "ended_at_second",
+      "queried_first": true,
+      "first_correct": true,
+      "queried_second": true,
+      "second_correct": true,
+      "sequence_correct": true
+    },
+    {
+      "slot": 12,
+      "case": "s06",
+      "arm": "current",
+      "status": "ended_at_second",
+      "queried_first": true,
+      "first_correct": true,
+      "queried_second": true,
+      "second_correct": true,
+      "sequence_correct": true
+    }
+  ]
+}

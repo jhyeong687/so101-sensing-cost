@@ -1,0 +1,28 @@
+{
+  "physical_layouts": 2,
+  "worlds": 6,
+  "paired_slots": 12,
+  "distinct_wire_json": 14,
+  "verified_image_appearances": 140,
+  "frame_pixels_match_original_STFT": true,
+  "unlabelled_png_metadata": true,
+  "acquisition_times_verified": true,
+  "stop_after_release_verified": true,
+  "unsupported_first_hold_flagged": true,
+  "rejected_wrong_hash_and_action": true,
+  "mock_roundtrips": 20,
+  "mock_by_arm": {
+    "current": {
+      "complete": 6,
+      "correct": 6
+    },
+    "stale": {
+      "complete": 6,
+      "correct": 4
+    }
+  },
+  "actual_model_calls": 0,
+  "actual_provider_receipts": 0,
+  "actual_model_performance": null,
+  "actual_billed_usd": null
+}
