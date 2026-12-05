@@ -3,6 +3,7 @@ import csv
 import json
 
 from analyze import HERE
+from cost_bridge import save_bridge
 
 PAPER = HERE.parent/"paper"
 WEB = HERE.parents[2]/"docs/sensing-feedback"
@@ -68,6 +69,14 @@ def report():
         f"left {sensitivity['clean_scenes']} complete triplets and a difference of {signed(clean)} USD. "
         f"Across single-scene omissions the difference ranged from {signed(low)} to {signed(high)} USD. "
         f"Pricing cache reads at the uncached rate gave {signed(uncached)} USD.")
+    bridge = save_bridge()["E-C"]
+    body.append("")
+    body.append(
+        f"A descriptive accounting check decomposes each scene's change in episode cost into the change in call "
+        f"count valued at the two arms' average price per call, and the change in mean price valued at their average count. "
+        f"Summed over the sixteen assigned scenes, the two E-minus-C components are {signed(bridge['call_count_component_usd'])} "
+        f"and {signed(bridge['mean_call_price_component_usd'])} USD, respectively. Their sum is the difference in total "
+        f"receipted costs across assignments. The decomposition does not identify a causal price for a particular sensor.")
     a = incidence["discovery"]
     b = incidence["replication"]
     body.append("")
@@ -77,6 +86,17 @@ def report():
         f"scenes this recurred on {b['lost']}/{b['bundled']} bundled commands in {b['affected_scenes']}/12 scenes. "
         "An error leaves the arm stationary. The existing history and the controller's error feedback remain available. "
         "A subsequent sensing command can acquire a new sample.")
+    sent = {(r["arm"],r["group"]):r for r in channel_use}
+    def visible(arm, skill):
+        r = sent[arm,skill]
+        return int(r["supplied"])
+    body.append("")
+    body.append(
+        f"Across C's {c['total_calls']} decisions, wrist depth appeared in {visible('C','measure_depth')} inputs, "
+        f"audio in {visible('C','listen')}, bilateral touch in {visible('C','feel_contact')} and thermal imagery "
+        f"in {visible('C','sense_heat')}. Across E's {e['total_calls']} decisions the corresponding counts were "
+        f"{visible('E','measure_depth')}, {visible('E','listen')}, {visible('E','feel_contact')} and {visible('E','sense_heat')}. "
+        "These counts include retransmission through history and may overlap across channels.")
     stats = dict(hot_trials=len(hot),hot_scenes=len({r['seed'] for r in hot}),cold_trials=len(cold),
                  hot_registered=sum(r["registered_success"]=="True" for r in hot),
                  hot_strict=sum(r["stricter_success"]=="True" for r in hot),
@@ -92,7 +112,7 @@ def report():
     public = dict(assigned=48,scenes=16,arms=arms,matched_success=triplets,latencies=report["latencies"],
                   clean_scenes=sensitivity["clean_scenes"],routing_incidents=len(report["pre_action_routing_failures"]),
                   cost_delta=delta,clean_delta=clean,missing_updates=incidence,thermal=stats,
-                  by_task=rows("by-task.csv"),channel_use=channel_use,model="gpt-6.2-astra",
+                  cost_components=bridge,by_task=rows("by-task.csv"),channel_use=channel_use,model="gpt-6.2-astra",
                   costs="Historical rate equivalents on recorded subscription usage")
     (WEB/"registered-results.json").write_text(json.dumps(public,ensure_ascii=False,indent=2,allow_nan=False)+"\n")
 

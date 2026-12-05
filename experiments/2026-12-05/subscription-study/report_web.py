@@ -24,12 +24,18 @@ def primary():
     c,e = [data["arms"][arm] for arm in "CE"]
     headings = ("조건","성공 / 배정","모델 호출","별도 센서 요청","성공 1건당 환산액")
     cells = "".join(f"<th scope='col'>{t}</th>" for t in headings)
+    channels={(r["arm"],r["group"]):int(r["supplied"]) for r in data["channel_use"]}
+    group_labels=(("look_left","왼쪽 RGB"),("look_right","오른쪽 RGB"),("look_wrist","손목 RGB"),
+                  ("measure_depth","손목 깊이"),("sense_heat","열화상"),("listen","음향"),("feel_contact","양손 촉각"))
+    coverage="".join(f"<tr><th scope='row'>{label}</th>"+"".join(f"<td>{channels[arm,key]}</td>" for arm in "ACE")+"</tr>"
+                     for key,label in group_labels)
     body = []
     for arm, label in (("A","전체 센서"),("C","별도 요청"),("E","동작 직후 요청")):
         r=data["arms"][arm]
         rate = f"${r['usd_per_success']:.3f}" if r["usd_per_success"] is not None else "산출 불가"
         body.append(f"<tr><th scope='row'>{arm} · {label}</th><td>{r['success']} / {r['episodes']}</td>"
                     f"<td>{r['total_calls']}</td><td>{r['total_standalone_sensing']}</td><td>{rate}</td></tr>")
+    bridge = data["cost_components"]
     thermal = data["thermal"]
     hist = data["latencies"]["pilot"]
     today = data["latencies"]["registered"]["all"]
@@ -40,8 +46,11 @@ def primary():
 <div class="table-viewport" tabindex="0" role="region" aria-label="공통 장면의 세 조건 비교"><table><thead><tr>{cells}</tr></thead><tbody>{''.join(body)}</tbody></table></div>
 <figure class="depth-figure"><img src="registered-comparison.png" alt="동일 장면을 연결한 조건별 호출 수와 토큰 단가 환산액. 실패는 X로 표시함." loading="lazy"><figcaption>각 선은 과제와 초기 상태가 같은 한 장면이다. 각 조건에 실패한 실행의 호출과 비용도 포함했다.</figcaption></figure>
 <p class="note">금액은 구독에서 확인한 토큰에 당시 API 단가를 적용한 값이다. 첫 동작 전에 연결이 끊긴 {data['routing_incidents']}건은 사용량을 알 수 없다. 영향을 받은 장면 세 조건을 모두 제외하면 {data['clean_scenes']}개 장면의 E−C 성공당 환산액 차이는 {data['clean_delta']:+.3f}달러다.</p>
+<p>16개 장면의 E−C 총 환산액 차이를 두 부분으로 나눴다. 호출 횟수 변화에 해당하는 금액은 {bridge['call_count_component_usd']:+.3f}달러, 한 번의 호출에 든 평균 금액 변화는 {bridge['mean_call_price_component_usd']:+.3f}달러였다. 두 값은 성공·실패를 포함한 전체 실행의 차이로 합쳐진다. <a href="{SOURCE}/subscription-study/cost-bridge.csv">장면별 계산</a></p>
 <p>가열된 시험지 {thermal['hot_scenes']}개 장면의 {thermal['hot_trials']}회 실행에서 기존 과제 성공은 {thermal['hot_registered']}회였고, 실제로 뜨거울 때 처음 담그는 조건까지 충족한 실행은 {thermal['hot_strict']}회였다. 기준 미달 장면은 {thermal['cold_dry']}/{thermal['cold_trials']}회에서 마른 상태로 끝났다.</p>
 <p>처음 네 장면에서 발견한 동작 거부를 다음 열두 장면에서도 확인했다. 이동이나 파지 뒤에 센서를 요청한 명령 {rejected['bundled']}개 가운데 {rejected['lost']}개가 거부되어 새 측정이 돌아오지 않았다. 해당 현상은 {rejected['affected_scenes']}개 장면에서 발생했다.</p>
+<details class="sensor-table"><summary>모델이 실제로 받은 일곱 입력</summary><p>새 측정이나 이력에 남은 측정이 한 번이라도 실린 호출 수다. 한 호출에 여러 채널이 들어갈 수 있다.</p>
+<div class="table-viewport"><table><thead><tr><th>센서</th><th>전체 (A)</th><th>별도 요청 (C)</th><th>동작 직후 (E)</th></tr></thead><tbody>{coverage}</tbody></table></div></details>
 <details class="sensor-table"><summary>이전 실험의 응답 대기는 왜 더 길었을까?</summary>
 <figure class="depth-figure"><img src="transport-waits.png" loading="lazy" alt="이전 파일럿과 새 실험에서 HTTP 429 기록 유무에 따른 호출별 경과 초. 검은 가로선은 중앙값."><figcaption>이전 112회 중 429가 기록된 {hist['429_marked']['calls']}회는 중앙값 {hist['429_marked']['median_s']:.1f}초, 나머지 {hist['unmarked']['calls']}회는 {hist['unmarked']['median_s']:.1f}초였다. 새 본실험 {today['calls']}회 전체의 중앙값은 {today['median_s']:.1f}초다. 모델 추론, 통신, 재연결이 포함된 클라이언트 측 시간이다.</figcaption></figure></details>
 <p class="links"><a href="{SOURCE}/subscription-study/episodes.csv">48회 원장</a><a href="{SOURCE}/subscription-study/channel-use.csv">조건별 센서 전달</a><a href="{SOURCE}/subscription-study/temperature-at-entry.csv">첫 침지 온도</a><a href="{SOURCE}/subscription-study/evidence">모델 입력·응답 원본</a></p></section>
