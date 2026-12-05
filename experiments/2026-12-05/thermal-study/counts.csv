@@ -1,0 +1,10 @@
+policy,delay_s,scenes,hot_scenes,below_threshold_scenes,hot_scenes_completed,below_threshold_correctly_dry,cold_entries,successes,legacy_successes,no_trigger,guard_vetoes,deadline_ended
+local_trigger,0.0,12,6,6,3,6,1,9,10,8,0,0
+remote_latched,0.0,12,6,6,3,6,1,9,10,8,0,0
+remote_latched,0.5,12,6,6,0,6,4,6,10,8,0,0
+remote_latched,2.0,12,6,6,0,6,4,6,10,8,0,0
+remote_latched,11.283833374967799,12,6,6,0,6,0,6,6,8,0,4
+remote_recheck,0.0,12,6,6,3,6,1,9,10,8,0,0
+remote_recheck,0.5,12,6,6,0,6,3,6,9,8,1,0
+remote_recheck,2.0,12,6,6,0,6,0,6,6,8,4,0
+remote_recheck,11.283833374967799,12,6,6,0,6,0,6,6,8,0,4

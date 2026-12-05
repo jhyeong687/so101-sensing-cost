@@ -1,0 +1,7 @@
+position,delay_s,scenes,trigger_count,true_heated,hot_success,dry_correct,cold_entries,prewet,total_success,median_stage_ready_s,median_roi_water_ray_percent,median_tip_clearance_mm,median_command_to_wet_s
+original_side,0.0,12,5,6,3,6,2,0,9,4.23,85.94,36.614,1.0
+center_hover,0.0,12,0,6,0,6,0,0,6,3.804,1.95,7.173,
+offset_low,0.0,12,5,6,0,6,0,0,6,3.872,83.98,9.349,
+original_side,0.5,12,5,6,0,6,5,0,6,4.23,85.94,36.614,0.998
+center_hover,0.5,12,0,6,0,6,0,0,6,3.804,1.95,7.173,
+offset_low,0.5,12,5,6,0,6,0,0,6,3.872,83.98,9.349,

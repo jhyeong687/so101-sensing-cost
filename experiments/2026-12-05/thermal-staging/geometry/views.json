@@ -1,0 +1,35 @@
+[
+  {
+    "position": "original_side",
+    "seed": 2026165102,
+    "t_s": 8.5,
+    "apparent_C": 37.6,
+    "model_surface_C": 38.267696421461224,
+    "camera_frame_s": 8.5,
+    "clearance_mm": 35.967,
+    "horizontal_offset_mm": 40.369,
+    "roi_visible_ray_fraction": 0.85938
+  },
+  {
+    "position": "center_hover",
+    "seed": 2026165102,
+    "t_s": 8.5,
+    "apparent_C": 23.25,
+    "model_surface_C": 38.267696421461224,
+    "camera_frame_s": 8.5,
+    "clearance_mm": 6.643,
+    "horizontal_offset_mm": 0.706,
+    "roi_visible_ray_fraction": 0.01953
+  },
+  {
+    "position": "offset_low",
+    "seed": 2026165102,
+    "t_s": 8.5,
+    "apparent_C": 37.5,
+    "model_surface_C": 38.267696421461224,
+    "camera_frame_s": 8.5,
+    "clearance_mm": 8.819,
+    "horizontal_offset_mm": 29.552,
+    "roi_visible_ray_fraction": 0.83984
+  }
+]

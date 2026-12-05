@@ -1,0 +1,190 @@
+{
+  "model_calls": 0,
+  "scene_resets": 12,
+  "matched_endpoints": [
+    {
+      "seed": 2026155000,
+      "motion": 1,
+      "physics_steps": 473,
+      "state_sha256": "e6eaa930305e6398afdaae9e48d92308b7709dc821c8d7ff7a8b592a2b2928ca",
+      "matching_channels": [
+        "rgb_left",
+        "depth"
+      ],
+      "bilateral_load_N": []
+    },
+    {
+      "seed": 2026155000,
+      "motion": 2,
+      "physics_steps": 797,
+      "state_sha256": "a7f10a9d13789c554276b6f1b19a7f9d59fe3b643332db09884c9d5a5261cdb9",
+      "matching_channels": [
+        "rgb_right",
+        "wrist_rgb"
+      ],
+      "bilateral_load_N": []
+    },
+    {
+      "seed": 2026155000,
+      "motion": 3,
+      "physics_steps": 1433,
+      "state_sha256": "1c32ab2415a58379a238121ff4a3a1cb0d5b9a5da8916e0f8ac9908955eb6259",
+      "matching_channels": [
+        "touch_left",
+        "touch_right",
+        "thermal",
+        "audio"
+      ],
+      "bilateral_load_N": [
+        1.4044000000000003,
+        1.4086
+      ]
+    },
+    {
+      "seed": 2026155000,
+      "motion": 4,
+      "physics_steps": 2093,
+      "state_sha256": "0f7a614f11a92ef09d724c59b082bc529fcb9ef274e8a43daceecdaf9db87c00",
+      "matching_channels": [],
+      "bilateral_load_N": []
+    },
+    {
+      "seed": 2026155001,
+      "motion": 1,
+      "physics_steps": 914,
+      "state_sha256": "8e412dabdef890455a759b6fd76518a372d4929dd4b8481884abf7ea6a554346",
+      "matching_channels": [
+        "rgb_left",
+        "depth"
+      ],
+      "bilateral_load_N": []
+    },
+    {
+      "seed": 2026155001,
+      "motion": 2,
+      "physics_steps": 1253,
+      "state_sha256": "12c378d5efc7185f1416c8fe5074d85d09c99a20412c2dcc656624a2b3143658",
+      "matching_channels": [
+        "rgb_right",
+        "wrist_rgb"
+      ],
+      "bilateral_load_N": []
+    },
+    {
+      "seed": 2026155001,
+      "motion": 3,
+      "physics_steps": 1889,
+      "state_sha256": "335214b48f9e46a3841d67f2f80210093ce6f26345d89c6713a5b7e954b6a1cb",
+      "matching_channels": [
+        "touch_left",
+        "touch_right",
+        "thermal",
+        "audio"
+      ],
+      "bilateral_load_N": [
+        1.3913,
+        1.3868999999999998
+      ]
+    },
+    {
+      "seed": 2026155001,
+      "motion": 4,
+      "physics_steps": 2549,
+      "state_sha256": "2842beb001ea8de1a5100a0520220e83eac96d0af2059b045a5b43f71884c91b",
+      "matching_channels": [],
+      "bilateral_load_N": []
+    },
+    {
+      "seed": 2026155002,
+      "motion": 1,
+      "physics_steps": 831,
+      "state_sha256": "35e523404970092308778fee47e10e8dcdfa485c77b9c77d635c127b70a8fac2",
+      "matching_channels": [
+        "rgb_left",
+        "depth"
+      ],
+      "bilateral_load_N": []
+    },
+    {
+      "seed": 2026155002,
+      "motion": 2,
+      "physics_steps": 1169,
+      "state_sha256": "f7221f59a14ca7d8feb768cc7a0072b1641b9196764673d9f36a7c55365376c1",
+      "matching_channels": [
+        "rgb_right",
+        "wrist_rgb"
+      ],
+      "bilateral_load_N": []
+    },
+    {
+      "seed": 2026155002,
+      "motion": 3,
+      "physics_steps": 1805,
+      "state_sha256": "5ebd066d8cdbd30bf7d3164ab297515bf7dedc5526d1af91b283c8f6a0f3ae6d",
+      "matching_channels": [
+        "touch_left",
+        "touch_right",
+        "thermal",
+        "audio"
+      ],
+      "bilateral_load_N": [
+        1.4321,
+        1.4057999999999997
+      ]
+    },
+    {
+      "seed": 2026155002,
+      "motion": 4,
+      "physics_steps": 2465,
+      "state_sha256": "be290552753e26543bac1dc777ace67ae47e6359b72edd7f099471afe794edfc",
+      "matching_channels": [],
+      "bilateral_load_N": []
+    },
+    {
+      "seed": 2026155003,
+      "motion": 1,
+      "physics_steps": 804,
+      "state_sha256": "00f61ae3e007f1d7411506034ea4b7bc69fa67e54ccea7dde76cdf50feeaa3e0",
+      "matching_channels": [
+        "rgb_left",
+        "depth"
+      ],
+      "bilateral_load_N": []
+    },
+    {
+      "seed": 2026155003,
+      "motion": 2,
+      "physics_steps": 1142,
+      "state_sha256": "f9a4253c78b9e646277ed70c431abb9300e91dd2d0a4c52ba70f13933d6b308e",
+      "matching_channels": [
+        "rgb_right",
+        "wrist_rgb"
+      ],
+      "bilateral_load_N": []
+    },
+    {
+      "seed": 2026155003,
+      "motion": 3,
+      "physics_steps": 1778,
+      "state_sha256": "75eef0c4ab687df13daf782fd31894ba49f89383faa8ea8d26f95339280b7ac1",
+      "matching_channels": [
+        "touch_left",
+        "touch_right",
+        "thermal",
+        "audio"
+      ],
+      "bilateral_load_N": [
+        1.4331000000000003,
+        1.41
+      ]
+    },
+    {
+      "seed": 2026155003,
+      "motion": 4,
+      "physics_steps": 2438,
+      "state_sha256": "262c9a14105034bc137c6aa0e5f455149983a821ce3b93fdedfcd5286ebaec3e",
+      "matching_channels": [],
+      "bilateral_load_N": []
+    }
+  ]
+}

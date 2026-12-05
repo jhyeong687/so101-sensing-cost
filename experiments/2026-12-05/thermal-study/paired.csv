@@ -1,0 +1,10 @@
+policy,delay_s,both_pass,both_fail,only_local_passes,only_delayed_passes
+local_trigger,0.0,9,3,0,0
+remote_latched,0.0,9,3,0,0
+remote_latched,0.5,6,3,3,0
+remote_latched,2.0,6,3,3,0
+remote_latched,11.283833374967799,6,3,3,0
+remote_recheck,0.0,9,3,0,0
+remote_recheck,0.5,6,3,3,0
+remote_recheck,2.0,6,3,3,0
+remote_recheck,11.283833374967799,6,3,3,0

@@ -1,0 +1,9 @@
+# Frequency diagnostic fixed after the original DC-bin result
+
+This analysis is exploratory. We have already seen the original held-out decisions. We freeze the following diagnostics before calculating their new test counts. Input sources, 8 calibration scenes, 12 held-out scenes, windows, physical labels, spectrogram quantization, donor order, and the original decision-stump training/tie rules stay fixed.
+
+1. Reproduce the original full-spectrum stump and all four control confusion matrices from the archived features as a reference.
+2. Fit the same stump to individual FFT bins with centers at or above 500 Hz. It may only select from these bins. Report the selected frequency.
+3. Read the two damped oscillator modes in the archived simulator source (1,410 and 2,670 Hz). Around each center take the maximum dB level within ±150 Hz. The FFT resolution is 93.75 Hz. Fit a one-feature threshold for each band. Also fit a threshold on the lower of the two maxima, which tests whether both are elevated within the same 0.25-second window. The stored maxima may occur at different instants.
+4. Use a further probe on two bands, 4,100 and 6,200 Hz, with the same widths and weaker-peak rule. These frequencies are outside the programmed shell oscillators. Event detection there would show spectral energy beyond the two nominal modes; no assumption of guaranteed failure is made.
+5. Score original synchronized audio, the same physical trial with only the shell-emission term removed, the next held-out scene's same grip and window index, and generated silence at the feature floor. Keep every held-out window, including donor event coincidences. Report TP/FN/FP/TN and balanced accuracy. No settings will be chosen by held-out score, no model will be deployed, and these same-simulator results cannot validate real audio.

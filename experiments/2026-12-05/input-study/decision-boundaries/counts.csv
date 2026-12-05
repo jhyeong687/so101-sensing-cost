@@ -1,0 +1,11 @@
+arm,task,all_calls,valid_motions,standalone_sensor_decisions,adjacent_after_motion,plain_adjacent,all_requested_channels_sampled_at_endpoint,look_left,look_right,look_wrist,sense_heat,measure_depth,listen,feel_contact
+C,can_transfer,21,9,9,5,5,0,2,0,0,1,0,0,2
+C,dropper,15,5,7,3,3,0,2,0,0,0,0,0,1
+C,thermal_window,16,6,8,4,3,0,3,0,0,0,0,0,0
+C,warm_transfer,19,9,5,4,4,0,2,0,0,0,0,0,2
+C,ALL,71,29,29,16,15,0,9,0,0,1,0,0,5
+A,can_transfer,13,8,0,0,0,0,0,0,0,0,0,0,0
+A,dropper,7,4,0,0,0,0,0,0,0,0,0,0,0
+A,thermal_window,10,6,2,1,0,0,0,0,0,0,0,0,0
+A,warm_transfer,11,7,0,0,0,0,0,0,0,0,0,0,0
+A,ALL,41,25,2,1,0,0,0,0,0,0,0,0,0

@@ -1,0 +1,38 @@
+{
+  "study": "archived matched pilot",
+  "episodes": 8,
+  "new_api_calls": 0,
+  "verified_prompts": 112,
+  "verified_png_references": 340,
+  "all_sensor_groups": [
+    "rgb_left",
+    "rgb_right",
+    "wrist_rgb",
+    "depth",
+    "thermal",
+    "audio",
+    "tactile"
+  ],
+  "calls_by_arm": {
+    "A": 41,
+    "C": 71
+  },
+  "archives": {
+    "can_transfer": {
+      "archive_sha256": "4a068ea14d4943a480fe6ee930edbf7e132faab6e13db2af2c54c9d7fd2659ca",
+      "verified_manifest_members": 107
+    },
+    "dropper": {
+      "archive_sha256": "6b82f6dcb0cca1fc9badb412c40c3226fc97b295511d6dd690971aa42c46313c",
+      "verified_manifest_members": 69
+    },
+    "thermal_window": {
+      "archive_sha256": "a639a1793554dcfcc033868bcd934b3ccb4d3c9959f50e387a0898720ef04e58",
+      "verified_manifest_members": 102
+    },
+    "warm_transfer": {
+      "archive_sha256": "1fb7a631b94bf640ee3ceefd63c7c2bc62e8627a99f399eab8744ee5278f2bff",
+      "verified_manifest_members": 93
+    }
+  }
+}

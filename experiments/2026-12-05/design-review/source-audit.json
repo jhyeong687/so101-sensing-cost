@@ -1,0 +1,126 @@
+{
+  "input_presentation": {
+    "sha256": "b62b28763de71fcb1dcd3bb77630f87faeeef6a53b74e78b7cf5f14e406e4aec",
+    "slide_count": 32,
+    "verified_displayed_pages": [
+      {
+        "page": 3,
+        "locator": "RunPod",
+        "pptx_part": "slides/slide3.xml"
+      },
+      {
+        "page": 10,
+        "locator": "MLX90640",
+        "pptx_part": "slides/slide32.xml"
+      },
+      {
+        "page": 13,
+        "locator": "성공 판정",
+        "pptx_part": "slides/slide30.xml"
+      },
+      {
+        "page": 19,
+        "locator": "첫 침지",
+        "pptx_part": "slides/slide19.xml"
+      },
+      {
+        "page": 20,
+        "locator": "로컬 감시",
+        "pptx_part": "slides/slide20.xml"
+      },
+      {
+        "page": 21,
+        "locator": "요청한 센서",
+        "pptx_part": "slides/slide17.xml"
+      },
+      {
+        "page": 22,
+        "locator": "스포이드",
+        "pptx_part": "slides/slide15.xml"
+      },
+      {
+        "page": 23,
+        "locator": "환산비",
+        "pptx_part": "slides/slide13.xml"
+      },
+      {
+        "page": 24,
+        "locator": "추가 호출",
+        "pptx_part": "slides/slide14.xml"
+      },
+      {
+        "page": 26,
+        "locator": "집계 범위",
+        "pptx_part": "slides/slide16.xml"
+      },
+      {
+        "page": 27,
+        "locator": "재첨부",
+        "pptx_part": "slides/slide25.xml"
+      },
+      {
+        "page": 28,
+        "locator": "모델 대기",
+        "pptx_part": "slides/slide26.xml"
+      },
+      {
+        "page": 29,
+        "locator": "관측을 함께 반환",
+        "pptx_part": "slides/slide28.xml"
+      },
+      {
+        "page": 30,
+        "locator": "걸쇠",
+        "pptx_part": "slides/slide23.xml"
+      },
+      {
+        "page": 31,
+        "locator": "실물 검증",
+        "pptx_part": "slides/slide27.xml"
+      }
+    ]
+  },
+  "historical_logged_pairs": {
+    "A": {
+      "n": 4,
+      "success": 4,
+      "calls": 41,
+      "estimated_usd": "3.6604144",
+      "provider_usage_records": 41
+    },
+    "C": {
+      "n": 4,
+      "success": 4,
+      "calls": 71,
+      "estimated_usd": "5.0299280",
+      "provider_usage_records": 71
+    }
+  },
+  "registered_scene_counts": {
+    "warm_transfer": {
+      "thermal_only/open": 1,
+      "labelled/close": 1
+    },
+    "can_transfer": {
+      "thermal_only/open": 2,
+      "labelled/close": 2,
+      "thermal_only/close": 1,
+      "labelled/open": 1
+    },
+    "dropper": {
+      "firm_left": 1,
+      "soft_right": 1
+    },
+    "thermal_window": {
+      "late_hot": 1,
+      "early_near": 1,
+      "early_hot": 2,
+      "late_near": 2
+    }
+  },
+  "planning_only": {
+    "paired_scenes": 16,
+    "upper_95_if_zero_E_only_failures": 0.17075,
+    "independent_scenes_needed_if_zero_for_bound_below_10pct": 29
+  }
+}

@@ -1,0 +1,81 @@
+{
+  "source": "local protocol test with scripted replies",
+  "external_model_calls": 0,
+  "held_out_episodes": 0,
+  "workers": 2,
+  "checks": [
+    {
+      "task": "warm_transfer",
+      "arm": "A",
+      "steps": 2,
+      "images": 12
+    },
+    {
+      "task": "warm_transfer",
+      "arm": "E",
+      "steps": 2,
+      "images": 2
+    },
+    {
+      "task": "warm_transfer",
+      "arm": "C",
+      "steps": 2,
+      "images": 0
+    },
+    {
+      "task": "can_transfer",
+      "arm": "C",
+      "steps": 2,
+      "images": 0
+    },
+    {
+      "task": "can_transfer",
+      "arm": "A",
+      "steps": 2,
+      "images": 12
+    },
+    {
+      "task": "can_transfer",
+      "arm": "E",
+      "steps": 2,
+      "images": 2
+    },
+    {
+      "task": "dropper",
+      "arm": "A",
+      "steps": 2,
+      "images": 12
+    },
+    {
+      "task": "dropper",
+      "arm": "E",
+      "steps": 2,
+      "images": 2
+    },
+    {
+      "task": "dropper",
+      "arm": "C",
+      "steps": 2,
+      "images": 0
+    },
+    {
+      "task": "thermal_window",
+      "arm": "A",
+      "steps": 2,
+      "images": 12
+    },
+    {
+      "task": "thermal_window",
+      "arm": "C",
+      "steps": 2,
+      "images": 0
+    },
+    {
+      "task": "thermal_window",
+      "arm": "E",
+      "steps": 2,
+      "images": 2
+    }
+  ],
+  "interrupted_budget_held_on_restart": true
+}

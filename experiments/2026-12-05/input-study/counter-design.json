@@ -1,0 +1,15 @@
+{
+  "randomization_seed": 202612051,
+  "contexts": 11,
+  "variants_per_context": 11,
+  "prepared_queries": 121,
+  "new_provider_requests": 0,
+  "missing_phases": [
+    {
+      "task": "thermal_window",
+      "case": "2026130200-A",
+      "phase": "first_observed_unloaded",
+      "reason": "no subsequent bilateral unloaded input"
+    }
+  ]
+}

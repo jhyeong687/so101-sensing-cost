@@ -49,7 +49,7 @@ class Skillbook:
             timing = "Optional at_s returns a new thermal frame at an absolute future multiple of 0.25 s up to 12 s."
             if self.heat_timing == "event":
                 timing += " Optionally give roi_at_least_C to return the first new central ROI reading at or above that temperature, or the frame at at_s if it never occurs."
-            if self.select_heat_detail and self.condition in ("C", "D"):
+            if self.select_heat_detail and self.condition in ("C", "D", "E"):
                 timing += " Optional detail can be full (32x24) or cup_roi (the original central 4x4 pixels). Both report the same central median."
             elif self.select_heat_detail:
                 timing += " The full camera packet includes the cup ROI for both full and cup_roi requests."
@@ -60,6 +60,11 @@ class Skillbook:
             packet["first_request"] = {"skill": "select_kit", "choices_from": list(OBSERVATIONS)}
         if self.condition == "D":
             packet["memory"] = "Optional valid_facts list replaces retained facts, up to 1200 characters total. Include evidence, time, and when to check again."
+        if self.condition == "E":
+            packet["commands"]["observe_after"] = (
+                "On move or set_grip, optionally list sensing skill names here to receive "
+                "those sensors at motion completion. A separate sensing command remains available."
+            )
         return packet
 
     def step(self, req):
@@ -73,6 +78,8 @@ class Skillbook:
             allowed.update(("xyz_m", "tilt_deg", "roll_deg"))
         if name == "set_grip":
             allowed.add("gap_mm")
+        if self.condition == "E" and name in ("move", "set_grip"):
+            allowed.add("observe_after")
         if self.task == "thermal_window" and name == "sense_heat":
             allowed.add("at_s")
             if self.heat_timing == "event":
@@ -106,6 +113,13 @@ class Skillbook:
         if self.kit and name in OBSERVATIONS and name not in self.kit:
             raise ValueError("Requested observation is outside the fixed kit")
         channels = list(OBSERVATIONS.get(name, []))
+        if "observe_after" in req:
+            choices = req["observe_after"]
+            if not isinstance(choices, list) or any(
+                not isinstance(k, str) or k not in OBSERVATIONS for k in choices
+            ):
+                raise ValueError("observe_after must list available sensing skills")
+            channels = [channel for k in dict.fromkeys(choices) for channel in OBSERVATIONS[k]]
         if self.condition == "A":
             channels = ALL
         elif self.condition == "B":
@@ -124,7 +138,7 @@ class Skillbook:
             raise ValueError("Choose an at_s deadline for the thermal trigger")
         else:
             packet = self.bench.execute(cmd)
-        if req.get("detail") == "cup_roi" and self.condition in ("C", "D"):
+        if req.get("detail") == "cup_roi" and self.condition in ("C", "D", "E"):
             heat = packet["sensors"]["thermal"]
             source = Path(heat["image"])
             cropped = source.with_stem(source.stem + "-crop")
@@ -141,7 +155,7 @@ class Skillbook:
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--condition", choices=list("ABCD"), default="C")
+    parser.add_argument("--condition", choices=list("ABCDE"), default="C")
     parser.add_argument("--seed", type=int, default=20261201)
     parser.add_argument("--visibility", choices=VISIBILITY, default=VISIBILITY[0])
     parser.add_argument("--sample", choices=("fixture", "can", "vial"), default="fixture")

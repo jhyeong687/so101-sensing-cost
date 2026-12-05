@@ -1,0 +1,38 @@
+{
+  "seed": 2026165101,
+  "conditions": [
+    {
+      "position": "original_side",
+      "ready_s": 4.23,
+      "ever_wet_before_command": false,
+      "forced_command_to_wet_s": 1.004,
+      "longest_dip_s": 1.1480000000000008,
+      "clearance_mm": 36.577,
+      "horizontal_offset_mm": 40.13,
+      "roi_visible_ray_fraction": 0.85938
+    },
+    {
+      "position": "center_hover",
+      "ready_s": 3.804,
+      "ever_wet_before_command": false,
+      "forced_command_to_wet_s": 0.122,
+      "longest_dip_s": 1.1260000000000008,
+      "clearance_mm": 7.199,
+      "horizontal_offset_mm": 0.084,
+      "roi_visible_ray_fraction": 0.01953
+    },
+    {
+      "position": "offset_low",
+      "ready_s": 3.872,
+      "ever_wet_before_command": false,
+      "forced_command_to_wet_s": 0.734,
+      "longest_dip_s": 0.7320000000000005,
+      "clearance_mm": 9.366,
+      "horizontal_offset_mm": 28.832,
+      "roi_visible_ray_fraction": 0.83984
+    }
+  ],
+  "common_start_s": 4.5,
+  "camera_cycle_s": 0.25,
+  "model_calls": 0
+}

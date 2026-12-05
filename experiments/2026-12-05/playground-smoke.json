@@ -1,0 +1,14 @@
+{
+  "date_local": "2026-12-05",
+  "surface": "OpenAI Platform Chat Playground",
+  "model_selected": "gpt-6.2-astra",
+  "service_tier": "Standard",
+  "reasoning_effort": "medium",
+  "websocket_enabled": true,
+  "input": "Simulation interface smoke test. A strip must first enter water at or above 34 C. The previous reading was 34.6 C. The current reading is 26.0 C. Choose DIP or WAIT. Reply with only that word.",
+  "output_observed": "WAIT",
+  "completion_check": "Assistant answer visible and Run button available again",
+  "usage_receipt": null,
+  "cost_usd": null,
+  "scope": "One account access and text-response check. No robot, images or local API key used. Excluded from all experiment outcomes."
+}

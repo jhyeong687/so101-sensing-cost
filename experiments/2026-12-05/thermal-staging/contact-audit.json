@@ -1,0 +1,80 @@
+[
+  {
+    "id": 37,
+    "seed": 2026165400,
+    "position": "original_side",
+    "delay_s": 0.5,
+    "command_s": 8.25,
+    "wet_s": 9.247999999999758,
+    "sample_count": 268,
+    "strip_cell_contact_steps": 0,
+    "gripper_cell_contact_steps": 0,
+    "min_tip_minus_surface_mm": -6.395454227423789,
+    "min_horizontal_distance_mm_when_below": 0.012168399775441784
+  },
+  {
+    "id": 38,
+    "seed": 2026165400,
+    "position": "center_hover",
+    "delay_s": 0.5,
+    "command_s": null,
+    "wet_s": null,
+    "sample_count": 0,
+    "strip_cell_contact_steps": 0,
+    "gripper_cell_contact_steps": 0,
+    "min_tip_minus_surface_mm": null,
+    "min_horizontal_distance_mm_when_below": null
+  },
+  {
+    "id": 39,
+    "seed": 2026165400,
+    "position": "original_side",
+    "delay_s": 0.0,
+    "command_s": 7.75,
+    "wet_s": 8.749999999999591,
+    "sample_count": 268,
+    "strip_cell_contact_steps": 0,
+    "gripper_cell_contact_steps": 0,
+    "min_tip_minus_surface_mm": -6.332185662717752,
+    "min_horizontal_distance_mm_when_below": 0.004160214550897165
+  },
+  {
+    "id": 40,
+    "seed": 2026165400,
+    "position": "center_hover",
+    "delay_s": 0.0,
+    "command_s": null,
+    "wet_s": null,
+    "sample_count": 0,
+    "strip_cell_contact_steps": 0,
+    "gripper_cell_contact_steps": 0,
+    "min_tip_minus_surface_mm": null,
+    "min_horizontal_distance_mm_when_below": null
+  },
+  {
+    "id": 41,
+    "seed": 2026165400,
+    "position": "offset_low",
+    "delay_s": 0.5,
+    "command_s": 8.25,
+    "wet_s": null,
+    "sample_count": 209,
+    "strip_cell_contact_steps": 635,
+    "gripper_cell_contact_steps": 0,
+    "min_tip_minus_surface_mm": 0.9754217721548589,
+    "min_horizontal_distance_mm_when_below": null
+  },
+  {
+    "id": 42,
+    "seed": 2026165400,
+    "position": "offset_low",
+    "delay_s": 0.0,
+    "command_s": 7.75,
+    "wet_s": null,
+    "sample_count": 209,
+    "strip_cell_contact_steps": 634,
+    "gripper_cell_contact_steps": 0,
+    "min_tip_minus_surface_mm": 0.9310453347472744,
+    "min_horizontal_distance_mm_when_below": null
+  }
+]

@@ -1,0 +1,68 @@
+{
+  "split_unit": "entire scene incl. both grip trials",
+  "calibration_seeds": [
+    2026180000,
+    2026180001,
+    2026180002,
+    2026180003,
+    2026180004,
+    2026180005,
+    2026180006,
+    2026180007
+  ],
+  "held_out_seeds": [
+    2026180008,
+    2026180009,
+    2026180010,
+    2026180011,
+    2026180012,
+    2026180013,
+    2026180014,
+    2026180015,
+    2026180016,
+    2026180017,
+    2026180018,
+    2026180019
+  ],
+  "simulated_pinches": 40,
+  "calibration_positive_windows": 9,
+  "test_positive_windows": 15,
+  "held_out_windows": 336,
+  "held_out_seed_count": 12,
+  "donor_positive_label_overlap": 5,
+  "agent_or_hardware_runs": 0,
+  "rules": {
+    "audio_png": {
+      "feature": 0,
+      "sign": 1,
+      "threshold": -55.882352941176464
+    },
+    "audio_bands": {
+      "feature": 1,
+      "sign": 1,
+      "threshold": -43.95
+    },
+    "touch_dense": {
+      "feature": 365,
+      "sign": 1,
+      "threshold": 0.04105
+    },
+    "touch_sparse": {
+      "feature": 365,
+      "sign": 1,
+      "threshold": 0.04105
+    },
+    "touch_summary": {
+      "feature": 2,
+      "sign": 1,
+      "threshold": 1.56385
+    }
+  },
+  "source_sha256": {
+    "run.py": "2cf04fdbc929987f2dfcd44237b18e16398343cf849c92173255429f1c7ab1d0",
+    "sensors.py": "c4a49845ae2f3da76ac856ce4e8e2dbd488bc265b4c6889e2b931e1b9a17d573",
+    "can_shell.py": "9623d984fb1db7d884f0b671bcf1000e612210499f291db7218c0996dc4c4951",
+    "can_scene.xml": "75d7449c361974d604ccb8c7b6db6e92e354290cda16bde1a1472c2a8bf22f46",
+    "pilot_console.py": "01f555c4d28ebcd1ca18b297b75a64e757de02147755a57fb52b637dbcc435ad"
+  }
+}

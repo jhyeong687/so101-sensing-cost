@@ -1,0 +1,47 @@
+{
+  "type": "post_hoc_reanalysis_of_same_held_out_scenes",
+  "new_simulator_trials": 0,
+  "calibration_scenes": 8,
+  "held_out_scenes": 12,
+  "test_positive": 15,
+  "test_negative": 321,
+  "locked_rules": {
+    "all_bins": {
+      "feature": 0.0,
+      "sign": 1,
+      "threshold_dBFS": -55.882352941176464
+    },
+    "bins_above_500": {
+      "feature": 562.5,
+      "sign": 1,
+      "threshold_dBFS": -48.82352941176471
+    },
+    "shell_1410": {
+      "feature": "peak",
+      "sign": 1,
+      "threshold_dBFS": -32.54901960784314
+    },
+    "shell_2670": {
+      "feature": "peak",
+      "sign": 1,
+      "threshold_dBFS": -37.450980392156865
+    },
+    "both_shell_bands": {
+      "feature": "lower_peak",
+      "sign": 1,
+      "threshold_dBFS": -37.450980392156865
+    },
+    "both_off_mode_bands": {
+      "feature": "lower_peak",
+      "sign": 1,
+      "threshold_dBFS": -68.8235294117647
+    }
+  },
+  "input_hashes": {
+    "features.npz": "b5b8d16614aba4f00bc729f8ee5674eafceb9a581290726e0ac56a1a85d4eb5b",
+    "windows.csv": "7560d806e5534e67fbe97d8baa9bcd222b9de6c60f6e94d00e7c33eb13973888",
+    "run.json": "043994d4c915bbd5bb6fca56ef86d9b51586d7de6fec165f3ad34761fca78b0b",
+    "scores.csv": "6447ce1ee0715e0fd0496f331d0b8f26173f858cb1d656d61345a2e69c1ca57a"
+  },
+  "protocol_sha256": "ca7bc431120cfb3845b06b8cf328017f03c32edc5d12dff72b14ed8cd0de80e7"
+}

@@ -27,7 +27,8 @@ from skillbook import ACTIONS, OBSERVATIONS, Skillbook
 
 MODEL = "gpt-6.2-astra"
 EFFORT = "xhigh"
-SCHEMA_FILES = {"A": "schema.json", "C": "schema.json", "B": "schema-kit.json", "D": "schema-facts.json"}
+SCHEMA_FILES = {"A": "schema.json", "C": "schema.json", "B": "schema-kit.json",
+                "D": "schema-facts.json", "E": "schema-observe-after.json"}
 # The same instruction prefix is sent in every experimental condition.
 INSTRUCTIONS = """You are the closed-loop decision policy for a physical robot simulation.
 You receive a goal, commands, calibrated proprioception and sensor observations.
@@ -166,37 +167,48 @@ def prompt_payload(greeting, history, current, atlas_folder=None, history_media=
     return json.dumps(payload, ensure_ascii=False, allow_nan=False, separators=(",", ":")), attachments
 
 
+def decision_contract(task, heat_timing, select_heat_detail, condition):
+    """Both transports expose the same task instructions and action schema."""
+    properties = dict(COMMON_PROPERTIES)
+    if condition == "E":
+        properties["observe_after"] = {
+            "type": ["array", "null"], "items": {"type": "string", "enum": list(OBSERVATIONS)}
+        }
+    if condition == "B":
+        properties["skill"] = {"type": "string", "enum": [*OBSERVATIONS, *ACTIONS, "select_kit"]}
+        properties["choices"] = {"type": ["array", "null"], "items": {"type": "string", "enum": list(OBSERVATIONS)}}
+    if condition == "D":
+        properties["valid_facts"] = {"type": ["array", "null"], "items": {"type": "string"}}
+    instructions_text = INSTRUCTIONS
+    if task == "thermal_window":
+        properties["at_s"] = {"type": ["number", "null"]}
+        if heat_timing == "event":
+            properties["roi_at_least_C"] = {"type": ["number", "null"]}
+        if select_heat_detail:
+            properties["detail"] = {"type": ["string", "null"], "enum": ["full", "cup_roi", None]}
+    elif task == "dropper":
+        instructions_text += ("The fixed-dose fixture has two opposing spring buttons centered at "
+                              "z=0.057 m above the base coordinate origin. The drop lands below its outlet. "
+                              "The fixture position and spring resistance vary. Aim the pad faces at the buttons.\n")
+    else:
+        dimensions = ("Both cans are approximately 32 mm in diameter and 56 mm high. "
+                      "Avoid permanently denting either can. " if task == "can_transfer" else
+                      "Both square pilot containers are 30 by 26 by 44 mm. ")
+        instructions_text += ("The fixed tray center is (0.205, -0.076) m with top surface z=-0.00363 m. "
+                              + dimensions + "Their poses, identity and temperatures vary. "
+                              "Do not push the other container with the gripper.\n")
+    schema = {"type": "object", "properties": properties, "required": list(properties), "additionalProperties": False}
+    return instructions_text, schema
+
+
 class Astra:
     def __init__(self, directory, timeout, task="warm_transfer", heat_timing="event", select_heat_detail=False, condition="A"):
         self.directory = directory
         self.timeout = timeout or None
         schema = directory / SCHEMA_FILES[condition]
         instructions = directory / "instructions.txt"
-        properties = dict(COMMON_PROPERTIES)
-        if condition == "B":
-            properties["skill"] = {"type": "string", "enum": [*OBSERVATIONS, *ACTIONS, "select_kit"]}
-            properties["choices"] = {"type": ["array", "null"], "items": {"type": "string", "enum": list(OBSERVATIONS)}}
-        if condition == "D":
-            properties["valid_facts"] = {"type": ["array", "null"], "items": {"type": "string"}}
-        instructions_text = INSTRUCTIONS
-        if task == "thermal_window":
-            properties["at_s"] = {"type": ["number", "null"]}
-            if heat_timing == "event":
-                properties["roi_at_least_C"] = {"type": ["number", "null"]}
-            if select_heat_detail:
-                properties["detail"] = {"type": ["string", "null"], "enum": ["full", "cup_roi", None]}
-        elif task == "dropper":
-            instructions_text += ("The fixed-dose fixture has two opposing spring buttons centered at "
-                                  "z=0.057 m above the base coordinate origin. The drop lands below its outlet. "
-                                  "The fixture position and spring resistance vary. Aim the pad faces at the buttons.\n")
-        else:
-            dimensions = ("Both cans are approximately 32 mm in diameter and 56 mm high. "
-                          "Avoid permanently denting either can. " if task == "can_transfer" else
-                          "Both square pilot containers are 30 by 26 by 44 mm. ")
-            instructions_text += ("The fixed tray center is (0.205, -0.076) m with top surface z=-0.00363 m. "
-                                  + dimensions + "Their poses, identity and temperatures vary. "
-                                  "Do not push the other container with the gripper.\n")
-        write_json(schema, {"type": "object", "properties": properties, "required": list(properties), "additionalProperties": False})
+        instructions_text, specification = decision_contract(task, heat_timing, select_heat_detail, condition)
+        write_json(schema, specification)
         self.schema_sha256 = hashlib.sha256(schema.read_bytes()).hexdigest()
         instructions.write_text(instructions_text)
         # Use the user's existing subscription and a separate, stateless session per decision.
@@ -299,6 +311,7 @@ def simulate(key, condition, folder, agent, call_limit, history_turns, image_mod
         repeated = 0
         retried = False
         for idx in range(call_limit):
+            prepare_start = monotonic()
             history = public[-history_turns:] if condition != "D" else []
             prompt, images = prompt_payload(greeting, history, current, atlases, history_media, sparse_touch)
             request_record = {
@@ -310,6 +323,7 @@ def simulate(key, condition, folder, agent, call_limit, history_turns, image_mod
                 "retained_turns": len(history), "omitted_turns": len(public)-len(history),
             }
             write_json(folder / f"prompt-{idx + 1:03d}.json", json.loads(prompt))
+            request_record["prepare_wall_s"] = monotonic() - prepare_start
             with (folder / "attempts.jsonl").open("a") as attempts:
                 attempts.write(json.dumps(request_record, ensure_ascii=False, allow_nan=False) + "\n")
             call = agent.decide(prompt, images)
@@ -389,7 +403,7 @@ def main():
     parser.add_argument("--out", type=Path, required=True, help="New results directory")
     parser.add_argument("--seed-start", type=int, default=2026120201)
     parser.add_argument("--seeds-per-stratum", type=int, default=3)
-    parser.add_argument("--condition", default="AC", choices=("A", "C", "AC", "ABCD"))
+    parser.add_argument("--condition", default="AC", choices=("A", "C", "E", "AC", "ACE", "ABCD"))
     parser.add_argument("--task", choices=("warm_transfer", "thermal_window", "dropper", "can_transfer"), default="warm_transfer")
     parser.add_argument("--heat-timing", choices=("timer", "event"), default="event")
     parser.add_argument("--select-heat-detail", action="store_true",

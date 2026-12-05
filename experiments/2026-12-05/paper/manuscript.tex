@@ -1,0 +1,175 @@
+\documentclass[conference]{IEEEtran}
+\usepackage{times}
+\usepackage[numbers]{natbib}
+\usepackage{graphicx,booktabs}
+\usepackage[bookmarks=true,hidelinks,unicode]{hyperref}
+\hypersetup{pdftitle={When a Robot Needs to Sense: Input Cost, Timing, and Encoding},
+pdfauthor={Jinhyeong Lee, Dowon Kim, Sia Park, Seunghyeon Park, Donggeun Choi}}
+\newcommand{\tempunit}{\ensuremath{^{\circ}\mathrm{C}}}
+\newcommand{\eqmark}{\textsuperscript{*}}
+\newcommand{\dataset}{https://github.com/jhyeong687/so101-sensing-cost/tree/main/experiments/2026-12-05}
+\newcommand{\webpage}{https://jhyeong687.github.io/so101-sensing-cost/sensing-feedback/}
+\setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
+\setlength{\dbltextfloatsep}{9pt plus 2pt minus 2pt}
+\begin{document}
+\title{When a Robot Needs to Sense\\ Input Cost, Timing, and Encoding}
+\author{\authorblockN{Jinhyeong Lee\eqmark\quad Dowon Kim\eqmark\quad Sia Park\eqmark\quad Seunghyeon Park\eqmark\quad Donggeun Choi\eqmark}
+\authorblockA{\eqmark All five authors contributed equally and share first authorship.}}
+\maketitle
+\begin{abstract}
+When a cloud robot requests its own sensors, a cheaper model call can make a task more expensive. We investigate this trade-off across seven sensor groups on a simulated SO-ARM101. In four matched tasks, a model given all sensors completed four episodes in 41 calls. The same model requesting sensors separately completed four in 71 calls. Its mean standard-rate estimate per call fell 20.6\%, yet the cost per completed episode rose from \$0.92 to \$1.26. Reconstructing 112 model requests showed how 16 left-camera commands supplied images to 56 decisions through history. Two controlled studies examine what reducing or delaying evidence can lose. Adding 0.5\,s to a thermal-triggered motion reduced hot immersions from three of six heated scenes to zero. On twelve held-out can scenes an eight-band audio encoding recovered 14 of 15 synthetic shell-yield windows with no false alerts, while a tactile summary raised 26. We specify a paired comparison in which selected sensors return with a motion, and distinguish its pending model results from simulator measurements.
+
+\end{abstract}
+\IEEEpeerreviewmaketitle
+\section{Introduction}
+A robot asked to move a warm can needs different evidence before, during and after a grasp. A thermal frame can distinguish the cans, touch can expose a changing grip, and a camera can confirm placement. If a remote model must spend a turn asking for each observation, reducing the input at one turn can increase the number of turns needed to finish. We ask how the interface for acquiring evidence changes the total cost of completing the same physical task.
+
+\noindent\textit{Related work.} Active perception treats evidence acquisition as an action \citep{bajcsy}. Vision, sound and touch can complement each other during physical manipulation \citep{li}. ROMA demonstrated that an LLM on a real robot can select an object, an interaction such as squeezing or shaking, and the modalities to return as it resolves an object-property question \citep{roma}. MuseVLA predicts a sensor and target, represents the selected measurement as an image grounded in the scene, and generates actions for physical temperature-, sound- and radar-guided tasks \citep{muse}. These systems establish that learned policies can select what to sense. We hold the remote decision model, motion skills and sensor representations fixed, then compare how the same class of measurements reaches the model. Our outcomes count completed manipulations, model turns, resubmitted observations and whole-episode spend.
+
+VLALagBench varied latency and execution mode for dynamic manipulation, separating the effects of stale observations and robot pauses on moving targets \citep{lagbench}. We study a different time-sensitive quantity: a temperature reading can be correct when acquired and wrong when the strip enters the water, even in a stationary cup. MuJoCo \citep{mujoco} lets us counterfactually delay the same trajectory command and score temperature at physical entry. Controlled signal replacement in a separate experiment measures whether a cue survives encoding. These controls help interpret a model's choices; establishing the causal value of a channel for that model would require intervening on its input and rerunning its decisions.
+
+\section{Platform and task definitions}
+We instrument a simulated SO-ARM101 with the seven observation groups used in our pilot. The model issues Cartesian motions, jaw-gap settings, explicit sensing requests, or a terminal decision. A local inverse-kinematics controller executes motion. The groups are left RGB, right RGB, wrist RGB, wrist depth, a fixed thermal camera, an audio spectrogram, and tactile readings from both finger pads. Each pad has 77 three-axis force vectors. The thermal camera produces a 32-by-24 image at 4\,Hz. The simulation generates mono microphone samples at 48\,kHz. The working camera for visualization is a researcher view; it is distinct from the model's sensor inputs.
+
+\begin{figure}[!t]
+\centering\includegraphics[width=\columnwidth]{task-scenes}
+\caption{Archived selective-sensing runs of the four tasks, rendered at peak bilateral contact. Each pair shares one scene across observation interfaces. The temperature, sound and contact channels derive from simulation.}
+\label{fig:scenes}
+\end{figure}
+\begin{figure*}[!t]
+\centering\includegraphics[width=.92\textwidth]{seven-inputs}
+\caption{Inputs delivered to the model in the historical pilot. Left: selective-sensing decisions carrying a fresh or historical sample. Several groups can enter a single decision. Right: each group's share of repeated compressed PNG bytes plus its compact sensor JSON fields within each condition. These shares describe source payload size. Token receipts cover the entire request.}
+\label{fig:inputs}
+\end{figure*}
+In the transfer tasks (Fig.~\ref{fig:scenes}), the instruction asks for the warm container to be placed upright in the tray. A successful run releases the selected object on its support, keeps the distractor clear of the tray, and satisfies the stability check. The thin-can version also requires both shells to have at most 0.4\,mm residual indentation. The fixed-dose dropper requires one drop within 5.5\,mm of the target center and release of its spring buttons. The archived strip task asks the robot to detect a 34\,\tempunit{} crossing within 12\,s, immerse for at least 0.50\,s, and withdraw the strip held between both pads. When the threshold is never reached, the strip must remain dry. We score the stricter requirement of a hot first immersion separately in Section~\ref{sec:thermal}.
+
+\section{What reached the decision model?}
+\subsection{Reconstruction}
+The eight archived GPT-6.2 Astra executions used one matched scene per task. Interface A automatically supplied every channel. Interface C started with the task and robot state and let the model select a sensor with a separate skill. Both saw their own recent action history. The simulator advanced during local observations and motions, and paused during model inference. We checked 112 serialized prompts against recorded SHA-256 digests, verified 340 PNG attachment references, and compared the expanded sparse tactile vectors with the synchronized arrays. A retained sample counts as delivered whenever it accompanies a new decision. A timestamp without values counts only as metadata. Delivery establishes what information was available to the policy. A request trace alone cannot establish the causal influence of an image or force vector on an action.
+
+
+\subsection{Requests, reuse and total cost}
+All eight executions passed their original graders. A sent all seven groups on all 41 decisions. Ten of those decisions repeated the same most-recent sample time as an earlier request. C issued 29 sensing commands among 71 decisions. Left RGB accounted for 16 commands, bilateral tactile for six, thermal for four, right RGB for two and wrist RGB for one. Neither audio nor depth was requested in C. The 16 left-camera acquisitions entered 56 decisions, including 40 that used only an older left image. For example, thin-can decision 16 received a left image from 7.848\,s together with a thermal frame from 5.750\,s. The model then commanded a Cartesian move.
+
+Left RGB contributed 78.7\% of the sensor payload under C (Fig.~\ref{fig:inputs}). Across all four scene pairs, source payload fell from 7.14 to 4.44 million bytes. At the same time, total recorded input tokens rose from 499,422 to 718,555. C added 30 calls relative to A, including 27 additional separate sensing commands (29 versus two). The mean estimate per call fell from \$0.0893 to \$0.0708, while the total rose from \$3.6604 to \$5.0299. Each C episode cost more than its matched A episode (Table~\ref{tab:spend}). The archived runs used a subscription runner. We apply the historical tariff to its usage receipts for this comparison. They contain no per-channel charge. The quantitative effects describe these four assignments; uncertainty about a new scene dominates the precision of the aggregate.
+
+Source bytes include each transmitted PNG and the UTF-8 channel key and sensor value. They exclude the task text, action history, timestamps without values, and transport packaging. The exact same sensor buffer can therefore contribute repeatedly to cumulative bytes. Its token cost depends on the model representation, prompt context and cache. Aggregate runner wait was 184.2\,min in A and 267.0\,min in C across concurrent tasks.
+
+\subsection{Could the separate requests have accompanied a movement?}
+We inspected each of C's 29 sensing commands in execution order. Four started an episode, nine followed another observation, and one requested a future temperature event with a cup-region crop. Fifteen were simple acquisitions immediately following a completed motion or grip: nine left-camera, five bilateral tactile and one thermal. Each returned a sample acquired after the preceding motion endpoint: 14 by 0.250\,s and one by 0.168\,s. For example, the thin-can grip ended at 3.380\,s. The two pads were sampled at 3.630\,s, and the next command tightened the jaws. Returning endpoint touch would change the evidence for that command.
+
+The \href{\dataset/input-study/decision-boundaries}{15 decision records} account for \$1.0563 at the pilot tariff. The other 56 historical C calls still sum to \$3.9736, above the complete A cost of \$3.6604. This bookkeeping exercise holds the remaining calls and their prices fixed. A policy choosing sensors before a motion might request different channels, see the object earlier and change its later actions. Only running that policy can measure its savings.
+
+\begin{table}[!t]
+\centering\caption{Archived within-scene pilot pairs. Both conditions passed the original grader on each row. Costs are standard-rate equivalents for observed token usage.}
+\small\setlength{\tabcolsep}{3.5pt}\begin{tabular}{@{}lrrrr@{}}\toprule
+& \multicolumn{2}{c}{Model calls} & \multicolumn{2}{c}{Episode cost (USD)}\\\cmidrule(lr){2-3}\cmidrule(l){4-5}
+Task & Full A & Select C & Full A & Select C\\\midrule
+Rigid-container transfer & 11 & 19 & 0.9149 & 1.2700\\
+Thin-can transfer & 13 & 21 & 1.1017 & 1.3260\\
+Thermal strip & 10 & 16 & 1.1408 & 1.3646\\
+One-drop dispensing & 7 & 15 & 0.5030 & 1.0694\\\midrule
+Total & 41 & 71 & 3.6604 & 5.0299\\\bottomrule
+\end{tabular}\label{tab:spend}
+\end{table}
+
+\section{How to test the cost of selective sensing}
+\subsection{Matched observation interfaces}
+The pilot combined two choices: which sensor values to transmit and whether acquiring them required a separate round trip. To test the effect of how and when selected observations return, we registered three interfaces. \textbf{A} returns all seven groups at every step. \textbf{C} acquires a selected sensor through a standalone command. \textbf{E} can additionally name sensors in a motion or grip command and receive the readings at its endpoint. E and C share the initial information and both retain standalone sensing. All arms have the same Cartesian and grip actions, grader, model settings, five-turn history and rule for retaining measurements. A development check compared 32 endpoint channel samples in E with the corresponding A samples, including contacts; all matched in value and capture time. This check used scripted commands.
+
+The registered assignment has 16 new scenes, each run in A, C and E: six thin-can, six strip, two rigid-container and two dropper scenes. Each scene starts from the same physical state in its three arms. Within each six-scene task we use each of the six A/C/E execution orders once. The 48 slots use the original task instructions, including the strip's threshold-crossing grader. The stricter hot-entry criterion belongs to the separate controlled experiment. No new direct-API closed-loop outcomes are available (0/48), and we have not tested these interfaces on a physical SO-ARM101.
+
+\subsection{Predictions and interpretation}
+E versus C tests the joint effect of anticipating a channel, changing its acquisition time and avoiding a separate sensing turn. We predict fewer standalone sensing turns and fewer total decisions per assigned scene. A zero or positive aggregate E-minus-C difference in either count would fail the corresponding prediction. Our economic question is whether this saves money at completion. For interface $h$, we report
+\begin{equation}
+K_h=\frac{\sum_{i=1}^{16} c_{ih}}{\sum_{i=1}^{16} y_{ih}},
+\end{equation}
+where $c_{ih}$ includes all receipted calls and retries in the assigned episode and $y_{ih}$ is its binary completion outcome. We also publish assignment status, unknown charges, paired scene costs and success discordances. A missing receipt leaves cost incomplete. Zero successes make $K_h$ undefined. If E reduces calls but $K_E\geq K_C$, the cost-saving prediction fails. If E costs less and completes fewer tasks, we report that trade-off explicitly. E versus A separately tests the combined effects of selection and packaging. The 16 triplets can reveal counterexamples; they offer little precision for a success-rate noninferiority claim.
+
+For mechanism checks we retain the sensor capture time, model submission and receipt times, and physical contact time. Historical cloud waits occurred while the simulation was paused. Clock domains remain separate unless the protocol explicitly injects a delay into simulated time. An additional calibration freezes the same task, state and history while varying the latest sensor fields. Eleven archived pre-contact, loaded or unloaded contexts yield 121 counter inputs, including separate pads, both pads, all seven groups and an empty input. The strip episode ends grasped. Per-channel marginal tokens require count-endpoint receipts; the historical bytes are already measurable. A fixed sensor kit and a learned local action policy are further independent comparisons.
+
+\section{Measuring temperature at first immersion}\label{sec:thermal}
+\begin{figure*}[!t]
+\centering\includegraphics[width=.9\textwidth]{hot-entry}
+\caption{Temperature evaluated at first tip immersion in twelve paired scenes. Each heated-scene denominator is six; cold entries are counted across all twelve. The dashed line repeats the one local reference. The 11.28\,s category replays one measured historical runner latency.}
+\label{fig:thermal}
+\end{figure*}
+In both archived Astra strip runs, the event-based grader admitted success even though the solution was 26.0\,\tempunit{} at first immersion. We therefore change the criterion: on a heated scene, the strip must first enter water at or above 34\,\tempunit{} by 12\,s, stay immersed continuously for at least 0.50\,s, and be withdrawn while grasped. On a subthreshold scene it must remain dry through the observation horizon. A hidden evaluator checks the strip tip against the 18\,mm cup radius and water surface every 2\,ms, and reads the modeled surface temperature at first entry.
+
+\subsection{Matched delay intervention}
+Twelve new scenes cross early versus late pulses with above- versus below-threshold peaks, three seeds per cell. We stage the gripper and strip before monitoring the median of the central 4-by-4 thermal region. A local controller issues its approach when the first monitored frame reaches threshold. A second controller retains that reading and waits a prescribed simulated delay before moving. A third reads the latest available thermal frame after the same delay and vetoes the command if the scene has cooled. A veto leaves the strip dry for the rest of the single-pulse episode. All use identical waypoints and motion settings. We repeat the local controller once and the two delayed controllers at 0, 0.5, 2 and 11.284\,s within each scene: 108 independent resets in 12 matched sets. The longest delay comes from the shortest observed runner wait in the archived strip pair; the experiment injects it into the physical clock without contacting a model.
+
+\begin{figure*}[!t]
+\centering\includegraphics[width=.82\textwidth]{yield-encoding}
+\caption{One held-out simulated pinch and the held-out event detections. The paired sounds share the same trajectory and noise. Orange crosses show outcomes when the shell sound is removed; purple triangles use the signal from a different scene at matched grip and time. The two lower panels report true detections and false alerts separately.}
+\label{fig:encoding}
+\end{figure*}
+\subsection{Delays changed task outcome}
+Of six heated scenes, four produced a qualifying observation after staging at 4.23\,s. Two early pulses had already passed. The local controller achieved hot entry on all three late pulses. On the remaining early pulse, its observation was 35.9\,\tempunit{} at 4.25\,s and the modeled surface was 30.82\,\tempunit{} when the tip entered at 5.254\,s. Motion alone could thus invalidate the observation. Six subthreshold scenes remained dry under every controller.
+
+With 0.5\,s injected delay (Fig.~\ref{fig:thermal}), neither delayed controller completed a heated scene. Acting on the retained reading caused four cold entries; checking again vetoed one command and reduced cold entries to three. At 2\,s the guard vetoed all four triggered commands, preventing all four cold entries but completing zero heated scenes. At 11.284\,s the deadline expired before any triggered command arrived. Reporting only overall success would obscure this distinction: both delayed policies passed six of twelve scenes by keeping the six subthreshold scenes dry.
+
+
+
+\section{Can the transmitted signal identify shell yield?}
+Selective Astra never requested audio in the four archived scenes. To determine whether the simulator's microphone contains an accessible cue, we ask a smaller question with a physical-state label: did a new shell sector yield within this quarter-second window? A fixed controller pinches a can with weak and strong grasps in each of 20 new scenes. Closure onset, duration and final gap vary. We use both grasps from eight scenes for calibration and both from the other twelve for testing. Each grasp supplies 14 consecutive 0.25\,s windows. There are 40 pinches total and 336 held-out windows, of which 15 contain a new yield event; adjacent windows share a trajectory.
+
+For each input representation we fit a single feature threshold on calibration scenes to maximize balanced accuracy, then freeze feature, direction and threshold. For audio we compare frequency-bin peak levels from the transmitted spectrogram with eight frequency-band peaks. For touch we compare dense vectors, their lossless sparse reconstruction, and per-pad totals, peak normal force and active-taxel count. The contact snapshot is sampled at window end; the sound covers the full window. A separate rendering mutes the shell impulse while preserving the same simulated motion, motor sound, and noise. Another control supplies signal from a different scene at the same grip setting and window index.
+
+
+\begin{table}[!t]
+\centering\caption{Aligned signals on held-out simulated pinches. Size is median source bytes per window. TP and FP are counts among 15 positive and 321 negative windows, respectively.}
+\small\begin{tabular}{@{}lrrrr@{}}\toprule
+Input & Bytes & TP & FP & Bal. acc.\\\midrule
+Spectrogram PNG & 17,539.5 & 15 & 0 & 1.000\\
+Eight audio bands & 63 & 14 & 0 & 0.967\\
+Dense tactile & 2,181 & 10 & 32 & 0.784\\
+Sparse tactile & 99 & 10 & 32 & 0.784\\
+Pad summary & 86 & 14 & 26 & 0.926\\\bottomrule
+\end{tabular}\label{tab:encoding}
+\end{table}
+The spectrogram rule (Fig.~\ref{fig:encoding}) selected the DC bin and detected all 15 positive windows, with zero false alerts. Muting the shell reduced detections to zero. In a \href{\dataset/encoding-study/posthoc-frequency}{post hoc frequency diagnostic} on the same test set, excluding bins below 500\,Hz or using an unrelated 4.1/6.2\,kHz pair each recovered all 15 events with zero false alerts, consistent with a broadband synthetic onset. The eight-band rule retained 14 detections; four remained with the shell muted. A matched donor spectrogram detected five events but produced ten false alerts. Five donor-positive labels coincide with true-positive windows under the shared grip schedule. Signal timing and grip phase both deserve controls. The synthetic acoustic model receives the same yield events that define the labels, so perfect spectrogram decoding here measures recovery of the generated cue. A physical microphone would require independently measured yield and background noise.
+
+Dense and sparse touch produced identical decisions (Table~\ref{tab:encoding}). The pad summary recovered 14 events but raised 26 false alerts; a positive prediction had precision 14/40. Compression can preserve a cue without localizing it to the correct time or distinguishing strong loading from a new deformation. Across the separate historical audit, expansion of the archived sparse tactile fields reproduced all 10,010 transmitted three-axis vectors exactly at recorded precision. Those repeated fields required 23,040 bytes versus 149,683 bytes for their measured dense JSON counterparts.
+
+\section{Scope of the evidence}
+The archive contains one pair per task and a single model configuration. Sampling more calls within a trajectory does not replicate a task. The controller and encoding interventions identify effects under specific physics, thermal and audio models. For example, both a hidden cup and a strip blocked by its rim can prevent hot entry despite an unchanged instruction (Appendix). A held-out tactile classifier can distinguish load changes yet misclassify new yielding; a model's actual reliance on that cue remains open. Hardware evaluation would need synchronized contact, infrared and microphone measurements, independently labeled events, and a physical clock that runs while the model waits.
+
+\section*{Data and recordings}
+The \href{\webpage}{project page} hosts synchronized replays and paired audio. The \href{\dataset}{experiment directory} provides assignments, request hashes, outcomes and split seeds, including the \href{\dataset/encoding-study}{original encoding analysis} and its \href{\dataset/encoding-study/posthoc-frequency}{frequency diagnostic}.
+
+\begin{thebibliography}{6}
+\bibitem{bajcsy} R. Bajcsy. Active perception. \emph{Proceedings of the IEEE}, 76(8):996--1005, 1988. \href{https://doi.org/10.1109/5.5968}{doi:10.1109/5.5968}.
+\bibitem{li} H. Li, Y. Zhang, J. Zhu, S. Wang, M. A. Lee, H. Xu, E. Adelson, L. Fei-Fei, R. Gao, and J. Wu. See, hear, and feel: Smart sensory fusion for robotic manipulation. In \emph{Conference on Robot Learning}, PMLR 205:1368--1378, 2023.
+\bibitem{roma} R. Feng, Y. Chen, R. Song, H. Yang, Z. Wang, G. Yao, and D. Hu. ROMA: LLM system for real-world object-centric multi-sensory active perception. \href{https://arxiv.org/abs/2610.06955}{arXiv:2610.06955}, 2026.
+\bibitem{muse} X. Liu, R. Ma, H. Guo, Q. Li, Q. Yang, L. Luo, S. Jiang, C. Xu, J. Yang, and B. Guo. MuseVLA: An adaptive multimodal sensing vision-language-action model for robotic manipulation. \href{https://arxiv.org/abs/2606.17598}{arXiv:2606.17598}, 2026.
+\bibitem{lagbench} Q. Wen, B. Xu, H. Amro, H. Tan, H. Lin, C. Ruan, S. Liu, G. Yang, Y. Liu, J. Duan, B. He, J. Clemons, C. Kozyrakis, and W. Jiang. VLALagBench: Understanding when and why VLA inference latency matters. \href{https://mast.stanford.edu/pubs/vlalagbench/paper.pdf}{arXiv:2611.03103}, 2026.
+\bibitem{mujoco} E. Todorov, T. Erez, and Y. Tassa. MuJoCo: A physics engine for model-based control. In \emph{IEEE/RSJ International Conference on Intelligent Robots and Systems}, pp. 5026--5033, 2012.
+\end{thebibliography}
+\clearpage
+\onecolumn
+\appendix[Post hoc intervention on staging geometry]
+A shorter movement can place the robot between the sensor and the liquid. On a development scene, a forced dip from directly over the cup reached the surface in 0.122\,s, versus 1.004\,s from the original side pose. A separate matched camera exposure shows the cost of that shortcut (Fig.~\ref{fig:staging}). At 8.50\,s the modeled surface was 38.27\,\tempunit{} in every pose. Centering the strip over the cup reduced the measured thermal median to 23.25\,\tempunit{}. Only 1.95\% of the central region's rays reached the liquid. The original side pose measured 37.60\,\tempunit{} with 85.94\% of rays reaching the liquid. A lower, offset pose measured 37.50\,\tempunit{} with 83.98\% of rays reaching the liquid. Moving the arm occluded the fixed thermal camera.
+
+\begin{figure}[!ht]
+\centering\includegraphics[width=.93\textwidth]{staging-views}
+\caption{Development scene, independent of the scored posture rollouts. Each column pairs a fixed observer's RGB view (top) with the thermal camera's 32-by-24 reading (bottom) from the same simulation time. The white box encloses the central 4-by-4 pixels used by the controller. The surface temperature is identical in the three views.}
+\label{fig:staging}
+\end{figure}
+A subsequent comparison uses twelve new scenes, six heated and six subthreshold. Each uses all three poses at both zero and 0.5\,s command delay (72 resets). All six variants share the verified post-grasp state, pulse and 4.50\,s start of monitoring. The intervention changes the staging pose and its approach path together. The original 108-run experiment began monitoring at a different time, so we compare postures within these twelve scenes.
+
+\begin{table}[!ht]
+\centering\caption{Outcomes in the 72 scored posture rollouts. The first three outcome columns report counts among the six heated scenes. The final column reports correct dry outcomes among the six subthreshold scenes.}
+\small\begin{tabular}{@{}lrrrrr@{}}\toprule
+Staging pose & Delay (s) & Threshold detected & Hot task completed & Cold immersion & Correctly dry\\\midrule
+Original side & 0.0 & 5 & 3 & 2 & 6 \\
+Centered hover & 0.0 & 0 & 0 & 0 & 6 \\
+Low side & 0.0 & 5 & 0 & 0 & 6 \\\midrule
+Original side & 0.5 & 5 & 0 & 5 & 6 \\
+Centered hover & 0.5 & 0 & 0 & 0 & 6 \\
+Low side & 0.5 & 5 & 0 & 0 & 6 \\\bottomrule
+\end{tabular}\label{tab:staging}
+\end{table}
+The original side approach completed three of six heated scenes at zero delay and none at 0.5\,s. Centering the strip suppressed every trigger at both delays. The lower side pose detected five heated scenes at each delay, but the commanded strip never reached the water in any of those ten attempts. A \href{\dataset/thermal-staging/contact-audit.json}{read-only contact replay} of one evaluated late-pulse scene located a separate mechanical failure. At zero delay the strip contacted the cup in 634 physics steps and stayed at least 0.93\,mm above the modeled surface. The original side approach in the same scene had zero strip--cup contact steps and reached 6.33\,mm below the surface. These readings illustrate why shortening the planned approach must preserve both the thermal line of sight and a collision-free path. The \href{\dataset/thermal-staging}{matched run ledger and original RGB and IR frames} identify each assignment and camera sample.
+
+\end{document}
