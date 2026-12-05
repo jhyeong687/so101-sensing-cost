@@ -1,10 +1,10 @@
-const pilot = document.querySelector("#pilot");
-if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
-  pilot.play().catch(() => {});
-}
+const chapterMenu = document.getElementById("chapter-menu");
+const smallScreen = matchMedia("(max-width: 900px)");
+chapterMenu.open = !smallScreen.matches;
+smallScreen.addEventListener("change", event => { chapterMenu.open = !event.matches; });
 
 const sound = document.querySelector("#sound");
-const wave = document.querySelector("#wave");
+const wave = document.querySelector("#study-wave");
 const clip = document.querySelector("#clip");
 const playTime = document.querySelector("#audio-time");
 const pen = wave.getContext("2d");
@@ -48,7 +48,7 @@ clip.addEventListener("change", () => {
   const playing = !sound.paused;
   const sequence = ++switchIndex;
   sound.pause();
-  sound.src = "heldout-strong-" + clip.value + ".wav";
+  sound.src = "sensing-feedback/heldout-strong-" + clip.value + ".wav";
   sound.addEventListener("loadedmetadata", () => {
     if (sequence !== switchIndex) return;
     sound.currentTime = time;

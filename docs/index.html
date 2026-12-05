@@ -5,110 +5,195 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#101212">
   <meta name="description" content="SO-ARM101의 작업 성공률과 에피소드당 API 비용을 측정하는 연구. 가상 센서의 동기화된 기록과 실험 설계를 살펴볼 수 있다.">
-  <title>Sensor Skillbook · SO-ARM101</title>
-  <meta property="og:title" content="Sensor Skillbook">
-  <meta property="og:description" content="Selective Sensing and API Cost in Robot Manipulation · SO-ARM101 연구와 센서별 스킬 탐색과 동기화 기록">
-  <meta property="og:image" content="https://jhyeong687.github.io/so101-sensing-cost/media/astra/study/can_transfer/2026130400-C/poster.webp">
+  <title>When a Robot Needs to Sense · Sensor Skillbook</title>
+  <meta property="og:title" content="When a Robot Needs to Sense · Sensor Skillbook">
+  <meta property="og:description" content="네 과제, 48회 실행. 로봇이 센서를 요청하는 시점에 따른 성공률·호출·비용과 호출별 센서 원본을 공개한다.">
+  <meta property="og:image" content="https://jhyeong687.github.io/so101-sensing-cost/sensing-feedback/executions/can_transfer/2026156000-E/poster.webp">
   <link rel="stylesheet" href="style.css?v=decision-camera-2">
   <link rel="stylesheet" href="materials.css?v=decision-camera-2">
   <link rel="stylesheet" href="task-demos.css?v=decision-camera-2">
   <link rel="stylesheet" href="pilot.css?v=decision-camera-2">
-  <link rel="stylesheet" href="story.css?v=lab-chapters-1">
+  <link rel="stylesheet" href="story.css?v=unified-1">
   <script defer src="force-field.js?v=sensor-board-1"></script>
   <script defer src="sensor-board.js?v=sensor-board-2"></script>
-  <script defer src="pilot.js?v=sensor-board-2"></script>
   <script defer src="tactile.js?v=decision-camera-2"></script>
   <script defer src="replay-plots.js?v=decision-camera-2"></script>
   <script defer src="skillbook.js?v=decision-camera-2"></script>
   <script defer src="replay-media.js?v=decision-camera-2"></script>
+  <script defer src="pilot.js?v=unified-1"></script>
   <script defer src="materials.js?v=decision-camera-2"></script>
   <script defer src="app.js?v=lab-chapters-1"></script>
   <script defer src="task-demos.js?v=lab-chapters-1"></script>
   <script defer src="playback-speed.js?v=decision-camera-2"></script>
   <script defer src="lab-films.js?v=lab-chapters-1"></script>
+  <link rel="canonical" href="https://jhyeong687.github.io/so101-sensing-cost/">
+  <link rel="stylesheet" href="sensing-feedback/study.css?v=unified-1">
+  <script defer src="sensing-feedback/waveforms.js?v=unified-1"></script>
+  <script defer src="sensing-feedback/results-chart.js?v=unified-1"></script>
+  <script defer src="sensing-feedback/study.js?v=unified-1"></script>
+  <script defer src="sensing-feedback/executions.js?v=unified-1"></script>
+  <script defer src="sensing-feedback/acoustic-runs.js?v=unified-1"></script>
 </head>
 <body>
 <a class="skip" href="#main">본문으로 이동</a>
 <header class="mast"><div class="wrap mast-in">
-  <a class="brand" href="#top" aria-label="Sensor Skillbook 홈">Sensor Skillbook</a>
-  <nav aria-label="주요 메뉴"><a href="#contents">연구 안내</a><a href="#episodes">실험 영상</a><a href="#field-study">센서 실험실</a><a href="research/manuscript.pdf" download="Selective Sensing and the Cost of Completing a Robot Task.pdf">Paper</a><a class="github" href="https://github.com/jhyeong687/so101-sensing-cost">GitHub ↗</a></nav>
+  <a class="brand" href="#main" aria-label="Sensor Skillbook 홈">Sensor Skillbook</a>
+  <nav aria-label="주요 메뉴"><a href="#astra-runs">실행 데모</a><a href="#comparison">연구 결과</a><a href="#field-study">센서 실험실</a><a href="#record">자료</a><a href="sensing-feedback/When-a-Robot-Needs-to-Sense.pdf" download="When-a-Robot-Needs-to-Sense.pdf">논문 PDF</a></nav>
 </div></header>
 <main id="main">
-<section class="wrap pilot-hero" id="top">
-  <figure class="pilot-run">
-    <header class="film-title"><p>SO-ARM101 <span>/</span> MuJoCo <span>/</span> GPT-6.2 Astra</p><h1 lang="en">Selective Sensing and the Cost of Completing a Robot Task</h1><p class="research-question">로봇이 필요한 순간에 센서를 골라 보면, 한 과제를 끝내는 데 드는 비용은 어떻게 달라질까?</p></header>
-    <div class="cover-credits"><div class="pilot-authors" lang="en">Jinhyeong Lee<sup>*</sup> · Dowon Kim<sup>*</sup> · Sia Park<sup>*</sup> · Seunghyeon Park<sup>*</sup> · Donggeun Choi<sup>*</sup><small>* Equal contribution · Co-first authors</small></div>
-    <div class="cover-resources"><a class="button lime" href="research/manuscript.pdf" download="Selective Sensing and the Cost of Completing a Robot Task.pdf">Paper PDF ↓</a><a class="button quiet" href="https://github.com/jhyeong687/so101-sensing-cost">Code ↗</a><a class="button quiet" href="research/">연구보고서</a></div></div>
-<div class="run-tabs" aria-label="실험 장면 선택"><a href="research/?film=study/can_transfer/2026130400-C&amp;clock=episode#films" data-source="media/astra/study/can_transfer/2026130400-C/poster.webp" data-title="얇은 캔 이송" data-time="8.45" data-alt="빨간 캔을 잡은 그리퍼와 트레이" aria-current="true">얇은 캔</a>
-<a href="research/?film=study/warm_transfer/2026130100-C&amp;clock=episode#films" data-source="media/astra/study/warm_transfer/2026130100-C/poster.webp" data-title="따뜻한 통 이송" data-time="4.61" data-alt="단단한 시료통을 양쪽 손끝으로 잡은 그리퍼">단단한 통</a>
-<a href="research/?film=study/thermal_window/2026130200-C&amp;clock=episode#films" data-source="media/astra/study/thermal_window/2026130200-C/poster.webp" data-title="순간 가열 시험지" data-time="12.30" data-alt="컵 옆에서 시험지를 잡고 있는 그리퍼">시험지</a>
-<a href="research/?film=study/dropper/2026130300-C&amp;clock=episode#films" data-source="media/astra/study/dropper/2026130300-C/poster.webp" data-title="스포이드 한 방울" data-time="3.79" data-alt="스포이드 조작부를 누르는 두 손끝">스포이드</a></div>
-    <header class="mission-brief"><span>사람이 준 지시</span><blockquote id="pilot-goal">따뜻한 통 하나만 트레이 안에 똑바로 세워 줘.</blockquote><p id="pilot-rule">용기를 원래 모양 그대로 놓는다.</p><details class="grade-note"><summary>실험의 성공 기준</summary><p id="pilot-grade"></p></details></header>
-    <div class="hero-review-grid">
-    <div class="hero-sensors"><div class="pilot-camera">
-      <img id="pilot-still" src="media/astra/study/can_transfer/2026130400-C/camera-start.webp" width="1920" height="1080" alt="빨간 캔을 잡은 그리퍼와 트레이">
-      <video id="pilot-video" playsinline muted preload="none" hidden aria-label="선택한 Astra 실행의 MuJoCo 작업 카메라"></video>
-    </div>
-    <div class="film-call"><small id="film-now">연구자 카메라 · 8.45 s</small><div class="camera-buttons"><button type="button" id="film-play" aria-label="실행 영상 재생" disabled>▶ 재생</button><button type="button" id="hero-zoom" aria-pressed="false">촉각 지도 보기</button></div></div>
-    <div class="hero-pads"><div class="hero-pad-tools"><span>연구자용 촉각 · 양손 각 77점</span></div><svg id="hero-field" viewBox="24 0 552 310" role="img" aria-label="같은 시각의 왼쪽과 오른쪽 패드 측정점과 힘 벡터"></svg></div>
-    <div class="hero-force"><span>양손 압축력 <small>N · 100 Hz</small></span><svg id="hero-force-chart" viewBox="0 0 540 64" preserveAspectRatio="none" aria-label="에피소드 전체의 양손 법선력과 현재 시각"></svg><output id="hero-force-read">—</output></div>
-</div>
-    <section class="packet" aria-label="호출별 모델 입력">
-      <div class="decision-head"><b>Astra가 받은 입력</b><label><span class="sr-only">센서 조건</span><select id="hero-arm"><option value="C">C · 선택 관측</option><option value="A">A · 전체 센서</option></select></label><label><span class="sr-only">판단 선택</span><select id="hero-call" aria-label="기록된 판단 선택"></select></label></div>
-      <div class="packet-nav"><button type="button" id="decision-prev" aria-label="이전 판단">← 이전 판단</button><button type="button" id="decision-next" aria-label="다음 판단">다음 판단 →</button><a id="call-link" href="#top">이 판단 링크 ↗</a></div>
-      <div class="packet-clock"><span><span id="film-call-id">Astra · 실험 기록</span> <span id="channel-count"></span></span><p class="packet-time" id="packet-time"></p></div>
-      <div id="packet-images" class="sensor-board" role="group" aria-label="센서별 전달 상태"></div>
-      <button type="button" class="sample-jump" id="packet-touch" disabled>촉각 입력 시점 보기</button>
-      <p class="board-note">표시 시각은 표본을 얻은 때다. 이력은 이전 판단에서 다시 보낸 표본이다. <span id="packet-temperature"></span></p>
-    </section><div class="decision-outcome">
-      <p id="packet-state"></p>
-      <div class="packet-decision"><span>모델이 선택한 스킬</span><strong id="packet-choice">기록 불러오는 중</strong><p id="packet-result"></p></div>
-      <p id="packet-prior" hidden></p>
-      <p class="packet-links"><a href="#decision-log">이 판단의 토큰과 측정점 수치</a></p>
-</div></div>
-    <figcaption><div><strong id="pilot-name">얇은 캔 이송</strong><small id="pilot-time">선택 관측 · 양손 접촉 최대 · 8.45 s</small></div><div class="pilot-media-actions"><button type="button" id="pilot-peak">연구자 계측 · 최대 접촉</button><a id="pilot-hd" href="media/astra/study/can_transfer/2026130400-C/camera.mp4">1080p 원본 ↗</a><a id="pilot-watch" href="research/?film=study/can_transfer/2026130400-C&amp;clock=episode#films">전체 기록 ↗</a></div></figcaption>
-    <details class="hero-decisions" id="decision-log"><summary>호출 상세 기록 · 토큰과 센서 원본</summary><div class="decision-action"><strong id="hero-skill">기록 읽는 중</strong><span id="hero-usage"></span></div>
-      <dl class="decision-channels"><div><dt>이번 센서 입력</dt><dd id="hero-input">—</dd></div><div><dt>이력에서 다시 보낸 원본</dt><dd id="hero-history">—</dd></div></dl>
-      <details id="hero-evidence"><summary>원본 이미지와 점별 촉각 수치</summary><div id="hero-attachments"></div></details><details id="packet-raw"><summary>모델에 보낸 전체 텍스트 · 과제 설명, 로봇 상태, 관측 이력</summary><pre id="packet-text"></pre></details>
-    </details>
+<div class="study wrap"><section class="opening" aria-labelledby="paper-title">
+  <div class="intro"><p class="eyebrow">SO-ARM101 / MuJoCo / GPT-6.2 Astra</p>
+    <h1 id="paper-title" lang="en">When a Robot<br>Needs to Sense</h1>
+    <p class="paper-subtitle" lang="en">Input Cost, Timing, and Encoding</p>
+    <p class="lead">따뜻한 캔을 옮기거나 용액에 시험지를 담글 때, 로봇은 온도와 손끝 힘을 언제 확인해야 할까? 네 과제에서 Astra가 받은 감각과 다음 동작을 짝지어 기록했다.</p>
+    <p class="authors" lang="en">Jinhyeong Lee · Dowon Kim · Sia Park · Seunghyeon Park · Donggeun Choi<br><span>Equal contribution · Co-first authors</span></p>
+    <div class="paper-actions"><a class="button lime" href="sensing-feedback/When-a-Robot-Needs-to-Sense.pdf" download="When-a-Robot-Needs-to-Sense.pdf">논문 PDF 다운로드</a><a href="#astra-runs">실행 데모</a><a href="#record">데이터와 코드</a></div>
+  </div>
+  <figure class="hero-film"><video id="pilot" controls playsinline muted loop preload="metadata" data-scroll-film poster="sensing-feedback/executions/thermal_window/2026156102-E/poster.webp" src="sensing-feedback/executions/thermal_window/2026156102-E/episode.mp4" aria-label="순간 가열 시험지의 동작 직후 관측 조건 실행"></video>
+    <figcaption><b>순간 가열 시험지</b><a href="?case=2026156102-E&amp;call=11#astra-runs">침지 직전 모델이 받은 입력</a><span data-speed-control="대표 실행"></span></figcaption>
   </figure>
 </section>
-<div class="home-reading wrap">
-  <aside class="story-contents" id="contents">
-    <strong>연구 안내</strong>
-    <nav aria-label="연구 안내 목차">
-      <div class="toc-group" role="group" aria-labelledby="research-contents"><h2 id="research-contents">Astra 비교 실험</h2>
-        <a href="#top">로봇과 모델 입력</a><a href="#how-it-works">실험 설계</a><a href="#episodes">과제별 영상</a><a href="#overview">비교 결과</a><a href="#findings">관측 시점과 이력</a>
-      </div>
-      <div class="toc-group" role="group" aria-labelledby="lab-contents"><h2 id="lab-contents">센서 실험실</h2>
-        <a href="#field-study">센서 점검 영상</a><a href="#observatory">15초 동기화 기록</a><a href="#demos">작업 지시와 판정</a><a href="#native-title">그리퍼 촉각</a><a href="#materials">시료별 계측</a><a href="#rig">센서 배치</a><a href="#protocol">초기 관측 비교</a><a href="#resources">재현 자료</a>
-      </div>
-    </nav>
-  </aside>
-  <div class="chapter-body">
-  <article class="home-chapters">
-    <section id="how-it-works"><h2>같은 장면에서 관측 방식만 바꾼다</h2>
-      <p>네 과제에 각각 하나의 장면을 정했다. 각 장면에서 같은 지시와 초기 상태를 두 번 주고, 같은 Astra 모델이 매 호출마다 관측·이동·파지·종료 중 한 가지 스킬을 고르게 했다. 이동 목표는 MuJoCo의 로컬 제어기가 실행한다.</p>
-      <dl class="study-arms"><div><dt>A · 전체 센서</dt><dd>매 판단에 좌우와 손목 RGB, 깊이, 양손 촉각, 열화상, 소리의 최신 표본을 보낸다.</dd></div><div><dt>C · 선택 관측</dt><dd>모델이 관측 스킬을 요청하면 결과가 다음 판단에 들어간다. 이전 표본도 같은 이력 보존 규칙에 따라 다시 전달될 수 있다.</dd></div></dl>
-      <p>성공은 독립 평가기가 장면 상태로 판정한다. 비용은 첫 지시부터 종료까지 기록된 입력·캐시 입력·출력 토큰을 API 단가로 환산해 합산한다. <a href="research/#methods">평가 방법과 센서 구성</a></p>
-    </section>
-    <section id="episodes"><h2>네 과제의 실행 영상</h2><p>각 과제에서 전체 센서와 선택 관측을 한 번씩 실행했다. 조건을 고르면 그 실행의 로봇 영상과 모델 입력이 함께 재생된다.</p><div class="episode-library">
-      <article class="episode-entry"><a class="episode-cover" aria-label="얇은 캔 이송 선택 관측 재생" href="?task=can_transfer&amp;condition=C&amp;play=1#top"><img src="media/astra/study/can_transfer/2026130400-C/camera.webp" alt="얇은 캔 이송 작업 카메라" loading="lazy" width="1920" height="1080"><span aria-hidden="true">▶</span></a><h3>얇은 캔 이송</h3><p>따뜻한 캔만 옮기고 두 캔에 남은 변형이 각각 0.4 mm 이하인지 확인한다.</p><div class="episode-links"><a href="?task=can_transfer&amp;condition=A&amp;play=1#top" aria-label="얇은 캔 이송 전체 센서 재생">전체 센서 <small>13회 호출</small></a><a href="?task=can_transfer&amp;condition=C&amp;play=1#top" aria-label="얇은 캔 이송 선택 관측 재생">선택 관측 <small>21회 호출</small></a></div></article>
-      <article class="episode-entry"><a class="episode-cover" aria-label="단단한 통 이송 선택 관측 재생" href="?task=warm_transfer&amp;condition=C&amp;play=1#top"><img src="media/astra/study/warm_transfer/2026130100-C/camera.webp" alt="단단한 통 이송 작업 카메라" loading="lazy" width="1920" height="1080"><span aria-hidden="true">▶</span></a><h3>단단한 통 이송</h3><p>따뜻한 통만 트레이에 세우고 손을 뗀 뒤 0.5초 동안 안정적으로 서 있는지 확인한다.</p><div class="episode-links"><a href="?task=warm_transfer&amp;condition=A&amp;play=1#top" aria-label="단단한 통 이송 전체 센서 재생">전체 센서 <small>11회 호출</small></a><a href="?task=warm_transfer&amp;condition=C&amp;play=1#top" aria-label="단단한 통 이송 선택 관측 재생">선택 관측 <small>19회 호출</small></a></div></article>
-      <article class="episode-entry"><a class="episode-cover" aria-label="순간 가열 시험지 선택 관측 재생" href="?task=thermal_window&amp;condition=C&amp;play=1#top"><img src="media/astra/study/thermal_window/2026130200-C/camera.webp" alt="순간 가열 시험지 작업 카메라" loading="lazy" width="1920" height="1080"><span aria-hidden="true">▶</span></a><h3>순간 가열 시험지</h3><p>12초 안에 컵 표면이 34 °C에 닿으면 시험지를 담갔다 꺼낸다. 끝까지 닿지 않으면 시험지를 마르게 유지한다.</p><div class="episode-links"><a href="?task=thermal_window&amp;condition=A&amp;play=1#top" aria-label="순간 가열 시험지 전체 센서 재생">전체 센서 <small>10회 호출</small></a><a href="?task=thermal_window&amp;condition=C&amp;play=1#top" aria-label="순간 가열 시험지 선택 관측 재생">선택 관측 <small>16회 호출</small></a></div></article>
-      <article class="episode-entry"><a class="episode-cover" aria-label="스포이드 한 방울 선택 관측 재생" href="?task=dropper&amp;condition=C&amp;play=1#top"><img src="media/astra/study/dropper/2026130300-C/camera.webp" alt="스포이드 한 방울 작업 카메라" loading="lazy" width="1920" height="1080"><span aria-hidden="true">▶</span></a><h3>스포이드 한 방울</h3><p>양쪽 버튼을 눌러 원 안에 물 한 방울을 떨어뜨리고 두 버튼을 모두 놓는다.</p><div class="episode-links"><a href="?task=dropper&amp;condition=A&amp;play=1#top" aria-label="스포이드 한 방울 전체 센서 재생">전체 센서 <small>7회 호출</small></a><a href="?task=dropper&amp;condition=C&amp;play=1#top" aria-label="스포이드 한 방울 선택 관측 재생">선택 관측 <small>15회 호출</small></a></div></article>
-    </div><p class="section-link"><a href="research/#films">배속 재생 · 연구자 카메라와 전체 센서 합성 영상</a></p></section>
-    <section id="overview"><h2>판단 한 번은 저렴해졌고, 과제 전체 비용은 늘었다</h2>
-      <div class="pilot-stats" aria-label="전체 센서와 선택 관측 비교"><div><span>성공한 실행 · 전체 / 선택</span><strong>4/4 <i>·</i> 4/4</strong><small>조건별 네 장면</small></div><div><span>판단 한 번의 평균 환산비</span><strong>−20.6%</strong><small>전체 센서 대비</small></div><div><span>네 과제 합산 환산비</span><strong>+37.4%</strong><small>$3.6604 → $5.0299</small></div></div>
-      <figure class="study-figure"><a href="research/#results"><img src="research/figures/decision-mix.svg?v=labels-2" loading="lazy" alt="전체 센서 41회와 선택 관측 71회의 호출을 관측 요청과 그 밖의 명령으로 나눈 비교"></a><figcaption>전체 센서에서 관측 요청은 2회, 선택 관측에서는 29회였다. 두 조건의 총 호출 수 차이 30회 중 27회가 여기서 생겼다. <a href="research/#results">과제별 비용·응답 대기·토큰</a></figcaption></figure>
-    </section>
-    <section id="findings"><h2>언제 보고, 다음 판단에 무엇을 남길까?</h2>
-      <div class="evidence-reading"><article><h3>온도를 읽은 때와 시험지가 닿은 때</h3><p>선택 관측은 3.25초에 컵 중앙의 4 × 4픽셀에서 34.65 °C를 읽었다. 시험지가 처음 젖은 시점은 13.78초였고, 그때 용액 표면은 26.0 °C였다. 이 지시는 앞서 기준에 닿은 뒤의 침지를 허용한다.</p><a href="research/#interpretation">열화상 원본과 두 실행의 침지 시점</a></article>
-      <article><h3>다시 들어온 센서 표본</h3><p>선택 관측 71회 중 58회에 이전 센서 원본이 포함됐다. 얇은 캔의 16번째 판단처럼 새 RGB와 과거 열화상을 함께 쓰는 경우도 있었다.</p><a href="?task=can_transfer&amp;condition=C&amp;call=16#top">캔의 16번째 판단</a> · <a href="research/#history">이력 보존 방식 비교</a></article></div>
-      <p class="timing-result"><strong>관측 시점을 바꾼 별도 대조 실험</strong> · 고정 제어기로 가열 시각을 1.5초 옮기자 고정된 두 시점에서 읽는 방식은 48개 장면 중 24개를 판별했다. 기준 도달을 현장에서 감시한 방식은 48개를 모두 판별했다. <a href="research/#timed-sensing">온도 곡선과 192회 조작 검증</a></p>
-    </section>
-    <p class="study-scope">위 여덟 실행은 시뮬레이션에서 과제당 한 장면씩 짝지은 파일럿이다. 다른 장면에서의 성공률과 실제 로봇의 응답 대기 중 온도·접촉 변화는 후속 검증이 필요하다.</p>
-  </article>
+<div class="study-takeaway"><b>연구 결과</b><p>세 관측 방식 모두 16개 장면 중 15개를 마쳤다. 전체 센서를 매번 받은 방식이 성공 한 건당 가장 저렴했다. 센서를 따로 요청하던 로봇은 동작 끝에 관측을 붙이자 왕복을 줄였다. <a href="#comparison">결과 그래프</a></p></div></div>
+<div class="home-reading wrap"><aside class="story-contents" id="contents"><details id="chapter-menu" open><summary>연구 목차</summary><nav aria-label="연구 안내 목차">
+<div class="toc-group"><h2>본실험</h2><a href="#astra-runs">로봇 실행과 모델 입력</a><a href="#comparison">성공률·호출·비용</a><a href="#reconsider">상황이 바뀐 뒤의 재판단</a><a href="#sensor-cost">센서별 입력 비용</a><a href="#depth">손목 깊이</a><a href="#temperature">열화상과 침지 시점</a><a href="#model-audio">소리와 파지</a><a href="#study-design">비교 실험 설계</a></div>
+<div class="toc-group"><h2>센서 실험실</h2><a href="#field-study">센서 점검 영상</a><a href="#observatory">15초 동기화 기록</a><a href="#demos">작업 지시와 판정</a><a href="#native-title">그리퍼 촉각</a><a href="#materials">시료별 계측</a><a href="#rig">장치와 배치</a></div>
+<div class="toc-group"><h2>초기 파일럿</h2><a href="#top">8회 실행과 모델 입력</a><a href="#overview">파일럿 결과</a><a href="#inputs">센서 표본의 이력</a></div>
+<div class="toc-group"><h2>자료</h2><a href="#record">논문·데이터·코드</a></div>
+</nav></details></aside>
+<div class="chapter-body">
+<div class="study"><section id="astra-runs"><div class="sectionhead"><p class="eyebrow">Astra in MuJoCo</p><h2>로봇은 방금 무엇을 보고 움직였을까?</h2></div>
+<p class="readable">왼쪽 영상은 로봇을 밖에서 본 장면이다. 오른쪽에는 선택한 호출에서 Astra에 전달된 감각만 켜진다. 촬영 시각을 보면 방금 받은 표본과 이력에서 다시 보낸 표본을 구별할 수 있다.</p>
+<nav class="task-previews" aria-label="과제별 대표 실행"><a href="?case=2026156000-E&amp;play=1#astra-runs"><img src="sensing-feedback/executions/can_transfer/2026156000-E/poster.webp" loading="lazy" width="320" height="180" alt=""><span>얇은 캔 이송</span></a>
+<a href="?case=2026156200-E&amp;play=1#astra-runs"><img src="sensing-feedback/executions/warm_transfer/2026156200-E/poster.webp" loading="lazy" width="320" height="180" alt=""><span>단단한 통 다시 잡기</span></a>
+<a href="?case=2026156102-E&amp;play=1#astra-runs"><img src="sensing-feedback/executions/thermal_window/2026156102-E/poster.webp" loading="lazy" width="320" height="180" alt=""><span>순간 가열 시험지</span></a>
+<a href="?case=2026156300-E&amp;play=1#astra-runs"><img src="sensing-feedback/executions/dropper/2026156300-E/poster.webp" loading="lazy" width="320" height="180" alt=""><span>스포이드 한 방울</span></a></nav>
+<p id="cohort-progress" class="note" role="status">실행 기록을 불러오는 중</p>
+<div id="cohort-player" hidden><p><label for="cohort-case">과제 · 조건 · 시드 </label><select id="cohort-case"></select></p>
+<p id="cohort-goal"></p><div class="cohort-layout"><figure class="sensor-film"><video id="cohort-film" controls muted playsinline preload="metadata"></video>
+<figcaption><b id="cohort-clock"></b><span data-speed-control="Astra 실행 영상"></span></figcaption></figure>
+<aside class="cohort-input" aria-label="Astra가 받은 입력">
+<label for="cohort-turn">Astra가 받은 입력</label> <select id="cohort-turn" aria-label="모델 호출 선택"></select>
+<p id="cohort-command"></p><div id="cohort-board" class="sensor-board"></div>
+<p id="cohort-feedback" class="note"></p></aside></div>
+<dialog id="cohort-detail"><form method="dialog"><h2>센서 원본</h2><button>닫기</button></form><p class="sample-caption"></p><div class="sample-detail"></div></dialog>
+<p id="cohort-usage" class="note"></p>
+<details class="sensor-table"><summary>판단과 실행 · 전체 호출</summary><div class="table-viewport" tabindex="0" role="region" aria-label="호출 기록"><table><thead><tr><th>호출</th><th>스킬</th><th>응답 대기</th><th>입력 토큰</th><th>출력 토큰</th><th>동작 후 시각</th></tr></thead><tbody id="cohort-ledger"></tbody></table></div></details>
+<p><a id="cohort-csv" download>호출 기록 CSV</a> · <a id="cohort-trace">실행 시각 JSON</a> · <a href="sensing-feedback/executions/index.json">48개 배정과 공개 결과</a></p></div>
+<p class="note">영상은 MuJoCo 시간으로 재생한다. 로봇이 멈춘 동안의 호출들은 같은 장면을 공유한다. 응답 대기는 영상 아래 전체 경과에 포함했다. 영상의 음량 버튼으로 모의 마이크 소리를 들을 수 있다.</p>
+<p class="readable"><a href="?case=2026156200-E&amp;call=7#astra-runs">단단한 통을 다시 잡은 7번째 호출</a>에서 양손의 힘은 약 0.07 N과 0.22 N이었다. Astra는 턱 간격을 27 mm에서 25.5 mm로 좁히고 동작 직후의 촉각과 손목 영상을 다시 요청했다.</p>
+
+</section>
+<!-- cohort-results start -->
+<section id="comparison"><div class="sectionhead"><p class="eyebrow">Paired experiment</p><h2>같은 과제를 마치는 데 얼마가 들었을까?</h2></div>
+<p class="readable">전체 센서 A는 판단할 때마다 감각을 받는다. C는 센서를 별도로 요청하고, E는 움직임을 지시하면서 동작 직후의 감각도 요청할 수 있다.</p>
+<div id="outcome-chart"></div>
+<details class="sensor-table"><summary>조건별·과제별 수치 표</summary>
+<div class="table-viewport" tabindex="0" role="region" aria-label="공통 장면의 세 조건 비교"><table id="condition-totals"><thead><tr><th scope='col'>조건</th><th scope='col'>성공 / 배정</th><th scope='col'>모델 호출</th><th scope='col'>별도 센서 요청</th><th scope='col'>성공 1건당 환산액</th></tr></thead><tbody><tr><th scope='row'>A · 전체 센서</th><td>15 / 16</td><td>134</td><td>12</td><td>$0.638</td></tr><tr><th scope='row'>C · 별도 요청</th><td>15 / 16</td><td>270</td><td>129</td><td>$0.930</td></tr><tr><th scope='row'>E · 동작 직후 요청</th><td>15 / 16</td><td>192</td><td>52</td><td>$0.876</td></tr></tbody></table></div>
+<div class="table-viewport" tabindex="0" role="region" aria-label="과제별 성공과 평균 호출"><table><caption>과제별 성공 / 배정 · 한 실행의 평균 호출 수</caption><thead><tr><th scope="col">과제</th><th scope="col">전체 A</th><th scope="col">별도 요청 C</th><th scope="col">동작 직후 E</th></tr></thead><tbody><tr><th scope='row'>얇은 캔 이송</th><td>6 / 6 · 10.5회</td><td>6 / 6 · 22.2회</td><td>6 / 6 · 15.7회</td></tr><tr><th scope='row'>순간 가열 시험지</th><td>5 / 6 · 6.5회</td><td>5 / 6 · 11.2회</td><td>5 / 6 · 9.0회</td></tr><tr><th scope='row'>단단한 통 이송</th><td>2 / 2 · 9.5회</td><td>2 / 2 · 21.5회</td><td>2 / 2 · 12.5회</td></tr><tr><th scope='row'>스포이드 한 방울</th><td>2 / 2 · 6.5회</td><td>2 / 2 · 13.5회</td><td>2 / 2 · 9.5회</td></tr></tbody></table></div>
+</details>
+<details class="sensor-table"><summary>같은 장면끼리 비교한 결과와 비용 계산</summary>
+<figure class="depth-figure"><img src="sensing-feedback/registered-comparison.png" alt="동일 장면을 연결한 조건별 호출 수와 토큰 단가 환산액. 실패는 X로 표시함." loading="lazy"><figcaption>각 선은 과제와 초기 상태가 같은 한 장면이다. 각 조건에 실패한 실행의 호출과 비용도 포함했다.</figcaption></figure>
+<p class="note">금액은 구독에서 확인한 토큰에 당시 API 단가를 적용한 값이다. 응답 전에 연결이 끊긴 5건은 사용량을 알 수 없다. 영향을 받은 장면 세 조건을 모두 제외하면 11개 장면의 E−C 성공당 환산액 차이는 -0.074달러다.</p>
+<p>16개 장면의 E−C 총 환산액 차이를 두 부분으로 나눴다. 호출 횟수 변화에 해당하는 금액은 -4.639달러, 한 번의 호출에 든 평균 금액 변화는 +3.834달러였다. 두 값은 성공·실패를 포함한 전체 실행의 차이로 합쳐진다. <a href="https://github.com/jhyeong687/so101-sensing-cost/blob/main/experiments/2026-12-05/subscription-study/cost-bridge.csv">장면별 계산</a></p>
+</details>
+<p>가열된 시험지 3개 장면의 9회 실행에서 기존 과제 성공은 6회였고, 실제로 뜨거울 때 처음 담그는 조건까지 충족한 실행은 0회였다. 기준 미달 장면은 9/9회에서 마른 상태로 끝났다.</p>
+<p>일찍 가열된 첫 장면에서 세 방식 모두 2.75초에 34.75°C를 받았다. A와 C의 시험지는 끝까지 젖지 않았다. <a href="?case=2026156102-E&amp;call=11#astra-runs">E의 11번째 호출</a>에는 12.00초에 측정한 25.6°C의 열화상도 이력으로 들어갔다. 그다음 움직임에서 13.75초에 처음 담가 1.54초 유지했고 그때 물은 26.0°C였다. 원래 지시는 ‘한 번이라도 34°C에 닿으면 그 뒤 담가라’였으므로 성공이다. ‘담그는 순간에도 뜨거워야 한다’는 별도 기준에서는 같은 실행이 실패했다.</p>
+<details class="sensor-table"><summary>동작이 거부됐을 때 센서가 돌아왔을까?</summary><p>처음 네 장면에서 발견한 동작 거부를 다음 열두 장면에서도 확인했다. 이동이나 파지 뒤에 센서를 요청한 명령 85개 가운데 15개가 거부되어 새 측정이 돌아오지 않았다. 해당 현상은 8개 장면에서 발생했다.</p>
+</details>
+<details class="sensor-table"><summary>모델이 실제로 받은 일곱 입력</summary><p>새 측정이나 이력에 남은 측정이 한 번이라도 실린 호출 수다. 한 호출에 여러 채널이 들어갈 수 있다.</p>
+<div class="table-viewport"><table><thead><tr><th>센서</th><th>전체 (A)</th><th>별도 요청 (C)</th><th>동작 직후 (E)</th></tr></thead><tbody><tr><th scope='row'>왼쪽 RGB</th><td>134</td><td>172</td><td>153</td></tr><tr><th scope='row'>오른쪽 RGB</th><td>134</td><td>116</td><td>87</td></tr><tr><th scope='row'>손목 RGB</th><td>134</td><td>65</td><td>105</td></tr><tr><th scope='row'>손목 깊이</th><td>134</td><td>0</td><td>0</td></tr><tr><th scope='row'>열화상</th><td>134</td><td>113</td><td>92</td></tr><tr><th scope='row'>음향</th><td>134</td><td>5</td><td>7</td></tr><tr><th scope='row'>양손 촉각</th><td>134</td><td>81</td><td>115</td></tr></tbody></table></div></details>
+<!-- stationary-result start -->
+<p>이후 여덟 장면 중 5개에서 거부 직후의 상태를 복원할 수 있었다. 원래 피드백으로 다시 판단했을 때 팔이나 턱이 1 mm 이상 움직인 경우는 5/5회였고, 멈춰 있는 동안 요청한 센서까지 돌려줬을 때는 4/5회였다. 한 번의 다음 명령만 평가했다. <a href='https://github.com/jhyeong687/so101-sensing-cost/blob/main/experiments/2026-12-05/subscription-study/recovery-actions.csv'>복원 장면과 다음 동작</a></p>
+<!-- stationary-result end -->
+<details class="sensor-table"><summary>이전 실험의 응답 대기는 왜 더 길었을까?</summary>
+<figure class="depth-figure"><img src="sensing-feedback/transport-waits.png" loading="lazy" alt="이전 파일럿과 새 실험에서 HTTP 429 기록 유무에 따른 호출별 경과 초. 검은 가로선은 중앙값."><figcaption>이전 112회 중 429가 기록된 45회는 중앙값 575.8초, 나머지 67회는 18.5초였다. 새 본실험 596회 전체의 중앙값은 11.2초다. 모델 추론, 통신, 재연결이 포함된 클라이언트 측 시간이다.</figcaption></figure></details>
+<p class="links"><a href="https://github.com/jhyeong687/so101-sensing-cost/blob/main/experiments/2026-12-05/subscription-study/episodes.csv">48회 원장</a><a href="https://github.com/jhyeong687/so101-sensing-cost/blob/main/experiments/2026-12-05/subscription-study/channel-use.csv">조건별 센서 전달</a><a href="https://github.com/jhyeong687/so101-sensing-cost/blob/main/experiments/2026-12-05/subscription-study/temperature-at-entry.csv">첫 침지 온도</a><a href="https://github.com/jhyeong687/so101-sensing-cost/blob/main/experiments/2026-12-05/subscription-study/evidence">모델 입력·응답 원본</a></p></section>
+<!-- cohort-results end -->
+<section id="reconsider"><div class="sectionhead"><p class="eyebrow">Revising a decision</p><h2>처음에는 맞았던 판단을 언제 바꿔야 할까?</h2></div>
+<p class="readable">선반까지의 거리를 정하거나 캔을 계속 잡기로 한 뒤에 상황이 바뀔 수 있다. 아래 실험에서는 같은 시뮬레이션 장면을 다시 시작해 처음 판단을 유지하거나, 새로 본 감각으로 동작을 바꿨다. 그대로인 장면도 함께 시험했다. 영상은 각 실행의 명령과 실제 접촉을 재현한 규칙 제어기 기록이다.</p>
+<div class="redecision-grid">
+<article><h3>이동한 선반을 다시 겨냥하기</h3>
+<video controls muted playsinline preload="none" poster="sensing-feedback/rack-recheck.jpg" src="sensing-feedback/rack-recheck.mp4" aria-label="선반이 이동했을 때 처음 접근 거리와 새 깊이로 수정한 접근 비교"></video><div data-speed-control="선반 재관측"></div>
+<p>0.85초에 깊이를 다시 확인하면 선반이 움직인 32개 장면에서 모두 접근 거리를 고쳤고, 멈춰 있던 32개에서는 처음 거리를 유지했다. 새 RGB로도 가장자리가 보이는 32개는 모두 성공했다. 가장자리를 가린 상태에서 선반이 이동한 16개는 RGB가 그대로여서 모두 놓쳤다.</p></article>
+<article><h3>나중에 찌그러진 캔 놓기</h3>
+<video controls playsinline preload="none" poster="sensing-feedback/can-redecision.png" src="sensing-feedback/can-redecision.mp4" aria-label="뒤늦은 캔 외피 변형 후 소리를 다시 들은 행동과 첫 판단을 유지한 행동"></video><div data-speed-control="캔 재판단"></div>
+<p>첫 파지 판단은 24개 장면에서 모두 맞았다. 처음에 유지하기로 한 16개 중 4개가 뒤늦게 변형됐다. 새 소리를 들으면 그 4개만 놓았다. 첫 음원을 다시 쓰면 4개 모두 계속 잡았다. 영상 속 캔은 2.7645초에 이미 변형됐고, 그 뒤의 동작을 비교한다.</p></article>
+</div>
+<h3 class="subhead">손끝에서 한 번, 온도 이력에서 한 번</h3>
+<p class="readable">시험지를 집어 올려, 연속 두 번 34°C 이상으로 관측한 시료에만 담근다. 좁은 손잡이를 잡은 첫 장면에서 양손 모두 0 N이었다. 턱을 15 mm에서 12 mm로 다시 닫자 양쪽에 약 0.61 N이 걸렸다. 이제 파지는 됐지만, 담가도 되는지는 아직 정해지지 않았다.</p>
+<ol class="gate-history" aria-label="한 평가 장면의 실제 판독 이력">
+<li><time>5.00 s</time><strong>28.3 °C</strong><span>기준 미달 · 대기</span></li><li><time>7.25 s</time><strong>36.7 °C</strong><span>첫 양성 · 한 번 더 확인</span></li><li><time>9.50 s</time><strong>36.6 °C</strong><span>연속 두 번째 양성 · 침지 명령</span></li></ol>
+<figure class="sensor-film"><video controls muted playsinline preload="none" poster="sensing-feedback/two-checks.jpg" src="sensing-feedback/two-checks.mp4"></video>
+<figcaption><b>같은 팔·시험지·온도에서 판단 규칙만 바꾼 재생</b><span>왼쪽은 두 판독을 기억하고, 오른쪽은 최신 온도 한 개를 쓴다.</span><span data-speed-control="복합 과제 영상"></span></figcaption></figure>
+<p class="readable">왼쪽에서 시험지가 실제로 젖은 시각은 10.496초다. 오른쪽은 첫 양성만 보고 8.250초에 담갔다. 두 실행 모두 손잡이는 제대로 잡았다. 따로 확인한 촉각 생략 조건에서는 온도 조건을 맞춰 같은 9.50초에 명령했지만, 빈 집게만 내려가 시험지가 끝까지 마른 채 남았다.</p>
+<div class="table-viewport redecision-results" tabindex="0" role="region" aria-label="온도 이력과 파지 조건별 결과"><table><thead><tr><th scope="col">규칙 제어기</th><th scope="col">온도만 판정<br>24개 장면</th><th scope="col">파지와 온도 함께<br>16개 장면</th></tr></thead><tbody>
+<tr><th scope="row">최근 두 온도 유지 · 복합 과제는 촉각 확인</th><td>24 / 24</td><td>16 / 16</td></tr>
+<tr><th scope="row">최신 온도 한 개만 사용</th><td>12 / 24</td><td>4 / 16</td></tr>
+<tr><th scope="row">처음 온도를 계속 사용</th><td>15 / 24</td><td>—</td></tr>
+<tr><th scope="row">재파지 생략 · 처음 간격 15 mm</th><td>—</td><td>8 / 16</td></tr>
+<tr><th scope="row">처음부터 12 mm까지 닫기</th><td>—</td><td>16 / 16</td></tr></tbody></table></div>
+<p class="readable">단순하게 매번 12 mm까지 닫는 방식도 복합 과제를 전부 통과했다. 각 장면에서 들어 올리기 직전의 좌우 하중을 합해 평균을 내면 고정 파지는 2.77 N, 촉각을 확인한 방식은 1.57 N이었다. 촉각 방식은 좁은 손잡이 8개를 한 번씩 더 잡았다. 이 비교에서는 파지력과 추가 동작 수가 서로 다른 대가였다.</p>
+<p class="note">표의 횟수는 규칙별 성공 장면 수다. 같은 장면에서 조건을 바꿔 반복했다. 대시는 그 조합을 실행하지 않았다는 뜻이다. <a href="https://github.com/jhyeong687/so101-sensing-cost/tree/main/experiments/2026-12-05/redecision-study">네 과제의 장면·대조군·실행 원장</a></p>
+</section>
+<!-- sensor-cost start -->
+<section id="sensor-cost"><div class="sectionhead"><p class="eyebrow">121 matched requests</p><h2>감각 하나를 더 보내면 입력은 얼마나 늘어날까?</h2></div>
+<p class="readable">같은 상태와 이력을 담은 11개 요청에서 입력만 바꾸고, 모델이 동일한 형식으로 수신 확인을 보내게 했다. 센서가 비어 있는 요청과 비교하면 손목 깊이의 입력 증가량 중앙값이 642토큰으로 가장 컸다.</p>
+<figure class="depth-figure"><img src="sensing-feedback/sensor-token-cost.png" alt="일곱 센서에서 파지 전·하중 정점·해제 뒤 입력의 실제 토큰 증가량" loading="lazy"><figcaption>점 하나는 해당 센서를 넣은 요청과 같은 맥락의 빈 요청 사이 입력 토큰 차이다.</figcaption></figure>
+<div class="table-viewport" tabindex="0" role="region" aria-label="센서별 측정 결과"><table><thead><tr><th>센서</th><th>증가 토큰 중앙값</th><th>증가 토큰 범위</th><th>호출 전체 대기 중앙값</th><th>호출 전체 환산액 중앙값</th></tr></thead><tbody><tr><th scope='row'>왼쪽 RGB</th><td>421</td><td>421 ~ 421</td><td>6.41초</td><td>$0.0290</td></tr><tr><th scope='row'>오른쪽 RGB</th><td>420</td><td>420 ~ 420</td><td>6.11초</td><td>$0.0436</td></tr><tr><th scope='row'>손목 RGB</th><td>426</td><td>425 ~ 426</td><td>6.09초</td><td>$0.0441</td></tr><tr><th scope='row'>손목 깊이</th><td>642</td><td>641 ~ 642</td><td>7.01초</td><td>$0.0299</td></tr><tr><th scope='row'>열화상</th><td>137</td><td>137 ~ 140</td><td>5.92초</td><td>$0.0262</td></tr><tr><th scope='row'>음향</th><td>122</td><td>122 ~ 122</td><td>6.81초</td><td>$0.0261</td></tr><tr><th scope='row'>양측 촉각</th><td>55</td><td>55 ~ 342</td><td>6.53초</td><td>$0.0397</td></tr></tbody></table></div>
+<p>시뮬레이터 안에서 멈춘 팔의 센서 자료를 준비하는 데 걸린 시간도 따로 쟀다. 첫 자세에서 왼쪽 RGB는 중앙값 33.7 ms, 이미 측정된 열화상은 0.21 ms, 저장된 음향을 스펙트로그램으로 만드는 데는 0.67 ms가 걸렸다. RGB와 깊이는 같은 카메라 렌더링을 공유한다. <a href="https://github.com/jhyeong687/so101-sensing-cost/blob/main/experiments/2026-12-05/input-study/local-packet-timing.csv">두 자세의 로컬 측정 216건</a></p>
+<p class="note">대기와 환산액에는 공통 지시와 응답이 포함된다. 실험 원장에는 빈 요청, 각 손 단독, 일곱 센서 전체와 비교한 값도 있다. <a href="https://github.com/jhyeong687/so101-sensing-cost/blob/main/experiments/2026-12-05/input-study/subscription-receipts.csv">호출 121건</a> · <a href="https://github.com/jhyeong687/so101-sensing-cost/blob/main/experiments/2026-12-05/input-study/subscription-marginals.csv">짝지은 차이</a> · <a href="https://github.com/jhyeong687/so101-sensing-cost/blob/main/experiments/2026-12-05/subscription-study/study-usage.csv">실험별 전체 호출·토큰·환산액</a></p></section>
+<!-- sensor-cost end -->
+<section id="depth"><div class="sectionhead"><p class="eyebrow">Wrist depth</p><h2>똑같이 보이는 두 버튼을 얼마나 깊이 눌러야 할까?</h2></div>
+<p class="readable">한 버튼은 약 285 mm 앞에, 다른 버튼은 약 405 mm 앞에 뒀다. 먼 버튼을 더 크게 만들어 같은 짝의 손목 RGB에서는 위치·크기·색이 픽셀 단위로 같게 했다. 공구가 버튼을 3 mm 이상 누르고, 누르는 동안 한 번도 9 mm를 넘기지 않아야 성공이다. 실제 이동거리는 스프링 관절에서 따로 쟀다.</p>
+<figure class="sensor-film"><video controls playsinline muted preload="none" poster="sensing-feedback/depth-contact-replay.jpg" src="sensing-feedback/depth-contact-replay.mp4"></video><figcaption><b>옆에서 본 실제 누름 거리</b><span>같은 시각의 가까운 버튼과 먼 버튼 · 깊이 일치와 교환</span><span data-speed-control="깊이 대조 영상"></span></figcaption></figure>
+<figure class="depth-figure"><a href="sensing-feedback/depth-contact-pair.png" aria-label="첫 평가 장면을 원래 크기로 열기"><img src="sensing-feedback/depth-contact-pair.png" loading="lazy" width="1860" height="1000" alt="첫 평가 짝. 가까운 버튼과 먼 버튼의 손목 RGB는 같고 깊이 영상의 거리는 다르다. 오른쪽 그래프에서 초록 띠는 허용된 3~9 mm다."></a><figcaption><b>첫 평가 장면 쌍</b><span>손목 RGB · 같은 시야로 맞춘 깊이 · 실제 버튼 이동거리</span></figcaption></figure>
+<p class="readable">평가 장면 16개에서 실제 깊이를 쓴 제어기는 16번, RGB만 쓴 제어기는 8번 성공했다. 같은 RGB를 가진 짝의 깊이를 건네면 성공은 0번이었다. 공구가 8번은 버튼에 닿지 않았고, 8번은 너무 깊이 눌렀다. 실험 전송 형식인 깊이 PNG를 복호화해도 16번 모두 성공했다.</p>
+<p class="note">SO-ARM101의 손목 카메라 보정값을 사용한 1축 MuJoCo 공구 실험이다. 처음 보는 8쌍에 네 조건을 각각 실행했다. 여러 각도를 보거나 버튼의 실제 크기를 아는 경우는 이 비교 범위 밖이다. 최초 실행에서 과압 뒤 공구가 가이드판을 통과하는 현상이 있어 접촉 설정을 강화해 64회를 반복했다. 모든 실행의 판정은 같았다. 영상과 그림은 수정 후 재생이다. <a href="sensing-feedback/depth-evaluation.json" download>16개 장면·64개 실행의 거리와 채점</a></p>
+</section>
+<section id="temperature"><div class="sectionhead"><p class="eyebrow">Contact timing</p><h2>시험지가 닿는 순간에도 34°C였을까?</h2></div>
+<p class="readable">발표한 두 Astra 실행은 모두 온도 기준 도달을 확인했다. 시험지가 처음 물에 닿을 때 용액은 이미 26.0°C였다. 새 실험은 용액의 온도 곡선을 유지한 채, 임계값 관측과 실제 침지 사이에 지연을 넣는다.</p>
+<figure class="experiment-film"><video id="wet" controls muted playsinline preload="none" poster="sensing-feedback/paired-hot-entry.jpg" src="sensing-feedback/paired-hot-entry.mp4"></video><figcaption><b>같은 가열 장면의 세 제어 방식</b><span>MuJoCo 규칙 제어기 · 새 실험</span><span data-speed-control="침지 영상"></span></figcaption></figure>
+<p class="readable">12개 장면에서 9개 조건을 실행했다. 실제로 34°C에 도달한 6개 장면 중 즉시 동작한 제어기는 3개에서 뜨거울 때 담갔다. 2초 지연을 주면 두 제어기 모두 0개였다. 과거 판독값을 그대로 쓰면 4번 차가운 물에 담갔고, 다시 측정하면 이 4번을 모두 피했다. 기준에 도달하지 않은 나머지 6개 장면은 모든 조건에서 마른 상태로 끝났다.</p>
+<h3 class="subhead">시험지를 컵 바로 위에 준비하면 어떨까?</h3><p class="readable">아래 세 장면은 별도 개발 시드의 8.50초다. 모형 속 액면은 모두 38.27°C였다. 중앙에 준비한 시험지가 고정 열센서의 시야를 가리자 컵 중앙에서 23.25°C가 읽혔다. 각 쌍은 작업 카메라와 열화상 순서다.</p><div class="pose-grid"><figure><b>컵 옆</b><div class="pose-frames"><img loading="lazy" src="sensing-feedback/original_side-rgb.png" alt="컵 옆에 준비한 시험지의 작업 카메라 영상"><img loading="lazy" class="ir" src="sensing-feedback/original_side-ir.png" alt="같은 시각 고정 열센서 영상, 컵 중앙 37.60도"></div><figcaption>열센서 판독 <strong>37.60 °C</strong></figcaption></figure><figure><b>컵 중앙 위</b><div class="pose-frames"><img loading="lazy" src="sensing-feedback/center_hover-rgb.png" alt="컵 중앙 위에 준비한 시험지의 작업 카메라 영상"><img loading="lazy" class="ir" src="sensing-feedback/center_hover-ir.png" alt="같은 시각 고정 열센서 영상, 컵 중앙 23.25도"></div><figcaption>열센서 판독 <strong>23.25 °C</strong></figcaption></figure><figure><b>컵 옆 낮은 위치</b><div class="pose-frames"><img loading="lazy" src="sensing-feedback/offset_low-rgb.png" alt="컵 옆 낮은 위치에 준비한 시험지의 작업 카메라 영상"><img loading="lazy" class="ir" src="sensing-feedback/offset_low-ir.png" alt="같은 시각 고정 열센서 영상, 컵 중앙 37.50도"></div><figcaption>열센서 판독 <strong>37.50 °C</strong></figcaption></figure></div>
+<p class="readable">새 장면 12개에서 세 자세와 두 지연을 조합해 72번 실행했다. 지연이 없을 때 가열된 6개 중 뜨거운 상태로 담근 횟수는 기존 옆 자세 3회, 중앙 위 0회, 낮은 옆 0회였다. 낮은 옆 자세는 5번 온도 신호를 받았지만 한 번도 물에 닿지 못했다. 같은 실패 장면을 다시 재생하자 시험지가 컵에 걸려 끝이 수면 위 0.93 mm에 머물렀다. <a href="sensing-feedback/tip-contact.png">침지 높이와 양손 촉각 기록</a></p>
+</section>
+<!-- model-audio start -->
+<section id="model-audio"><div class="sectionhead"><p class="eyebrow">Astra / Acoustic decisions</p><h2>같은 캔을 잡은 뒤 다시 들려줬을 때</h2></div>
+<p class="readable">Astra가 2.25초에 소리를 보고 놓거나 쥐기로 결정했다. 처음부터 놓은 캔은 그 시점에 판단이 끝난다. 계속 쥔 5개 장면에서는 3.50초에 새 소리 또는 첫 소리를 주고 실제로 동작시켰다. 최종 물리 판정은 새 소리 4/6, 처음 소리 3/6이었다. 같은 입력에서도 응답이 달라질 수 있고, 여기서는 조건별로 한 번씩 판단했다.</p>
+<label for="acoustic-case">캔 장면</label> <select id="acoustic-case"><option value='scene-01'>2026193501 · 외피 강성 6000 N/m</option><option value='scene-02'>2026193500 · 외피 강성 800 N/m</option><option value='scene-03'>2026193500 · 외피 강성 6000 N/m</option><option value='scene-04'>2026193500 · 외피 강성 350 N/m</option><option value='scene-05'>2026193501 · 외피 강성 350 N/m</option><option value='scene-06' selected>2026193501 · 외피 강성 800 N/m</option></select><div aria-live="polite"><p data-acoustic-scene='scene-01' hidden>새 소리로 재판단한 결과는 ‘계속 쥠’, 처음 소리로 재판단한 결과는 ‘계속 쥠’이었다. 양쪽 패드의 최종 하중은 각각 3.33·3.37 N과 3.33·3.37 N이었다.</p><p data-acoustic-scene='scene-02' hidden>새 소리로 재판단한 결과는 ‘계속 쥠’, 처음 소리로 재판단한 결과는 ‘계속 쥠’이었다. 양쪽 패드의 최종 하중은 각각 2.24·2.23 N과 2.24·2.23 N이었다.</p><p data-acoustic-scene='scene-03' hidden>새 소리로 재판단한 결과는 ‘계속 쥠’, 처음 소리로 재판단한 결과는 ‘계속 쥠’이었다. 양쪽 패드의 최종 하중은 각각 3.50·3.46 N과 3.50·3.46 N이었다.</p><p data-acoustic-scene='scene-04' hidden>새 소리로 재판단한 결과는 ‘계속 쥠’, 처음 소리로 재판단한 결과는 ‘계속 쥠’이었다. 양쪽 패드의 최종 하중은 각각 1.63·1.64 N과 1.63·1.64 N이었다.</p><p data-acoustic-scene='scene-05' hidden>첫 판단에서 캔을 놓아 두 실행이 함께 끝났다. 양쪽 패드의 최종 하중은 각각 0.00·0.00 N과 0.00·0.00 N이었다.</p><p data-acoustic-scene='scene-06'>새 소리로 재판단한 결과는 ‘놓음’, 처음 소리로 재판단한 결과는 ‘계속 쥠’이었다. 양쪽 패드의 최종 하중은 각각 0.00·0.00 N과 2.14·2.12 N이었다.</p></div>
+<figure class="sensor-film"><video controls playsinline preload="none" id="acoustic-model-film" poster="sensing-feedback/acoustic-runs/scene-06/poster.webp" src="sensing-feedback/acoustic-runs/scene-06/replay.mp4"></video><figcaption>왼쪽은 새 소리, 오른쪽은 처음 소리를 다시 받은 실행이다. 영상의 소리는 왼쪽 장면의 모의 마이크 신호다. <span data-speed-control="Astra 파지 재판단"></span></figcaption></figure><p><a href="https://github.com/jhyeong687/so101-sensing-cost/blob/main/experiments/2026-12-05/subscription-study/acoustic-actions.csv">12회 물리 판정</a> · <a href="https://github.com/jhyeong687/so101-sensing-cost/blob/main/experiments/2026-12-05/subscription-study/acoustic-calls.csv">모델 결정 16건</a></p></section>
+<!-- model-audio end -->
+<section id="audio-study"><div class="sectionhead"><p class="eyebrow">Acoustic feedback</p><h2>캔에서 난 소리를 듣고 손을 열어야 할까?</h2></div>
+<p class="readable">겉모양이 같은 캔에 똑같은 시험 파지를 가했다. 외피에 영구 변형이 생겼으면 집게를 열고, 멀쩡하면 잡은 채로 있는 과제다. 규칙 제어기는 처음 2.25초의 소리만 듣고 한 번 결정했다. 3초에 실제 턱 간격과 양손 하중을 재서 명령이 제대로 실행됐는지 확인했다.</p>
+<figure class="sensor-film"><video controls playsinline preload="none" poster="sensing-feedback/proof-grip-poster.png" src="sensing-feedback/proof-grip-replay.mp4"></video><figcaption><b>같은 시험 파지, 2.25초 뒤 서로 다른 동작</b><span>왼쪽은 원래 음원, 오른쪽은 외피음을 제거한 장면</span><span data-speed-control="파지 소리 비교 영상"></span></figcaption></figure>
+<div class="input-grid action-result"><div class="chart"><h3>같은 12개 장면에서 무엇이 바뀌었나?</h3>
+<table><thead><tr><th scope="col">제어기 입력·행동</th><th scope="col">변형 후 해제</th><th scope="col">온전한 캔 유지</th></tr></thead><tbody>
+<tr><th scope="row">그 장면의 소리</th><td>6 / 6</td><td>6 / 6</td></tr>
+<tr><th scope="row">외피음만 제거</th><td>0 / 6</td><td>6 / 6</td></tr>
+<tr><th scope="row">다른 장면의 소리</th><td>3 / 6</td><td>3 / 6</td></tr>
+<tr><th scope="row">항상 유지</th><td>0 / 6</td><td>6 / 6</td></tr>
+<tr><th scope="row">항상 해제</th><td>6 / 6</td><td>0 / 6</td></tr></tbody></table></div>
+<div class="chart sound-options"><h3>변형된 같은 캔에서 들은 2.25초</h3>
+<label>모터·접촉·외피음 <audio controls preload="none" src="sensing-feedback/proof-grip.wav"></audio></label>
+<label>외피음만 제거 <audio controls preload="none" src="sensing-feedback/proof-grip-muted.wav"></audio></label>
+<p class="note">첫 평가 장면에서 원래 소리를 들은 제어기는 턱을 65 mm로 열어 양손 하중이 0 N이 됐다. 외피음을 지우면 계속 쥐어 왼쪽 1.89 N, 오른쪽 1.93 N이 남았다.</p></div></div>
+<p class="note">배치 6개마다 두 가지 외피 강성을 적용한 12개 장면을 다섯 조건에서 다시 실행했다. 외피음은 시뮬레이터의 변형 사건에서 합성했다. 여기서 검증한 것은 이미 손상된 캔을 놓는 행동이다. <a href="sensing-feedback/audio-decisions.csv" download>60회 명령과 실제 하중</a></p>
+<h3 class="subhead">소리를 압축해서 보내도 변형을 알아챌까?</h3>
+<p class="readable">같은 캔을 약하게, 강하게 잡았다. 검증용 336개 구간 중 15개에서 캔 외피에 새 소성 변형이 생겼다. 단순 판독기는 합성 스펙트로그램으로 15개를 찾아냈고 8개 주파수 대역값만 받으면 14개를 찾아냈다. 두 경우 모두 오탐은 0개였다. 원래 판독기는 0 Hz 성분을 사용했다. 사후 점검에서 500 Hz 미만을 제외해도 15개를 검출했고, 같은 동작에서 외피음만 제거하면 0개였다. 합성된 소리의 시작을 포착했을 수 있어, 실물 캔은 독립 녹음으로 검증할 필요가 있다.</p>
+<div class="audio-box"><div class="audio-controls"><label for="clip">같은 파지의 음원</label> <select id="clip"><option value="mic">모터·접촉·외피음</option><option value="no-shell">외피음 제거</option></select><output id="audio-time">0.00 / 3.50 s</output></div>
+<canvas id="study-wave" role="img" aria-label="선택 음원의 진폭과 현재 재생 시각. 점선은 외피 변형이 발생한 시각."></canvas>
+<audio controls id="sound" preload="none" src="sensing-feedback/heldout-strong-mic.wav"></audio><p class="note">두 음원은 같은 MuJoCo 동작과 잡음을 공유한다. 주황색 점선은 외피에서 새 영구 변형이 생긴 시각이고 흰 막대는 현재 듣는 시점이다.</p></div>
+</section>
+<section id="study-design"><div class="sectionhead"><p class="eyebrow">Closed-loop design</p><h2>같은 초기 상태에서 어떻게 평가했을까?</h2></div>
+<p class="readable">Astra 비교 실험에는 16개 장면을 배정했다. 세 조건 모두 같은 구독 클라이언트에서 실행했다. 얇은 캔 이송 6개, 순간 가열 시험지 6개, 스포이드 분주 2개, 단단한 통 이송 2개다. 각 장면에서 아래 세 조건을 같은 물리 상태에서 시작한다.</p>
+
+<p class="readable">예를 들어 따뜻한 캔을 트레이에 세우는 과제는 어느 캔이 따뜻한지 찾는 판단과, 캔을 찌그러뜨리지 않고 옮기는 판단을 함께 요구한다. 성공은 시뮬레이터가 마지막 자세·위치·변형으로 별도 채점한다. 순간 가열 과제는 첫 침지의 실제 온도도 함께 기록한다.</p><p class="note">모델 응답을 기다리는 동안 MuJoCo의 시계는 멈춘다. 실제 로봇에서 기다리는 사이에 온도나 파지가 얼마나 달라질지는 별도 검증이 필요하다. <a href="https://github.com/jhyeong687/so101-sensing-cost/blob/main/experiments/2026-12-05/design-review/README.ko.md">발표 쪽수별 피드백과 과제 설계</a></p>
+<h3 class="subhead">선행연구에서 한 걸음 더 묻는 것</h3>
+<p class="readable">ROMA는 실로봇이 대상과 상호작용, 감각을 함께 선택했고, MuseVLA는 온도와 소리를 필요할 때 요청했다. 우리가 검증하는 것은 같은 로봇이 같은 과제를 수행할 때 감각을 언제 주문해야 왕복이 줄고, 받은 정보가 물체에 닿을 때도 쓸모가 있는가다. <a href="https://gewu-lab.github.io/ROMA/">ROMA</a> · <a href="https://arxiv.org/abs/2606.17598">MuseVLA</a></p>
+<details class="sensor-table"><summary>초기 파일럿으로 추정한 손익분기점과 시각 대조</summary><p class="readable">기존 네 장면에서는 선택 관측 한 번의 평균 비용을 유지한다고 가정하면, 71회 호출을 51회 이하로 줄여야 전체 관측의 비용과 같거나 낮아진다. 기존 기록에서 동작 직후 일반 센서만 요청한 15회를 찾아 그 호출들의 실제 환산액을 빼 봐도 56회에 $3.9736이었다. 전체 관측은 $3.6604였다. 15번 모두 센서가 동작 종료보다 0.168~0.250초 뒤에 찍혔다. 새 인터페이스에서 로봇이 다른 선택을 할 수 있으므로, 이 계산으로 새 조건의 성공률이나 비용을 예측할 수는 없다. <a href="sensing-feedback/decision-boundaries.csv" download>15개 후보와 전체 감각 요청 기록</a></p>
+<p class="readable">같은 캔을 같은 방식으로 쥐는 개발 장면 네 개에서 이 시차를 따로 검사했다. 동작 종료 직후와 0.25초 뒤를 비교하면 시각 표기를 제외한 센서 내용이 56개 중 32개에서 달라졌다. 요청 방식이 달라도 측정 시각을 같게 맞추자 56개가 모두 일치했다. <a href="https://github.com/jhyeong687/so101-sensing-cost/tree/main/experiments/2026-12-05/input-study/timing-control">시각을 맞춘 센서별 대조</a></p></details>
+</section>
+</div>
   <section class="sensor-lab" id="field-study" aria-labelledby="lab-title">
     <header class="lab-intro"><h2 id="lab-title">센서 실험실</h2>
       <p>정해 둔 동작을 MuJoCo에서 실행하며 센서를 점검했다. 캔을 누를 때의 힘, 시험지를 담글 때의 온도, 스포이드에서 물방울이 떨어지는 순간을 차례로 볼 수 있다.</p>
@@ -163,7 +248,7 @@
     <div class="readouts">
       <article class="readout camera-card">
         <div class="card-heading"><h3 id="camera-title">같은 시야 RGB</h3><span id="view-id" class="mono">—</span></div>
-        <figure class="cam-frame"><div class="skill-crop"><video id="skill-camera" preload="metadata" muted playsinline aria-label="선택한 MuJoCo 카메라의 현재 프레임"></video></div><canvas id="aligned-camera" width="384" height="288" role="img" aria-label="열 센서와 같은 고정 시야의 가상 RGB"></canvas><span id="depth-empty" class="depth-empty" hidden>유효한 깊이 픽셀 없음 · 0%</span></figure>
+        <figure class="cam-frame"><div class="skill-crop"><video id="skill-camera" preload="none" muted playsinline aria-label="선택한 MuJoCo 카메라의 현재 프레임"></video></div><canvas id="aligned-camera" width="384" height="288" role="img" aria-label="열 센서와 같은 고정 시야의 가상 RGB"></canvas><span id="depth-empty" class="depth-empty" hidden>유효한 깊이 픽셀 없음 · 0%</span></figure>
         <div class="view-toggle" aria-label="카메라 선택"><button data-view="thermal_rgb" aria-pressed="true">열화상과 같은 시야</button><button data-view="close" aria-pressed="false">접촉 확대</button><button data-view="rgb_left" aria-pressed="false">좌 RGB</button><button data-view="rgb_right" aria-pressed="false">우 RGB</button><button data-view="wrist_rgb" aria-pressed="false">손목 RGB</button><button data-view="depth" aria-pressed="false">손목 깊이</button></div>
         <label class="sr" for="sensor-camera-select">카메라 선택</label>
         <select id="sensor-camera-select">
@@ -316,15 +401,89 @@
 <div class="archive" id="resources"><h3>설계 기록과 재현 자료</h3><p>과제와 성공 판정, 센서 선택 근거, 측정 규칙의 변경 이력을 저장소에 남긴다.</p><dl class="lab-resources">
   <div><dt><a href="research/#sound">소리와 접촉력 듣기</a></dt><dd>얇은 캔을 옮길 때의 합성음과 양손 압축력을 같은 시간축에서 비교한다.</dd></div>
   <div><dt><a href="research/#sim-to-real">실물 교정 계획</a></dt><dd>실제 로봇에서 힘과 온도를 어떤 기준 기기로 대조할지 정리했다.</dd></div>
-  <div><dt><a href="research/manuscript.pdf" download="Selective Sensing and the Cost of Completing a Robot Task.pdf">논문 PDF</a></dt><dd>네 과제의 실험 방법, 결과와 한계를 담은 영문 보고서다.</dd></div>
+  <div><dt><a href="research/manuscript.pdf" download="Selective Sensing and the Cost of Completing a Robot Task.pdf">초기 파일럿 논문 PDF</a></dt><dd>네 과제의 실험 방법, 결과와 한계를 담은 영문 보고서다.</dd></div>
   <div><dt><a href="research/#data">데이터와 재현 코드</a></dt><dd>호출별 입력·응답 원본, 성공 판정, 토큰과 비용을 집계한 코드를 볼 수 있다.</dd></div></dl>
   <div><a href="https://github.com/jhyeong687/so101-sensing-cost#readme">환경 실행 방법 ↗</a><a href="https://github.com/jhyeong687/so101-sensing-cost/blob/main/environment/skillbook.py">로컬 스킬북 ↗</a><a href="https://github.com/jhyeong687/so101-sensing-cost/blob/main/protocol/STUDY.ko.md">실험 계획서 ↗</a><a href="https://github.com/jhyeong687/so101-sensing-cost/blob/main/protocol/LAB-TASKS.ko.md">작업 시연과 실물 교정 ↗</a><a href="https://github.com/jhyeong687/so101-sensing-cost/blob/main/protocol/HARDWARE.ko.md">하드웨어 설정 ↗</a><a href="https://github.com/jhyeong687/so101-sensing-cost/blob/main/protocol/DESIGN-LOG.ko.md">설계 결정 이력 ↗</a></div></div>
 </section>
   </section>
-  </div>
+
+<section class="wrap pilot-hero" id="top">
+  <figure class="pilot-run">
+    <header class="film-title"><p>초기 파일럿 <span>/</span> 네 장면 · 두 관측 방식</p><h2 lang="en">Selective Sensing and the Cost of Completing a Robot Task</h2><p id="how-it-works" class="research-question">네 장면에서 전체 센서와 별도 요청을 비교한 초기 파일럿이다. 당시 8회 실행을 장면과 호출별로 다시 볼 수 있다.</p></header>
+<div class="run-tabs" id="episodes" aria-label="초기 파일럿 장면 선택"><a href="research/?film=study/can_transfer/2026130400-C&amp;clock=episode#films" data-source="media/astra/study/can_transfer/2026130400-C/poster.webp" data-title="얇은 캔 이송" data-time="8.45" data-alt="빨간 캔을 잡은 그리퍼와 트레이" aria-current="true">얇은 캔</a>
+<a href="research/?film=study/warm_transfer/2026130100-C&amp;clock=episode#films" data-source="media/astra/study/warm_transfer/2026130100-C/poster.webp" data-title="따뜻한 통 이송" data-time="4.61" data-alt="단단한 시료통을 양쪽 손끝으로 잡은 그리퍼">단단한 통</a>
+<a href="research/?film=study/thermal_window/2026130200-C&amp;clock=episode#films" data-source="media/astra/study/thermal_window/2026130200-C/poster.webp" data-title="순간 가열 시험지" data-time="12.30" data-alt="컵 옆에서 시험지를 잡고 있는 그리퍼">시험지</a>
+<a href="research/?film=study/dropper/2026130300-C&amp;clock=episode#films" data-source="media/astra/study/dropper/2026130300-C/poster.webp" data-title="스포이드 한 방울" data-time="3.79" data-alt="스포이드 조작부를 누르는 두 손끝">스포이드</a></div>
+    <header class="mission-brief"><span>사람이 준 지시</span><blockquote id="pilot-goal">따뜻한 통 하나만 트레이 안에 똑바로 세워 줘.</blockquote><p id="pilot-rule">용기를 원래 모양 그대로 놓는다.</p><details class="grade-note"><summary>실험의 성공 기준</summary><p id="pilot-grade"></p></details></header>
+    <div class="hero-review-grid">
+    <div class="hero-sensors"><div class="pilot-camera">
+      <img id="pilot-still" src="media/astra/study/can_transfer/2026130400-C/camera-start.webp" width="1920" height="1080" alt="빨간 캔을 잡은 그리퍼와 트레이">
+      <video id="pilot-video" playsinline muted preload="none" hidden aria-label="선택한 Astra 실행의 MuJoCo 작업 카메라"></video>
+    </div>
+    <div class="film-call"><small id="film-now">연구자 카메라 · 8.45 s</small><div class="camera-buttons"><button type="button" id="film-play" aria-label="실행 영상 재생" disabled>▶ 재생</button><button type="button" id="hero-zoom" aria-pressed="false">촉각 지도 보기</button></div></div>
+    <div class="hero-pads"><div class="hero-pad-tools"><span>연구자용 촉각 · 양손 각 77점</span></div><svg id="hero-field" viewBox="24 0 552 310" role="img" aria-label="같은 시각의 왼쪽과 오른쪽 패드 측정점과 힘 벡터"></svg></div>
+    <div class="hero-force"><span>양손 압축력 <small>N · 100 Hz</small></span><svg id="hero-force-chart" viewBox="0 0 540 64" preserveAspectRatio="none" aria-label="에피소드 전체의 양손 법선력과 현재 시각"></svg><output id="hero-force-read">—</output></div>
 </div>
+    <section class="packet" aria-label="호출별 모델 입력">
+      <div class="decision-head"><b>Astra가 받은 입력</b><label><span class="sr-only">센서 조건</span><select id="hero-arm"><option value="C">C · 선택 관측</option><option value="A">A · 전체 센서</option></select></label><label><span class="sr-only">판단 선택</span><select id="hero-call" aria-label="기록된 판단 선택"></select></label></div>
+      <div class="packet-nav"><button type="button" id="decision-prev" aria-label="이전 판단">← 이전 판단</button><button type="button" id="decision-next" aria-label="다음 판단">다음 판단 →</button><a id="call-link" href="#top">이 판단 링크 ↗</a></div>
+      <div class="packet-clock"><span><span id="film-call-id">Astra · 실험 기록</span> <span id="channel-count"></span></span><p class="packet-time" id="packet-time"></p></div>
+      <div id="packet-images" class="sensor-board" role="group" aria-label="센서별 전달 상태"></div>
+      <button type="button" class="sample-jump" id="packet-touch" disabled>촉각 입력 시점 보기</button>
+      <p class="board-note">표시 시각은 표본을 얻은 때다. 이력은 이전 판단에서 다시 보낸 표본이다. <span id="packet-temperature"></span></p>
+    </section><div class="decision-outcome">
+      <p id="packet-state"></p>
+      <div class="packet-decision"><span>모델이 선택한 스킬</span><strong id="packet-choice">기록 불러오는 중</strong><p id="packet-result"></p></div>
+      <p id="packet-prior" hidden></p>
+      <p class="packet-links"><a href="#decision-log">이 판단의 토큰과 측정점 수치</a></p>
+</div></div>
+    <figcaption><div><strong id="pilot-name">얇은 캔 이송</strong><small id="pilot-time">선택 관측 · 양손 접촉 최대 · 8.45 s</small></div><div class="pilot-media-actions"><button type="button" id="pilot-peak">연구자 계측 · 최대 접촉</button><a id="pilot-hd" href="media/astra/study/can_transfer/2026130400-C/camera.mp4">1080p 원본 ↗</a><a id="pilot-watch" href="research/?film=study/can_transfer/2026130400-C&amp;clock=episode#films">전체 기록 ↗</a></div></figcaption>
+    <details class="hero-decisions" id="decision-log"><summary>호출 상세 기록 · 토큰과 센서 원본</summary><div class="decision-action"><strong id="hero-skill">기록 읽는 중</strong><span id="hero-usage"></span></div>
+      <dl class="decision-channels"><div><dt>이번 센서 입력</dt><dd id="hero-input">—</dd></div><div><dt>이력에서 다시 보낸 원본</dt><dd id="hero-history">—</dd></div></dl>
+      <details id="hero-evidence"><summary>원본 이미지와 점별 촉각 수치</summary><div id="hero-attachments"></div></details><details id="packet-raw"><summary>모델에 보낸 전체 텍스트 · 과제 설명, 로봇 상태, 관측 이력</summary><pre id="packet-text"></pre></details>
+    </details>
+  </figure>
+</section>
+  <article class="home-chapters">
+    <section id="overview"><h2>판단 한 번은 저렴해졌고, 과제 전체 비용은 늘었다</h2>
+      <div class="pilot-stats" aria-label="전체 센서와 선택 관측 비교"><div><span>성공한 실행 · 전체 / 선택</span><strong>4/4 <i>·</i> 4/4</strong><small>파일럿 조건별 네 장면</small></div><div><span>판단 한 번의 평균 환산비</span><strong>−20.6%</strong><small>전체 센서 대비</small></div><div><span>네 과제 합산 환산비</span><strong>+37.4%</strong><small>$3.6604 → $5.0299</small></div></div>
+      <figure class="study-figure"><a href="research/#results"><img src="research/figures/decision-mix.svg?v=labels-2" loading="lazy" alt="전체 센서 41회와 선택 관측 71회의 호출을 관측 요청과 그 밖의 명령으로 나눈 비교"></a><figcaption>전체 센서에서 관측 요청은 2회, 선택 관측에서는 29회였다. 두 조건의 총 호출 수 차이 30회 중 27회가 여기서 생겼다. <a href="research/#results">과제별 비용·응답 대기·토큰</a></figcaption></figure>
+    </section>
+    <section id="findings"><h2>언제 보고, 다음 판단에 무엇을 남길까?</h2>
+      <div class="evidence-reading"><article><h3>온도를 읽은 때와 시험지가 닿은 때</h3><p>선택 관측은 3.25초에 컵 중앙의 4 × 4픽셀에서 34.65 °C를 읽었다. 시험지가 처음 젖은 시점은 13.78초였고, 그때 용액 표면은 26.0 °C였다. 이 지시는 앞서 기준에 닿은 뒤의 침지를 허용한다.</p><a href="research/#interpretation">열화상 원본과 두 실행의 침지 시점</a></article>
+</div>
+      <p class="timing-result"><strong>관측 시점을 바꾼 별도 대조 실험</strong> · 고정 제어기로 가열 시각을 1.5초 옮기자 고정된 두 시점에서 읽는 방식은 48개 장면 중 24개를 판별했다. 기준 도달을 현장에서 감시한 방식은 48개를 모두 판별했다. <a href="research/#timed-sensing">온도 곡선과 192회 조작 검증</a></p>
+    </section>
+    <p class="study-scope">이 파일럿에서는 과제마다 한 장면씩 비교했다. 이후 <a href="#comparison">16개 장면 본실험</a>에서 동작 직후 관측 조건을 추가했다. 실제 로봇에서 응답 대기 중 온도와 접촉이 어떻게 변하는지는 검증이 필요하다.</p>
+  </article>
+
+<div class="study"><section id="inputs"><div class="sectionhead"><p class="eyebrow">Model inputs</p><h2>센서를 한 번 요청하면 몇 번 전달될까?</h2></div>
+<p class="readable">초기 파일럿 네 과제의 원본 요청 112개를 다시 열어 이미지와 촉각값을 대조했다. 선택 관측에서 왼쪽 카메라는 16번 호출됐다. 그 사진이 지난 관측으로 다시 실린 경우까지 합치면 Astra의 판단 71회 중 56회에 왼쪽 RGB가 들어갔다. 얇은 캔의 16번째 판단에는 7.85초의 왼쪽 RGB와 5.75초의 열화상이 함께 실렸다. <a href="?task=can_transfer&amp;condition=C&amp;call=16#top">16번째 호출 재생</a> · <a href="research/#history">이력 보존 방식 비교</a></p>
+<div class="input-grid"><section class="chart"><h3>선택 관측에서 모델에 전달된 입력</h3>
+<div class="legend"><span class="fresh">새 표본</span><span class="history">이력에서 재전송</span></div><div id="bars"><div class="barrow" aria-label="왼쪽 RGB, 새 표본 16회, 이력 40회, 총 56회"><span>왼쪽 RGB</span><span class="track" aria-hidden="true"><i style="width:22.535%"></i><i style="width:56.338%"></i></span><strong>56회</strong></div>
+<div class="barrow" aria-label="오른쪽 RGB, 새 표본 2회, 이력 10회, 총 12회"><span>오른쪽 RGB</span><span class="track" aria-hidden="true"><i style="width:2.817%"></i><i style="width:14.085%"></i></span><strong>12회</strong></div>
+<div class="barrow" aria-label="손목 RGB, 새 표본 1회, 이력 5회, 총 6회"><span>손목 RGB</span><span class="track" aria-hidden="true"><i style="width:1.408%"></i><i style="width:7.042%"></i></span><strong>6회</strong></div>
+<div class="barrow" aria-label="깊이, 새 표본 0회, 이력 0회, 총 0회"><span>깊이</span><span class="track" aria-hidden="true"><i style="width:0.000%"></i><i style="width:0.000%"></i></span><strong>0회</strong></div>
+<div class="barrow" aria-label="열화상, 새 표본 4회, 이력 16회, 총 20회"><span>열화상</span><span class="track" aria-hidden="true"><i style="width:5.634%"></i><i style="width:22.535%"></i></span><strong>20회</strong></div>
+<div class="barrow" aria-label="소리, 새 표본 0회, 이력 0회, 총 0회"><span>소리</span><span class="track" aria-hidden="true"><i style="width:0.000%"></i><i style="width:0.000%"></i></span><strong>0회</strong></div>
+<div class="barrow" aria-label="양손 촉각, 새 표본 6회, 이력 18회, 총 24회"><span>양손 촉각</span><span class="track" aria-hidden="true"><i style="width:8.451%"></i><i style="width:25.352%"></i></span><strong>24회</strong></div></div>
+<p class="note">막대 하나는 해당 입력이 포함된 판단 횟수다. 한 판단에는 여러 입력이 들어갈 수 있다. 양손 촉각은 한 감각으로 묶었다.</p></section>
+<section class="totals"><h3>네 과제의 에피소드 합계</h3>
+<table><thead><tr><th>측정 항목</th><th>전체 관측 A</th><th>선택 관측 C</th></tr></thead><tbody>
+<tr><th>모델 호출</th><td>41</td><td>71</td></tr>
+<tr><th>센서 전송량</th><td>7.14 MB</td><td>4.44 MB</td></tr>
+<tr><th>입력 토큰</th><td>499,422</td><td>718,555</td></tr>
+<tr><th>단가 환산액</th><td>$3.6604</td><td>$5.0299</td></tr></tbody></table>
+<p class="note">선택 관측에서 왼쪽 RGB가 센서 전송량의 78.7%를 차지했다. 전송량은 원본 PNG와 센서 필드의 공백을 줄인 JSON 크기다. 토큰은 호출 전체의 사용 기록이며 비용은 당시 표준 단가 환산액이다.</p></section></div>
+<details class="sensor-table"><summary>센서별 전송 비중과 관측 명령을 선택한 호출의 대기시간·비용</summary><div class="table-viewport" tabindex="0" role="region" aria-label="센서별 호출 비교"><table><thead><tr><th>입력</th><th>관측 명령 수</th><th>센서 전송량 비중</th><th>응답 대기 중앙값</th><th>호출 비용 합계</th></tr></thead><tbody><tr><th scope="row">왼쪽 RGB</th><td>16</td><td>78.7%</td><td>17.84초</td><td>$0.9714</td></tr><tr><th scope="row">오른쪽 RGB</th><td>2</td><td>16.2%</td><td>308.91초</td><td>$0.1256</td></tr><tr><th scope="row">손목 RGB</th><td>1</td><td>4.5%</td><td>348.01초</td><td>$0.0972</td></tr><tr><th scope="row">깊이</th><td>0</td><td>0.0%</td><td>—</td><td>—</td></tr><tr><th scope="row">열화상</th><td>4</td><td>0.4%</td><td>438.27초</td><td>$0.2609</td></tr><tr><th scope="row">소리</th><td>0</td><td>0.0%</td><td>—</td><td>—</td></tr><tr><th scope="row">양손 촉각</th><td>6</td><td>0.2%</td><td>23.27초</td><td>$0.4732</td></tr></tbody></table></div><p class="note">비중의 분모는 선택 관측으로 전송한 센서 원본 4,436,590바이트다. 대기시간은 모델이 해당 관측 명령을 고른 호출 전체의 응답 시간이다. 비용에는 그 호출의 다른 입력과 출력도 포함된다. 깊이와 소리를 고른 호출은 0회였다.</p></details>
+</section>
+<section id="record"><div class="sectionhead"><p class="eyebrow">Research record</p><h2>원자료와 재현 자료</h2></div>
+<div class="resource-groups"><div><h3>논문과 본실험</h3><div class="links"><a href="sensing-feedback/When-a-Robot-Needs-to-Sense.pdf" download="When-a-Robot-Needs-to-Sense.pdf">최신 논문 PDF</a><a href="sensing-feedback/When-a-Robot-Needs-to-Sense-Source.zip" download>논문 LaTeX 원본</a><a href="https://github.com/jhyeong687/so101-sensing-cost/blob/main/experiments/2026-12-05/subscription-study/episodes.csv">48회 실행 원장</a><a href="sensing-feedback/registered-results.json" download>조건별 결과 JSON</a><a href="sensing-feedback/assignments.csv" download>사전 배정표 CSV</a></div></div><div><h3>센서별 계측과 재현</h3><div class="links"><a href="sensing-feedback/seven-inputs.csv" download>입력별 집계 CSV</a><a href="sensing-feedback/thermal-counts.csv" download>침지 판정 CSV</a><a href="sensing-feedback/thermal-trials.jsonl" download>침지 108회 원자료</a><a href="sensing-feedback/staging-counts.csv" download>자세 실험 72회 집계</a><a href="sensing-feedback/call-groups.csv" download>호출별 감각 기록</a><a href="sensing-feedback/encoding-scores.csv" download>센서 표현별 판독 CSV</a><a href="https://github.com/jhyeong687/so101-sensing-cost/tree/main/experiments/2026-12-05/redecision-study">재판단 네 과제의 코드·원자료</a><a href="https://github.com/jhyeong687/so101-sensing-cost/tree/main/experiments/2026-12-05">실험 코드·전체 원장</a></div></div></div><p class="note">초기 파일럿의 <a href="research/manuscript.pdf" download="Selective Sensing and the Cost of Completing a Robot Task.pdf">이전 논문 PDF</a>와 <a href="research/#films">8회 실행 영상</a>도 공개한다.</p>
+</section>
+</div>
+</div></div>
 <section class="sources"><div class="wrap"><h2>설계에 참고한 연구</h2><div class="reading-list"><a href="https://arxiv.org/abs/2610.28259"><b>GPT-GEAR</b><span>깊이 관측과 반복 호출</span><i>↗</i></a><a href="https://arxiv.org/abs/2611.29377"><b>Contact Harness</b><span>접촉 피드백과 대화 이력</span><i>↗</i></a><a href="https://arxiv.org/abs/2610.27613"><b>Tactile-ETA</b><span>시연의 촉각 변화 시점 선택</span><i>↗</i></a><a href="https://gewu-lab.github.io/ROMA/"><b>ROMA</b><span>관측을 위한 능동적 상호작용</span><i>↗</i></a></div></div></section>
 </main>
-<footer><div class="wrap"><a class="brand" href="#top">Sensor Skillbook</a><span>SO-ARM101 · MuJoCo</span><a href="https://github.com/jhyeong687/so101-sensing-cost">소스 저장소 ↗</a></div></footer>
+<footer><div class="wrap"><a class="brand" href="#main">Sensor Skillbook</a><span>SO-ARM101 · MuJoCo</span><a href="https://github.com/jhyeong687/so101-sensing-cost">소스 저장소 ↗</a></div></footer>
 <dialog id="packet-lightbox" aria-labelledby="sample-title"><form method="dialog"><h2 id="sample-title"></h2><button>닫기</button></form><p class="sample-caption"></p><div class="sample-detail"></div></dialog>
 </body></html>

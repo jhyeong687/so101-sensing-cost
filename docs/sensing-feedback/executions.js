@@ -1,6 +1,6 @@
 async function showAstraExecutions() {
   const progress = document.getElementById("cohort-progress");
-  const response = await fetch("executions/index.json");
+  const response = await fetch("sensing-feedback/executions/index.json");
   if (!response.ok) throw new Error("Missing experiment snapshot");
   const snapshot = await response.json();
   const finished = snapshot.cases.filter(row => row.path);
@@ -57,7 +57,10 @@ async function showAstraExecutions() {
     video.pause();
     const event = trace.events[manual];
     const mediaTime = Math.max(0,event.at_s - trace.start_sim_s);
-    video.currentTime = Math.min(mediaTime, trace.media_s);
+    // Several model calls may share one physics state. Seek to the first recorded
+    // frame at or after that state while keeping the selected call in the board.
+    const frame = Math.min(trace.frames - 1, Math.ceil(mediaTime * trace.fps - 1e-7));
+    video.currentTime = (frame + .01) / trace.fps;
     renderTurn(mediaTime);
   });
   video.addEventListener("play", () => { manual = null; });
@@ -74,7 +77,12 @@ async function showAstraExecutions() {
 
   async function select(autoplay, initialCall = null) {
     const row = finished[chooser.selectedIndex];
-    const dir = "executions/" + row.path + "/";
+    const dir = "sensing-feedback/executions/" + row.path + "/";
+    for (const preview of document.querySelectorAll(".task-previews a")) {
+      const same = new URL(preview.href).searchParams.get("case") === row.seed + "-" + row.arm;
+      if (same) preview.setAttribute("aria-current", "true");
+      else preview.removeAttribute("aria-current");
+    }
     const speed = video.playbackRate;
     video.poster = dir + "poster.webp";
     video.src = dir + "episode.mp4";
@@ -146,11 +154,31 @@ async function showAstraExecutions() {
       command.textContent = "이 실행의 센서 입력 기록을 불러오지 못했다.";
     }
   }
-  const params = new URLSearchParams(location.search);
-  const selected = finished.findIndex(row => row.seed + "-" + row.arm === params.get("case"));
-  if (selected >= 0) chooser.selectedIndex = selected;
-  select(false, selected >= 0 ? Number(params.get("call")) : null);
-  chooser.addEventListener("change", () => select(true));
+  function selectFromUrl(url, play = false) {
+    const selected = finished.findIndex(row => row.seed + "-" + row.arm === url.searchParams.get("case"));
+    chooser.selectedIndex = selected >= 0 ? selected : 0;
+    select(play, selected >= 0 ? Number(url.searchParams.get("call")) : null);
+  }
+  const address = new URL(location.href);
+  selectFromUrl(address, address.searchParams.get("play") === "1" && address.searchParams.has("case"));
+  document.querySelectorAll('.study a[href^="?case="]').forEach(link => link.addEventListener("click", event => {
+    if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    const url = new URL(link.href);
+    history.pushState(null, "", url);
+    selectFromUrl(url, url.searchParams.get("play") === "1");
+    document.getElementById("cohort-player").scrollIntoView();
+  }));
+  window.addEventListener("popstate", () => selectFromUrl(new URL(location.href)));
+  chooser.addEventListener("change", () => {
+    const row = finished[chooser.selectedIndex];
+    const url = new URL(location.href);
+    url.search = "";
+    url.searchParams.set("case", row.seed + "-" + row.arm);
+    url.hash = "astra-runs";
+    history.replaceState(null, "", url);
+    select(true);
+  });
   document.getElementById("cohort-player").hidden = false;
 }
 showAstraExecutions().catch(() => {

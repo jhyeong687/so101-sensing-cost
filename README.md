@@ -1,20 +1,24 @@
 # Sensor Skillbook
 
-*Selective Sensing and the Cost of Completing a Robot Task* · SO-ARM101
+*When a Robot Needs to Sense — Input Cost, Timing, and Encoding* · SO-ARM101 / MuJoCo
 
 **모든 센서를 매번 전달하는 Astra의 성공률을 유지하면서, 한 작업의 총 API 비용을 얼마나 줄일 수 있을까?**
 
-[프로젝트 페이지 · 센서 기록 재생](https://jhyeong687.github.io/so101-sensing-cost/) · [실험 설계](protocol/STUDY.ko.md) · [장비와 실물 보정](protocol/HARDWARE.ko.md) · [설계 변경 기록과 자산 출처](protocol/DESIGN-LOG.ko.md)
+[통합 프로젝트 페이지](https://jhyeong687.github.io/so101-sensing-cost/) · [최신 논문 PDF](https://jhyeong687.github.io/so101-sensing-cost/sensing-feedback/When-a-Robot-Needs-to-Sense.pdf) · [호출별 로봇 실행 데모](https://jhyeong687.github.io/so101-sensing-cost/#astra-runs) · [센서 실험실](https://jhyeong687.github.io/so101-sensing-cost/#field-study) · [데이터와 재현 코드](https://jhyeong687.github.io/so101-sensing-cost/#record)
 
 **공동 제1저자**　Jinhyeong Lee · Dowon Kim · Sia Park · Seunghyeon Park · Donggeun Choi (동등 기여)
+
+## 16개 장면의 본실험
+
+네 과제의 같은 16개 장면을 세 관측 방식으로 실행했다. 세 조건은 각각 15/16회 성공했다. 전체 센서에서 134회, 별도 센서 요청에서 270회, 동작 직후 요청에서 192회 모델을 호출했다. 실패한 실행까지 포함한 성공 한 건당 API 단가 환산액은 각각 $0.638, $0.930, $0.876이었다. [실험 설계와 기록](experiments/2026-12-05/README.ko.md) · [48회 실행 원장](experiments/2026-12-05/subscription-study/episodes.csv)
 
 ## 네 장면 파일럿
 
 네 과제에서 같은 장면을 전체 센서와 선택 관측으로 한 번씩 실행했다. 두 조건 모두 4/4회 성공했다. 선택 관측에서 한 판단의 평균 환산비는 20.6% 낮았고, 종료까지의 호출은 41회에서 71회로 늘었다. 네 작업의 합산 비용은 $3.6604에서 $5.0299로 37.4% 올랐다. 구독 세션의 토큰 사용량을 공개 API 단가로 환산한 값이다. 과제당 한 장면이므로 성공률 유지 여부와 다른 장면에서의 비용 차이는 후속 실험에서 검증한다.
 
-[논문 PDF](https://jhyeong687.github.io/so101-sensing-cost/research/manuscript.pdf) · [그림과 한국어 결과 해설](https://jhyeong687.github.io/so101-sensing-cost/research/#results) · [8회 실행 영상과 대기 시간](https://jhyeong687.github.io/so101-sensing-cost/research/#films) · [심투리얼 계획](https://jhyeong687.github.io/so101-sensing-cost/research/#sim-to-real) · [논문과 그림 소스](paper/README.md)
+[초기 파일럿 PDF](https://jhyeong687.github.io/so101-sensing-cost/research/manuscript.pdf) · [그림과 한국어 결과 해설](https://jhyeong687.github.io/so101-sensing-cost/research/#results) · [8회 실행 영상과 대기 시간](https://jhyeong687.github.io/so101-sensing-cost/research/#films) · [심투리얼 계획](https://jhyeong687.github.io/so101-sensing-cost/research/#sim-to-real) · [논문과 그림 소스](paper/README.md)
 
-첫 화면에서 과제 버튼을 누르면 해당 실행의 1080p·50 fps 작업 카메라가 재생된다. 영상 옆에는 Astra가 그 호출에서 받은 센서 표본과 촬영 시각, 로봇 상태, 선택한 명령, 실행 결과가 바뀐다. [얇은 캔의 16번째 판단](https://jhyeong687.github.io/so101-sensing-cost/?task=can_transfer&condition=C&call=16#top)에는 7.85초 왼쪽 RGB와 5.75초 열화상이 들어갔다. 연구자용 접촉 지도와 전체 마이크 기록도 같은 시뮬레이션 시각에서 확인할 수 있다. 8편의 고해상도 작업 카메라는 보관한 명령을 다시 실행해 만들었다. [영상 생성 코드](tools/render_study_camera.py) · [프롬프트·첨부 검증 코드](tools/publish_call_inputs.py)
+초기 파일럿에서 과제 버튼을 누르면 해당 실행의 1080p·50 fps 작업 카메라가 재생된다. 영상 옆에는 Astra가 그 호출에서 받은 센서 표본과 촬영 시각, 로봇 상태, 선택한 명령, 실행 결과가 바뀐다. [얇은 캔의 16번째 판단](https://jhyeong687.github.io/so101-sensing-cost/?task=can_transfer&condition=C&call=16#top)에는 7.85초 왼쪽 RGB와 5.75초 열화상이 들어갔다. 연구자용 접촉 지도와 전체 마이크 기록도 같은 시뮬레이션 시각에서 확인할 수 있다. 8편의 고해상도 작업 카메라는 보관한 명령을 다시 실행해 만들었다. [영상 생성 코드](tools/render_study_camera.py) · [프롬프트·첨부 검증 코드](tools/publish_call_inputs.py)
 
 ![작업대의 SO-ARM101, 외부 열화상 스탠드와 마이크](docs/media/robot.webp)
 

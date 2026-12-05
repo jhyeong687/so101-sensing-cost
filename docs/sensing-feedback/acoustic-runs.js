@@ -1,7 +1,7 @@
 const acousticChooser = document.getElementById("acoustic-case");
 acousticChooser?.addEventListener("change", () => {
   const video = document.getElementById("acoustic-model-film");
-  const directory = "acoustic-runs/" + acousticChooser.value + "/";
+  const directory = "sensing-feedback/acoustic-runs/" + acousticChooser.value + "/";
   for (const note of document.querySelectorAll("[data-acoustic-scene]")) {
     note.hidden = note.dataset.acousticScene !== acousticChooser.value;
   }

@@ -121,7 +121,7 @@
     eventIndex=i;const e=run.events[i];calls.value=String(i);const action=e.action||{};
     byId("decision-prev").disabled=i===0;byId("decision-next").disabled=i===run.events.length-1;
     const link=new URL(location.href);
-    link.searchParams.set("task",run.task);link.searchParams.set("condition",arm.value);
+    link.searchParams.delete("case");link.searchParams.set("task",run.task);link.searchParams.set("condition",arm.value);
     link.searchParams.set("call",e.call);link.hash="top";byId("call-link").href=link.href;
     byId("film-call-id").textContent="Astra · 호출 #"+e.call;
     let detail="";
@@ -290,7 +290,9 @@
   const params=new URL(location.href).searchParams;
   const initial=tabs.find(item=>item.dataset.source.split("/").at(-3)===params.get("task"));
   if(initial&&["A","C"].includes(params.get("condition")))arm.value=params.get("condition");
-  select(initial||tab,initial?Number(params.get("call")):null,wantsPlay||params.get("play")==="1");
+  const openInitial = () => select(initial || tab, initial ? Number(params.get("call")) : null, wantsPlay || (initial && params.get("play") === "1"));
+  if (initial || ["#top", "#decision-log"].includes(location.hash)) openInitial();
+  else loadReplayNear(figure, () => { if (!generation) openInitial(); });
 })();
 
 (() => {

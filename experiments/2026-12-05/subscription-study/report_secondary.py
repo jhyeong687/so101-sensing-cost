@@ -94,14 +94,14 @@ def main():
         f"<td>{float(calibration[k]['delta_input_tokens_min']):,.0f} ~ {float(calibration[k]['delta_input_tokens_max']):,.0f}</td>"
         f"<td>{float(calibration[k]['wall_s_median']):.2f}초</td><td>${float(calibration[k]['estimated_usd_median']):.4f}</td></tr>" for k,name in GROUPS.items())
     cost_html=f"""
-<section id="sensor-cost"><div class="sectionhead"><p class="eyebrow">121 matched requests</p><h2>같은 판단에 센서 하나를 더하면?</h2></div>
+<section id="sensor-cost"><div class="sectionhead"><p class="eyebrow">121 matched requests</p><h2>감각 하나를 더 보내면 입력은 얼마나 늘어날까?</h2></div>
 <p class="readable">같은 상태와 이력을 담은 11개 요청에서 입력만 바꾸고, 모델이 동일한 형식으로 수신 확인을 보내게 했다. 센서가 비어 있는 요청과 비교하면 {', '.join(GROUPS[k] for k in leaders)}의 입력 증가량 중앙값이 {winner:,.0f}토큰으로 가장 컸다.</p>
-<figure class="depth-figure"><img src="sensor-token-cost.png" alt="일곱 센서에서 파지 전·하중 정점·해제 뒤 입력의 실제 토큰 증가량" loading="lazy"><figcaption>점 하나는 해당 센서를 넣은 요청과 같은 맥락의 빈 요청 사이 입력 토큰 차이다.</figcaption></figure>
+<figure class="depth-figure"><img src="sensing-feedback/sensor-token-cost.png" alt="일곱 센서에서 파지 전·하중 정점·해제 뒤 입력의 실제 토큰 증가량" loading="lazy"><figcaption>점 하나는 해당 센서를 넣은 요청과 같은 맥락의 빈 요청 사이 입력 토큰 차이다.</figcaption></figure>
 <div class="table-viewport" tabindex="0" role="region" aria-label="센서별 측정 결과"><table><thead><tr><th>센서</th><th>증가 토큰 중앙값</th><th>증가 토큰 범위</th><th>호출 전체 대기 중앙값</th><th>호출 전체 환산액 중앙값</th></tr></thead><tbody>{trows}</tbody></table></div>
 <p>시뮬레이터 안에서 멈춘 팔의 센서 자료를 준비하는 데 걸린 시간도 따로 쟀다. 첫 자세에서 왼쪽 RGB는 중앙값 {local['rgb_left']:.1f} ms, 이미 측정된 열화상은 {local['thermal']:.2f} ms, 저장된 음향을 스펙트로그램으로 만드는 데는 {local['audio']:.2f} ms가 걸렸다. RGB와 깊이는 같은 카메라 렌더링을 공유한다. <a href="{SOURCE}/input-study/local-packet-timing.csv">두 자세의 로컬 측정 216건</a></p>
 <p class="note">대기와 환산액에는 공통 지시와 응답이 포함된다. 실험 원장에는 빈 요청, 각 손 단독, 일곱 센서 전체와 비교한 값도 있다. <a href="{SOURCE}/input-study/subscription-receipts.csv">호출 121건</a> · <a href="{SOURCE}/input-study/subscription-marginals.csv">짝지은 차이</a> · <a href="{SOURCE}/subscription-study/study-usage.csv">실험별 전체 호출·토큰·환산액</a></p></section>"""
     opts="".join(f"<option value='{s['scene']}'{' selected' if s['scene']==featured['scene'] else ''}>{s['seed']} · 외피 강성 {s['stiffness_N_m']} N/m</option>" for s in shots)
-    prefix="acoustic-runs/"+featured["scene"]+"/"
+    prefix="sensing-feedback/acoustic-runs/"+featured["scene"]+"/"
     notes = []
     for shot in shots:
         f, h = (shot["outcomes"][k] for k in ("fresh", "stale"))
@@ -122,13 +122,11 @@ def main():
 <figure class="sensor-film"><video controls playsinline preload="metadata" id="acoustic-model-film" poster="{prefix}poster.webp" src="{prefix}replay.mp4"></video><figcaption>왼쪽은 새 소리, 오른쪽은 처음 소리를 다시 받은 실행이다. 영상의 소리는 왼쪽 장면의 모의 마이크 신호다. <span data-speed-control="Astra 파지 재판단"></span></figcaption></figure><p><a href="{SOURCE}/subscription-study/acoustic-actions.csv">12회 물리 판정</a> · <a href="{SOURCE}/subscription-study/acoustic-calls.csv">모델 결정 {audio['model_calls']}건</a></p></section>"""
     recovery_html=(f"<p>이후 여덟 장면 중 {valid}개에서 거부 직후의 상태를 복원할 수 있었다. 원래 피드백으로 다시 판단했을 때 팔이나 턱이 1 mm 이상 움직인 경우는 {base}/{valid}회였고, 멈춰 있는 동안 요청한 센서까지 돌려줬을 때는 {active}/{valid}회였다. 한 번의 다음 명령만 평가했다. <a href='{SOURCE}/subscription-study/recovery-actions.csv'>복원 장면과 다음 동작</a></p>"
                   if valid else "<p>이후 여덟 장면에서 사전에 정한 이동 거부 조건에 해당하는 사례는 없었다.</p>")
-    page=WEB/"index.html"
+    page=WEB.parent/"index.html"
     html=replace_section(page.read_text(),"model-audio",'<section id="audio-study">',acoustic_html)
     html=replace_section(html,"sensor-cost",'<section id="inputs">',cost_html)
     html=replace_section(html,"stationary-result",'<details class="sensor-table"><summary>이전 실험의 응답 대기는 왜 더 길었을까?',recovery_html)
     html=html.replace('<a href="#inputs">일곱 입력</a>', '<a href="#sensor-cost">센서별 토큰</a>').replace('<a href="#audio-study">음향 실험</a>', '<a href="#model-audio">음향 재판단</a>')
-    if 'src="acoustic-runs.js"' not in html:
-        html=html.replace("</body>",'<script src="acoustic-runs.js"></script>\n</body>')
     page.write_text(html)
 
 
