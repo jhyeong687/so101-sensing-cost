@@ -58,7 +58,7 @@ def physical_pass(ground,state):
     return bool(not state["yielded"] and min(state["left_N"],state["right_N"])>.10)
 
 
-def simulate(job, frame_callback=None):
+def simulate(job, frame_callback=None, decide_release=None):
     seed, stiffness, load, mode, donor = job
     m,d = first.reset(first.EpisodeKey(seed,"thermal_only","open","can"))
     m.opt.timestep=DT
@@ -84,7 +84,8 @@ def simulate(job, frame_callback=None):
         if i==G1:
             raw1=waveform[FIRST_START:G1].ravel()
             score1=score(raw1)
-            release1=score1>=THRESH
+            release1=(score1>=THRESH if decide_release is None
+                      else decide_release(raw1.copy(), FIRST_START*DT, G1*DT))
             physics1=measure(m,d,shell)
         if i==VERIFY:
             after1=measure(m,d,shell)
@@ -101,7 +102,11 @@ def simulate(job, frame_callback=None):
                 else:
                     read2=raw2
                 score2=score(read2)
-            release2=release1 or (score2 is not None and score2>=THRESH)
+            if read2 is not None and decide_release is not None:
+                acquired = FIRST_START*DT if mode=="stale" else G1*DT
+                release2=decide_release(read2.copy(), acquired, G2*DT)
+            else:
+                release2=release1 or (score2 is not None and score2>=THRESH)
         if frame_callback is not None and i%40==0:
             frame_callback(m,d,i,release1,release2)
         if i==END:
