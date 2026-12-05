@@ -47,7 +47,7 @@ def report():
     for title, field, spec in measures:
         body.append(title + " & " + " & ".join(format(arms[k][field],spec) if arms[k][field] is not None
                                                   else "---" for k in "ACE")+r"\\")
-    body += [r"\bottomrule\end{tabular}\label{tab:registered}\end{table}",
+    body += [r"\bottomrule\end{tabular}\label{tab:registered}\end{table}", "",
              f"On the 16 matched scenes, E used fewer decisions than C on {less}, the same number on {same}, "
              f"and more on {16-less-same}. Both passed {triplets['both']} scenes. E alone passed "
              f"{triplets['endpoint_only']}, C alone passed {triplets['reference_only']}, and both failed {triplets['neither']}.",
@@ -60,6 +60,7 @@ def report():
     uncached = sensitivity["estimates"]["estimated_usd_at_uncached_read_rate"]["all_receipted_episode_calls"]["E_minus_C"]
     def signed(value):
         return f"{value:+.3f}"
+    body.append("")
     body.append(
         f"The E-minus-C difference in receipt-based dollars per success was {signed(delta)}. "
         f"{len(report['pre_action_routing_failures'])} routing attempts ended before the first action and returned no usage receipt. "
@@ -69,6 +70,7 @@ def report():
         f"Pricing cache reads at the uncached rate gave {signed(uncached)} USD.")
     a = incidence["discovery"]
     b = incidence["replication"]
+    body.append("")
     body.append(
         f"In the four discovery scenes, inverse-kinematics or action rejection left "
         f"{a['lost']}/{a['bundled']} bundled commands without a requested sensor update. Across the twelve subsequent "
@@ -80,12 +82,13 @@ def report():
                  hot_strict=sum(r["stricter_success"]=="True" for r in hot),
                  cold_dry=sum(r["correct_dry"]=="True" for r in cold),wet_trials=len(wet),
                  wet_C_range=[min(wet),max(wet)] if wet else [])
+    body.append("")
     body.append(
         f"Of {len(hot)} strip trajectories on {stats['hot_scenes']} heated scenes, "
         f"{stats['hot_registered']} met the assigned crossing criterion and {stats['hot_strict']} also met the hot-entry "
         f"criterion. In subthreshold scenes {stats['cold_dry']}/{len(cold)} trajectories correctly stayed dry. "
         "These scores use the same recorded motions with a different physical endpoint.")
-    (PAPER/"registered-results.tex").write_text("\n\n".join(body)+"\n")
+    (PAPER/"registered-results.tex").write_text("\n".join(body)+"\n")
     public = dict(assigned=48,scenes=16,arms=arms,matched_success=triplets,latencies=report["latencies"],
                   clean_scenes=sensitivity["clean_scenes"],routing_incidents=len(report["pre_action_routing_failures"]),
                   cost_delta=delta,clean_delta=clean,missing_updates=incidence,thermal=stats,
