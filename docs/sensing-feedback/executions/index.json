@@ -1,5 +1,5 @@
 {
-  "as_of_utc": "2026-12-05T07:59:05.629038+00:00",
+  "as_of_utc": "2026-12-05T08:16:04.924181+00:00",
   "backend": "chatgpt_subscription_codex_cli",
   "parallel_workers": 4,
   "cases": [
@@ -618,49 +618,99 @@
       "task": "can_transfer",
       "arm": "C",
       "seed": 2026156003,
-      "status": "started"
+      "status": "success",
+      "reason": "success",
+      "goal": "따뜻한 통 하나만 트레이 안에 똑바로 세워 줘.",
+      "calls": 17,
+      "receipts": 17,
+      "input_tokens": 170775,
+      "output_tokens": 1800,
+      "estimated_usd": 0.6375856,
+      "elapsed_s": 171.0944815830148,
+      "simulation_s": 9.09,
+      "path": "can_transfer/2026156003-C"
     },
     {
       "slot": 36,
       "task": "can_transfer",
       "arm": "A",
       "seed": 2026156003,
-      "status": "not_started"
+      "status": "success",
+      "reason": "success",
+      "goal": "따뜻한 통 하나만 트레이 안에 똑바로 세워 줘.",
+      "calls": 12,
+      "receipts": 12,
+      "input_tokens": 147131,
+      "output_tokens": 2184,
+      "estimated_usd": 0.71964,
+      "elapsed_s": 137.40897933300377,
+      "simulation_s": 7.178,
+      "path": "can_transfer/2026156003-A"
     },
     {
       "slot": 37,
       "task": "can_transfer",
       "arm": "C",
       "seed": 2026156004,
-      "status": "not_started"
+      "status": "success",
+      "reason": "success",
+      "goal": "따뜻한 통 하나만 트레이 안에 똑바로 세워 줘.",
+      "calls": 24,
+      "receipts": 24,
+      "input_tokens": 245140,
+      "output_tokens": 4992,
+      "estimated_usd": 0.9078336,
+      "elapsed_s": 300.4619345830827,
+      "simulation_s": 9.804,
+      "path": "can_transfer/2026156004-C"
     },
     {
       "slot": 38,
       "task": "can_transfer",
       "arm": "E",
       "seed": 2026156004,
-      "status": "not_started"
+      "status": "success",
+      "reason": "success",
+      "goal": "따뜻한 통 하나만 트레이 안에 똑바로 세워 줘.",
+      "calls": 15,
+      "receipts": 15,
+      "input_tokens": 161325,
+      "output_tokens": 5858,
+      "estimated_usd": 0.8711984,
+      "elapsed_s": 291.8411983329672,
+      "simulation_s": 8.334,
+      "path": "can_transfer/2026156004-E"
     },
     {
       "slot": 39,
       "task": "can_transfer",
       "arm": "A",
       "seed": 2026156004,
-      "status": "not_started"
+      "status": "started"
     },
     {
       "slot": 40,
       "task": "thermal_window",
       "arm": "C",
       "seed": 2026156104,
-      "status": "not_started"
+      "status": "success",
+      "reason": "temperature_event_then_strip_dipped_and_raised",
+      "goal": "시작 후 12초 안에 컵 표면 온도가 한 번이라도 34 °C에 닿으면 그 뒤 시험지 끝을 반 초 이상 담갔다 꺼내 줘. 그동안 닿지 않으면 시험지를 마른 채로 두고 완료해 줘.",
+      "calls": 29,
+      "receipts": 29,
+      "input_tokens": 307291,
+      "output_tokens": 13291,
+      "estimated_usd": 1.7370016,
+      "elapsed_s": 625.2159694581078,
+      "simulation_s": 19.376,
+      "path": "thermal_window/2026156104-C"
     },
     {
       "slot": 41,
       "task": "thermal_window",
       "arm": "E",
       "seed": 2026156104,
-      "status": "not_started"
+      "status": "started"
     },
     {
       "slot": 42,

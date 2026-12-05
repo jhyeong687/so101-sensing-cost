@@ -46,3 +46,8 @@
 #cohort-ledger tr[aria-current]{background:#213229}#cohort-ledger button{background:transparent;border:0;color:var(--lime);font:inherit;text-decoration:underline;cursor:pointer}
 #cohort-case,#cohort-turn{max-width:100%}
 #cohort-goal{overflow-wrap:anywhere}
+#comparison caption { padding: 1.1rem 0 .4rem; text-align: left; color: var(--muted); }
+#comparison .table-viewport table { min-width: 33rem; }
+@media (max-width: 600px) {
+  #comparison .table-viewport th, #comparison .table-viewport td { padding-inline: .4rem; }
+}

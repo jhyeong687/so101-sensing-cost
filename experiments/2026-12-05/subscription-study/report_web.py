@@ -35,6 +35,16 @@ def primary():
         rate = f"${r['usd_per_success']:.3f}" if r["usd_per_success"] is not None else "산출 불가"
         body.append(f"<tr><th scope='row'>{arm} · {label}</th><td>{r['success']} / {r['episodes']}</td>"
                     f"<td>{r['total_calls']}</td><td>{r['total_standalone_sensing']}</td><td>{rate}</td></tr>")
+    by_task={(r["task"],r["arm"]):r for r in data["by_task"]}
+    tasks=(("can_transfer","얇은 캔 이송"),("thermal_window","순간 가열 시험지"),
+           ("warm_transfer","단단한 통 이송"),("dropper","스포이드 한 방울"))
+    task_rows=[]
+    for task,label in tasks:
+        cells_by_arm=[]
+        for arm in "ACE":
+            row=by_task[task,arm]
+            cells_by_arm.append(f"<td>{row['completed']} / {row['scenes']} · {float(row['mean_calls']):.1f}회</td>")
+        task_rows.append(f"<tr><th scope='row'>{label}</th>{''.join(cells_by_arm)}</tr>")
     bridge = data["cost_components"]
     thermal = data["thermal"]
     hist = data["latencies"]["pilot"]
@@ -44,10 +54,12 @@ def primary():
 <section id="comparison"><div class="sectionhead"><p class="eyebrow">Paired experiment</p><h2>센서를 동작 직후 받으면 몇 번의 호출로 끝날까?</h2></div>
 <p class="readable">같은 16개 장면에서 별도 요청 방식은 {c['total_calls']}회, 동작 직후에도 센서를 요청할 수 있는 방식은 {e['total_calls']}회 판단했다. 각 장면에서 모델이 고른 움직임과 관측은 달라질 수 있다.</p>
 <div class="table-viewport" tabindex="0" role="region" aria-label="공통 장면의 세 조건 비교"><table><thead><tr>{cells}</tr></thead><tbody>{''.join(body)}</tbody></table></div>
+<div class="table-viewport" tabindex="0" role="region" aria-label="과제별 성공과 평균 호출"><table><caption>과제별 성공 / 배정 · 한 실행의 평균 호출 수</caption><thead><tr><th scope="col">과제</th><th scope="col">전체 A</th><th scope="col">별도 요청 C</th><th scope="col">동작 직후 E</th></tr></thead><tbody>{''.join(task_rows)}</tbody></table></div>
 <figure class="depth-figure"><img src="registered-comparison.png" alt="동일 장면을 연결한 조건별 호출 수와 토큰 단가 환산액. 실패는 X로 표시함." loading="lazy"><figcaption>각 선은 과제와 초기 상태가 같은 한 장면이다. 각 조건에 실패한 실행의 호출과 비용도 포함했다.</figcaption></figure>
 <p class="note">금액은 구독에서 확인한 토큰에 당시 API 단가를 적용한 값이다. 첫 동작 전에 연결이 끊긴 {data['routing_incidents']}건은 사용량을 알 수 없다. 영향을 받은 장면 세 조건을 모두 제외하면 {data['clean_scenes']}개 장면의 E−C 성공당 환산액 차이는 {data['clean_delta']:+.3f}달러다.</p>
 <p>16개 장면의 E−C 총 환산액 차이를 두 부분으로 나눴다. 호출 횟수 변화에 해당하는 금액은 {bridge['call_count_component_usd']:+.3f}달러, 한 번의 호출에 든 평균 금액 변화는 {bridge['mean_call_price_component_usd']:+.3f}달러였다. 두 값은 성공·실패를 포함한 전체 실행의 차이로 합쳐진다. <a href="{SOURCE}/subscription-study/cost-bridge.csv">장면별 계산</a></p>
 <p>가열된 시험지 {thermal['hot_scenes']}개 장면의 {thermal['hot_trials']}회 실행에서 기존 과제 성공은 {thermal['hot_registered']}회였고, 실제로 뜨거울 때 처음 담그는 조건까지 충족한 실행은 {thermal['hot_strict']}회였다. 기준 미달 장면은 {thermal['cold_dry']}/{thermal['cold_trials']}회에서 마른 상태로 끝났다.</p>
+<p>일찍 가열된 첫 장면에서 세 방식 모두 2.75초에 34.75°C를 받았다. A와 C의 시험지는 끝까지 젖지 않았다. <a href="?case=2026156102-E&amp;call=11#astra-runs">E의 11번째 호출</a>에는 12.00초에 측정한 25.6°C의 열화상도 이력으로 들어갔다. 그다음 움직임에서 13.75초에 처음 담가 1.54초 유지했고 그때 물은 26.0°C였다. 원래 지시는 ‘한 번이라도 34°C에 닿으면 그 뒤 담가라’였으므로 성공이다. ‘담그는 순간에도 뜨거워야 한다’는 별도 기준에서는 같은 실행이 실패했다.</p>
 <p>처음 네 장면에서 발견한 동작 거부를 다음 열두 장면에서도 확인했다. 이동이나 파지 뒤에 센서를 요청한 명령 {rejected['bundled']}개 가운데 {rejected['lost']}개가 거부되어 새 측정이 돌아오지 않았다. 해당 현상은 {rejected['affected_scenes']}개 장면에서 발생했다.</p>
 <details class="sensor-table"><summary>모델이 실제로 받은 일곱 입력</summary><p>새 측정이나 이력에 남은 측정이 한 번이라도 실린 호출 수다. 한 호출에 여러 채널이 들어갈 수 있다.</p>
 <div class="table-viewport"><table><thead><tr><th>센서</th><th>전체 (A)</th><th>별도 요청 (C)</th><th>동작 직후 (E)</th></tr></thead><tbody>{coverage}</tbody></table></div></details>

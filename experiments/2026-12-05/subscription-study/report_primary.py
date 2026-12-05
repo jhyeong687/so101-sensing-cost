@@ -108,7 +108,35 @@ def report():
         f"{stats['hot_registered']} met the assigned crossing criterion and {stats['hot_strict']} also met the hot-entry "
         f"criterion. In subthreshold scenes {stats['cold_dry']}/{len(cold)} trajectories correctly stayed dry. "
         "These scores use the same recorded motions with a different physical endpoint.")
+    body.append("")
+    example, = [r for r in temperature if r["seed"]=="2026156102" and r["arm"]=="E"]
+    if (example["entry_call"], example["latest_supplied_roi_C"], example["latest_supplied_thermal_s"],
+            example["supplied_thermal_origin"]) != ("11","25.6","12.0","history"):
+        raise ValueError("First-entry example differs from its archived request")
+    body.append("In the first assigned early-hot scene, all three interfaces returned the same 34.75-degree cup reading "
+                "at 2.75 s. A and C finished without any liquid contact. E immersed the strip for 1.544 s, starting "
+                "at 13.750 s when the liquid had cooled to 26.0 degrees. The request for the movement that entered the "
+                "liquid (call 11) included a more recent 25.6-degree reading from 12.00 s in its history. The assigned "
+                "instruction explicitly allowed immersion after any prior crossing. This behavior satisfied that "
+                "instruction and failed the separate hot-entry criterion; it does not establish that E missed the cooling.")
     (PAPER/"registered-results.tex").write_text("\n".join(body)+"\n")
+    abstract = (
+        "A remote manipulation policy can reduce the input to one decision by choosing which sensors to read. "
+        "What does that choice cost over a completed task? We compare three observation interfaces on a simulated "
+        "SO-ARM101 with seven sensor groups. Across 16 matched scenes spanning four tasks, a single model received "
+        "all sensors (A), requested sensors in separate decisions (C), or could also request selected readings at "
+        "the endpoint of a movement (E). Each interface ran from the same initial state and was graded on the physical outcome. "
+        f"A, C and E completed {arms['A']['success']}, {c['success']} and {e['success']} of 16 assignments in "
+        f"{arms['A']['total_calls']}, {c['total_calls']} and {e['total_calls']} decisions, respectively. "
+        f"Applying a common tariff to reported tokens and including failed trajectories gave "
+        f"USD {arms['A']['usd_per_success']:.2f}, {c['usd_per_success']:.2f} and {e['usd_per_success']:.2f} per success. "
+        f"Endpoint requests returned no measurement on {b['lost']} of {b['bundled']} bundled commands in the twelve "
+        f"scenes following discovery of this failure mode. On heated test-strip scenes, {stats['hot_registered']} of "
+        f"{stats['hot_trials']} trajectories satisfied the assigned threshold-crossing task and {stats['hot_strict']} "
+        "also satisfied a separate hot-entry criterion. Request archives and synchronized replays link these outcomes "
+        "to the exact images, forces and sample times available at each decision."
+    )
+    (PAPER/"cohort-abstract.tex").write_text(abstract+"\n")
     public = dict(assigned=48,scenes=16,arms=arms,matched_success=triplets,latencies=report["latencies"],
                   clean_scenes=sensitivity["clean_scenes"],routing_incidents=len(report["pre_action_routing_failures"]),
                   cost_delta=delta,clean_delta=clean,missing_updates=incidence,thermal=stats,
