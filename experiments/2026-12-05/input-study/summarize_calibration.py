@@ -1,15 +1,13 @@
 """Verify actual randomized calibration receipts and compare each to its matched empty request."""
 import base64
-import csv
 import hashlib
 import json
 from collections import defaultdict
 from datetime import datetime
 from decimal import Decimal
-from pathlib import Path
 from statistics import median
 
-from calibrate import HERE, VARIANTS, schedule
+from calibrate import VARIANTS, schedule
 from measure import write_csv
 from subscription_usage import RUN, SCHEMA, per_call
 
@@ -51,6 +49,10 @@ def summarize():
                    input_tokens=usage["input_tokens"], cached_input_tokens=usage["cached_input_tokens"],
                    cache_write_input_tokens=usage["cache_write_input_tokens"], output_tokens=usage["output_tokens"],
                    estimated_usd=price, transport_codes=" ".join(result.get("transport_status_codes", [])))
+        sensors = json.loads(parts[0]["text"])["latest_observation"]["sensors"]
+        for pad in ("touch_left", "touch_right"):
+            row[pad+"_active_taxels"] = (len(sensors[pad]["nonzero_index_Fx_Fy_Fz_N"])
+                                         if pad in sensors else None)
         rows.append(row)
         grouped[(row["case"], row["call"])][row["variant"]] = row
 

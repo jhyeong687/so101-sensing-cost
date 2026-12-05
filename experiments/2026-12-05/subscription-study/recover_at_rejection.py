@@ -25,7 +25,11 @@ def compact(obj):
 
 
 def physical_signature(bench):
-    return digest(np.concatenate(([bench.data.time],bench.data.qpos,bench.data.qvel,bench.data.ctrl)).tobytes())
+    state = hashlib.sha256()
+    for value in ([bench.data.time, bench.thermal_t, bench.steps, bench.seq], bench.data.qpos,
+                  bench.data.qvel, bench.data.ctrl, bench.model.qpos_spring, bench.last_thermal, bench.ring):
+        state.update(np.ascontiguousarray(value).tobytes())
+    return state.hexdigest()
 
 
 def replay_to_rejection(bench, book, turns):
