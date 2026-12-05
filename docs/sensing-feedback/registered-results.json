@@ -1,0 +1,570 @@
+{
+  "assigned": 48,
+  "scenes": 16,
+  "arms": {
+    "A": {
+      "episodes": 16,
+      "success": 15,
+      "success_rate": 0.9375,
+      "failed": 1,
+      "timeouts": 0,
+      "infrastructure_errors": 0,
+      "mean_calls": 8.375,
+      "mean_usd": 0.5981441,
+      "mean_usd_at_uncached_read_rate": 0.9138785,
+      "usd_per_success": 0.6380203733333334,
+      "terminal_outcomes": {
+        "success": 15,
+        "failed": 1
+      },
+      "total_calls": 134,
+      "total_standalone_sensing": 12,
+      "endpoint_with_reading": 0,
+      "input": 1627477,
+      "output": 40056,
+      "unreceipted_routing_attempts": 2,
+      "all_attempt_usage_known": false
+    },
+    "C": {
+      "episodes": 16,
+      "success": 15,
+      "success_rate": 0.9375,
+      "failed": 1,
+      "timeouts": 0,
+      "infrastructure_errors": 0,
+      "mean_calls": 16.875,
+      "mean_usd": 0.871851,
+      "mean_usd_at_uncached_read_rate": 1.544907,
+      "usd_per_success": 0.9299743999999998,
+      "terminal_outcomes": {
+        "success": 15,
+        "failed": 1
+      },
+      "total_calls": 270,
+      "total_standalone_sensing": 129,
+      "endpoint_with_reading": 0,
+      "input": 2770939,
+      "output": 63775,
+      "unreceipted_routing_attempts": 2,
+      "all_attempt_usage_known": false
+    },
+    "E": {
+      "episodes": 16,
+      "success": 15,
+      "success_rate": 0.9375,
+      "failed": 1,
+      "timeouts": 0,
+      "infrastructure_errors": 0,
+      "mean_calls": 12,
+      "mean_usd": 0.8215826,
+      "mean_usd_at_uncached_read_rate": 1.174405,
+      "usd_per_success": 0.8763547733333333,
+      "terminal_outcomes": {
+        "success": 15,
+        "failed": 1
+      },
+      "total_calls": 192,
+      "total_standalone_sensing": 52,
+      "endpoint_with_reading": 103,
+      "input": 2050990,
+      "output": 59564,
+      "unreceipted_routing_attempts": 1,
+      "all_attempt_usage_known": false
+    }
+  },
+  "matched_success": {
+    "both": 14,
+    "endpoint_only": 1,
+    "reference_only": 1,
+    "neither": 0
+  },
+  "latencies": {
+    "pilot": {
+      "all": {
+        "calls": 112,
+        "receipts": 112,
+        "median_s": 28.03875,
+        "max_s": 1177.0881,
+        "over_300s": 44
+      },
+      "429_marked": {
+        "calls": 45,
+        "receipts": 45,
+        "median_s": 575.8252,
+        "max_s": 1177.0881,
+        "over_300s": 43
+      },
+      "unmarked": {
+        "calls": 67,
+        "receipts": 67,
+        "median_s": 18.5206,
+        "max_s": 348.0056,
+        "over_300s": 1
+      }
+    },
+    "registered": {
+      "all": {
+        "calls": 596,
+        "receipts": 596,
+        "median_s": 11.24805,
+        "max_s": 361.7409,
+        "over_300s": 3
+      },
+      "429_marked": {
+        "calls": 0,
+        "receipts": 0,
+        "median_s": null,
+        "max_s": null,
+        "over_300s": 0
+      },
+      "unmarked": {
+        "calls": 596,
+        "receipts": 596,
+        "median_s": 11.24805,
+        "max_s": 361.7409,
+        "over_300s": 3
+      }
+    }
+  },
+  "clean_scenes": 11,
+  "routing_incidents": 5,
+  "cost_delta": -0.05361962666666642,
+  "clean_delta": -0.07400591999999984,
+  "missing_updates": {
+    "discovery": {
+      "scenes": 4,
+      "bundled": 39,
+      "lost": 6,
+      "affected_scenes": 4,
+      "next_newer_matches": 5,
+      "next_skills": {
+        "move": 5,
+        "sense_heat": 1
+      }
+    },
+    "replication": {
+      "scenes": 12,
+      "bundled": 85,
+      "lost": 15,
+      "affected_scenes": 8,
+      "next_newer_matches": 15,
+      "next_skills": {
+        "move": 15
+      }
+    }
+  },
+  "thermal": {
+    "hot_trials": 9,
+    "hot_scenes": 3,
+    "cold_trials": 9,
+    "hot_registered": 6,
+    "hot_strict": 0,
+    "cold_dry": 9,
+    "wet_trials": 6,
+    "wet_C_range": [
+      26.0,
+      26.0
+    ]
+  },
+  "cost_components": {
+    "delta_receipted_usd": -0.8042944,
+    "call_count_component_usd": -4.638606404390022,
+    "mean_call_price_component_usd": 3.834312004390022,
+    "delta_calls": -78,
+    "standalone_sense": -77,
+    "accepted_motion": 7,
+    "rejected_motion": -8,
+    "terminal": 0,
+    "other": 0
+  },
+  "by_task": [
+    {
+      "task": "can_transfer",
+      "arm": "A",
+      "scenes": "6",
+      "completed": "6",
+      "success_fraction": "1.0",
+      "mean_calls": "10.5",
+      "mean_standalone": "0.16666666666666666",
+      "mean_receipted_usd": "0.6813202666666666",
+      "usd_per_success": "0.6813202666666666"
+    },
+    {
+      "task": "can_transfer",
+      "arm": "C",
+      "scenes": "6",
+      "completed": "6",
+      "success_fraction": "1.0",
+      "mean_calls": "22.166666666666668",
+      "mean_standalone": "9.833333333333334",
+      "mean_receipted_usd": "1.0078786666666666",
+      "usd_per_success": "1.0078786666666666"
+    },
+    {
+      "task": "can_transfer",
+      "arm": "E",
+      "scenes": "6",
+      "completed": "6",
+      "success_fraction": "1.0",
+      "mean_calls": "15.666666666666666",
+      "mean_standalone": "3",
+      "mean_receipted_usd": "0.9646536",
+      "usd_per_success": "0.9646536"
+    },
+    {
+      "task": "thermal_window",
+      "arm": "A",
+      "scenes": "6",
+      "completed": "5",
+      "success_fraction": "0.8333333333333334",
+      "mean_calls": "6.5",
+      "mean_standalone": "1.6666666666666667",
+      "mean_receipted_usd": "0.5192925333333334",
+      "usd_per_success": "0.62315104"
+    },
+    {
+      "task": "thermal_window",
+      "arm": "C",
+      "scenes": "6",
+      "completed": "5",
+      "success_fraction": "0.8333333333333334",
+      "mean_calls": "11.166666666666666",
+      "mean_standalone": "6.5",
+      "mean_receipted_usd": "0.7065682666666667",
+      "usd_per_success": "0.8478819200000001"
+    },
+    {
+      "task": "thermal_window",
+      "arm": "E",
+      "scenes": "6",
+      "completed": "5",
+      "success_fraction": "0.8333333333333334",
+      "mean_calls": "9",
+      "mean_standalone": "4.166666666666667",
+      "mean_receipted_usd": "0.7360621333333334",
+      "usd_per_success": "0.88327456"
+    },
+    {
+      "task": "warm_transfer",
+      "arm": "A",
+      "scenes": "2",
+      "completed": "2",
+      "success_fraction": "1.0",
+      "mean_calls": "9.5",
+      "mean_standalone": "0.5",
+      "mean_receipted_usd": "0.7240928",
+      "usd_per_success": "0.7240928"
+    },
+    {
+      "task": "warm_transfer",
+      "arm": "C",
+      "scenes": "2",
+      "completed": "2",
+      "success_fraction": "1.0",
+      "mean_calls": "21.5",
+      "mean_standalone": "8.5",
+      "mean_receipted_usd": "1.0354328000000002",
+      "usd_per_success": "1.0354328000000002"
+    },
+    {
+      "task": "warm_transfer",
+      "arm": "E",
+      "scenes": "2",
+      "completed": "2",
+      "success_fraction": "1.0",
+      "mean_calls": "12.5",
+      "mean_standalone": "1.5",
+      "mean_receipted_usd": "0.8042112",
+      "usd_per_success": "0.8042112"
+    },
+    {
+      "task": "dropper",
+      "arm": "A",
+      "scenes": "2",
+      "completed": "2",
+      "success_fraction": "1.0",
+      "mean_calls": "6.5",
+      "mean_standalone": "0",
+      "mean_receipted_usd": "0.4592216",
+      "usd_per_success": "0.4592216"
+    },
+    {
+      "task": "dropper",
+      "arm": "C",
+      "scenes": "2",
+      "completed": "2",
+      "success_fraction": "1.0",
+      "mean_calls": "13.5",
+      "mean_standalone": "7",
+      "mean_receipted_usd": "0.7960343999999999",
+      "usd_per_success": "0.7960343999999999"
+    },
+    {
+      "task": "dropper",
+      "arm": "E",
+      "scenes": "2",
+      "completed": "2",
+      "success_fraction": "1.0",
+      "mean_calls": "9.5",
+      "mean_standalone": "3",
+      "mean_receipted_usd": "0.6663024",
+      "usd_per_success": "0.6663024"
+    }
+  ],
+  "channel_use": [
+    {
+      "arm": "A",
+      "group": "feel_contact",
+      "separate_request": "0",
+      "endpoint_request": "0",
+      "returned": "118",
+      "new_input": "114",
+      "repeat_input": "20",
+      "history_input": "0",
+      "supplied": "134",
+      "calls": "134"
+    },
+    {
+      "arm": "A",
+      "group": "listen",
+      "separate_request": "0",
+      "endpoint_request": "0",
+      "returned": "118",
+      "new_input": "114",
+      "repeat_input": "20",
+      "history_input": "0",
+      "supplied": "134",
+      "calls": "134"
+    },
+    {
+      "arm": "A",
+      "group": "look_left",
+      "separate_request": "1",
+      "endpoint_request": "0",
+      "returned": "118",
+      "new_input": "114",
+      "repeat_input": "20",
+      "history_input": "0",
+      "supplied": "134",
+      "calls": "134"
+    },
+    {
+      "arm": "A",
+      "group": "look_right",
+      "separate_request": "1",
+      "endpoint_request": "0",
+      "returned": "118",
+      "new_input": "114",
+      "repeat_input": "20",
+      "history_input": "0",
+      "supplied": "134",
+      "calls": "134"
+    },
+    {
+      "arm": "A",
+      "group": "look_wrist",
+      "separate_request": "0",
+      "endpoint_request": "0",
+      "returned": "118",
+      "new_input": "114",
+      "repeat_input": "20",
+      "history_input": "0",
+      "supplied": "134",
+      "calls": "134"
+    },
+    {
+      "arm": "A",
+      "group": "measure_depth",
+      "separate_request": "0",
+      "endpoint_request": "0",
+      "returned": "118",
+      "new_input": "114",
+      "repeat_input": "20",
+      "history_input": "0",
+      "supplied": "134",
+      "calls": "134"
+    },
+    {
+      "arm": "A",
+      "group": "sense_heat",
+      "separate_request": "10",
+      "endpoint_request": "0",
+      "returned": "118",
+      "new_input": "114",
+      "repeat_input": "20",
+      "history_input": "0",
+      "supplied": "134",
+      "calls": "134"
+    },
+    {
+      "arm": "C",
+      "group": "feel_contact",
+      "separate_request": "15",
+      "endpoint_request": "0",
+      "returned": "15",
+      "new_input": "15",
+      "repeat_input": "0",
+      "history_input": "66",
+      "supplied": "81",
+      "calls": "270"
+    },
+    {
+      "arm": "C",
+      "group": "listen",
+      "separate_request": "1",
+      "endpoint_request": "0",
+      "returned": "1",
+      "new_input": "1",
+      "repeat_input": "0",
+      "history_input": "4",
+      "supplied": "5",
+      "calls": "270"
+    },
+    {
+      "arm": "C",
+      "group": "look_left",
+      "separate_request": "43",
+      "endpoint_request": "0",
+      "returned": "43",
+      "new_input": "43",
+      "repeat_input": "0",
+      "history_input": "129",
+      "supplied": "172",
+      "calls": "270"
+    },
+    {
+      "arm": "C",
+      "group": "look_right",
+      "separate_request": "30",
+      "endpoint_request": "0",
+      "returned": "30",
+      "new_input": "30",
+      "repeat_input": "0",
+      "history_input": "86",
+      "supplied": "116",
+      "calls": "270"
+    },
+    {
+      "arm": "C",
+      "group": "look_wrist",
+      "separate_request": "13",
+      "endpoint_request": "0",
+      "returned": "13",
+      "new_input": "13",
+      "repeat_input": "0",
+      "history_input": "52",
+      "supplied": "65",
+      "calls": "270"
+    },
+    {
+      "arm": "C",
+      "group": "measure_depth",
+      "separate_request": "0",
+      "endpoint_request": "0",
+      "returned": "0",
+      "new_input": "0",
+      "repeat_input": "0",
+      "history_input": "0",
+      "supplied": "0",
+      "calls": "270"
+    },
+    {
+      "arm": "C",
+      "group": "sense_heat",
+      "separate_request": "27",
+      "endpoint_request": "0",
+      "returned": "27",
+      "new_input": "27",
+      "repeat_input": "0",
+      "history_input": "86",
+      "supplied": "113",
+      "calls": "270"
+    },
+    {
+      "arm": "E",
+      "group": "feel_contact",
+      "separate_request": "0",
+      "endpoint_request": "90",
+      "returned": "80",
+      "new_input": "80",
+      "repeat_input": "0",
+      "history_input": "35",
+      "supplied": "115",
+      "calls": "192"
+    },
+    {
+      "arm": "E",
+      "group": "listen",
+      "separate_request": "0",
+      "endpoint_request": "5",
+      "returned": "5",
+      "new_input": "5",
+      "repeat_input": "0",
+      "history_input": "2",
+      "supplied": "7",
+      "calls": "192"
+    },
+    {
+      "arm": "E",
+      "group": "look_left",
+      "separate_request": "18",
+      "endpoint_request": "64",
+      "returned": "72",
+      "new_input": "72",
+      "repeat_input": "0",
+      "history_input": "81",
+      "supplied": "153",
+      "calls": "192"
+    },
+    {
+      "arm": "E",
+      "group": "look_right",
+      "separate_request": "12",
+      "endpoint_request": "42",
+      "returned": "46",
+      "new_input": "46",
+      "repeat_input": "0",
+      "history_input": "41",
+      "supplied": "87",
+      "calls": "192"
+    },
+    {
+      "arm": "E",
+      "group": "look_wrist",
+      "separate_request": "4",
+      "endpoint_request": "55",
+      "returned": "45",
+      "new_input": "45",
+      "repeat_input": "0",
+      "history_input": "60",
+      "supplied": "105",
+      "calls": "192"
+    },
+    {
+      "arm": "E",
+      "group": "measure_depth",
+      "separate_request": "0",
+      "endpoint_request": "0",
+      "returned": "0",
+      "new_input": "0",
+      "repeat_input": "0",
+      "history_input": "0",
+      "supplied": "0",
+      "calls": "192"
+    },
+    {
+      "arm": "E",
+      "group": "sense_heat",
+      "separate_request": "18",
+      "endpoint_request": "19",
+      "returned": "34",
+      "new_input": "34",
+      "repeat_input": "0",
+      "history_input": "58",
+      "supplied": "92",
+      "calls": "192"
+    }
+  ],
+  "model": "gpt-6.2-astra",
+  "costs": "Historical rate equivalents on recorded subscription usage"
+}

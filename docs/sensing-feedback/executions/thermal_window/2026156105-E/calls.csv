@@ -1,0 +1,3 @@
+call,skill,command_json,before_sim_s,after_sim_s,model_wall_s,input_tokens,cached_input_tokens,output_tokens,reasoning_output_tokens,new_sensor_times_s,repeated_sensor_times_s,history_sensor_times_s,returned_sensor_times_s,error,prompt_sha256
+1,sense_heat,"{""skill"": ""sense_heat"", ""at_s"": 12, ""roi_at_least_C"": 34, ""detail"": ""cup_roi""}",0.25,12.0,7.057386041851714,9362,7168,60,0,{},{},{},"{""thermal"": 12.0}",,e0b7e2e81e428daa8556b87246a53226140a928c30dca09bebe58305ca0cf11b
+2,finish,"{""skill"": ""finish""}",12.0,12.0,8.104370499961078,9617,0,79,19,"{""thermal"": 12.0}",{},{},{},,636e1edc5ec6e259ab6be83440811cb495af58272015b6f61bf47c60dfa51240

@@ -64,12 +64,25 @@ def report():
     body.append("")
     body.append(
         f"The E-minus-C difference in receipt-based dollars per success was {signed(delta)}. "
-        f"{len(report['pre_action_routing_failures'])} routing attempts ended before the first action and returned no usage receipt. "
-        f"We retained those attempts and verified the repeated request hashes. Removing every affected scene "
+        f"{len(report['routing_failures'])} routing failures returned no action or usage receipt. "
+        f"We archived the failed attempts, retained all earlier receipted decisions, and verified the retried request hashes. Removing every affected scene "
         f"left {sensitivity['clean_scenes']} complete triplets and a difference of {signed(clean)} USD. "
         f"Across single-scene omissions the difference ranged from {signed(low)} to {signed(high)} USD. "
         f"Pricing cache reads at the uncached rate gave {signed(uncached)} USD.")
     bridge = save_bridge()["E-C"]
+    body.append("")
+    cohort = rows("episodes.csv")
+    costs_per_call = {a:sum(float(r["estimated_usd"]) for r in cohort if r["condition"]==a)
+                         /arms[a]["total_calls"] for a in "CE"}
+    cache_percent = {a:100*sum(int(r["cached_input_tokens"]) for r in cohort if r["condition"]==a)
+                        /arms[a]["input"] for a in "CE"}
+    body.append(
+        f"Returning selected sensors at a motion endpoint changed both the number and composition of requests. "
+        f"The mean receipted cost per call was {costs_per_call['C']:.4f} USD in C and {costs_per_call['E']:.4f} "
+        f"USD in E. Output tokens per decision averaged {c['output']/c['total_calls']:.0f} and "
+        f"{e['output']/e['total_calls']:.0f}, while {cache_percent['C']:.1f} and {cache_percent['E']:.1f} percent "
+        f"of input tokens were reported as cache reads. These observed differences, including service-side cache "
+        f"reuse, are part of the measured cost under each interface.")
     body.append("")
     body.append(
         f"A descriptive accounting check decomposes each scene's change in episode cost into the change in call "
@@ -138,7 +151,7 @@ def report():
     )
     (PAPER/"cohort-abstract.tex").write_text(abstract+"\n")
     public = dict(assigned=48,scenes=16,arms=arms,matched_success=triplets,latencies=report["latencies"],
-                  clean_scenes=sensitivity["clean_scenes"],routing_incidents=len(report["pre_action_routing_failures"]),
+                  clean_scenes=sensitivity["clean_scenes"],routing_incidents=len(report["routing_failures"]),
                   cost_delta=delta,clean_delta=clean,missing_updates=incidence,thermal=stats,
                   cost_components=bridge,by_task=rows("by-task.csv"),channel_use=channel_use,model="gpt-6.2-astra",
                   costs="Historical rate equivalents on recorded subscription usage")

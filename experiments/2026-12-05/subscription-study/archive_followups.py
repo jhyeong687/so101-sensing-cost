@@ -106,9 +106,38 @@ def calibration():
     package("sensor-calibration", include_files(root, ("manifest.json","summary.json","trial-*/attempt.json","trial-*/result.json")))
 
 
+def routing():
+    """Retain the exact interrupted request, error and images without counting its prefix twice."""
+    root = RUNS/"2026-12-05-subscription"
+    members = {}
+    for manifest in sorted((root/"transport-incidents").glob("*/incidents.json")):
+        prefix = manifest.parent.name+"/"
+        members[prefix+"incidents.json"] = manifest
+        for row in load(manifest):
+            index = row.get("failed_call",1)
+            case = row["task"]+"/"+row["case"]+"/"
+            origin = manifest.parent/case
+            prompt = f"prompt-{index:03d}.json"
+            turn = json.loads((origin/"turns.jsonl").read_bytes().splitlines()[index-1])
+            wire = json.dumps(load(origin/prompt),ensure_ascii=False,separators=(",",":")).encode()
+            if hashlib.sha256(wire).hexdigest() != row["prompt_sha256"] or turn.get("action") or turn.get("usage"):
+                raise ValueError("Invalid interrupted request in "+case)
+            for name in [prompt,"attempts.jsonl", *turn["image_files"]]:
+                path = origin/name
+                if hashlib.sha256(path.read_bytes()).hexdigest() != row["original_files_sha256"][name]:
+                    raise ValueError("Original routing evidence changed: "+name)
+                members[prefix+case+name] = path
+            # Earlier receipted turns are already in the task archive. Preserve only the failed reply here.
+            path = manifest.parent/(row["case"]+"-failed-turn.json")
+            path.write_text(json.dumps(turn,ensure_ascii=False,indent=2)+"\n")
+            members[prefix+case+"failed-turn.json"] = path
+    package("routing-incidents",members.items())
+
+
 if __name__ == "__main__":
     acoustic()
     calibration()
     stationary()
+    routing()
     paths = sorted(EVIDENCE.glob("*.zip"))
     (EVIDENCE/"SHA256SUMS").write_text("".join(hashlib.sha256(p.read_bytes()).hexdigest()+"  "+p.name+"\n" for p in paths))

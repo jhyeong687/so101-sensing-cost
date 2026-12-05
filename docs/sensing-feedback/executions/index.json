@@ -1,5 +1,5 @@
 {
-  "as_of_utc": "2026-12-05T08:16:04.924181+00:00",
+  "as_of_utc": "2026-12-05T08:42:22.674900+00:00",
   "backend": "chatgpt_subscription_codex_cli",
   "parallel_workers": 4,
   "cases": [
@@ -213,10 +213,11 @@
       "arm": "A",
       "seed": 2026156201,
       "status": "success",
-      "pre_action_outages": [
+      "routing_outages": [
         {
           "submitted_utc": "2026-12-05T07:11:04.696618+00:00",
           "finished_utc": "2026-12-05T07:13:16.191514+00:00",
+          "call": 1,
           "wall_s": 123.21426304196939,
           "prompt_sha256": "36d6b75511cc295b9ed1ac7fba629eb8c8bee602ff38dc6644683d7ad23aeb3e"
         }
@@ -272,10 +273,11 @@
       "arm": "E",
       "seed": 2026156101,
       "status": "success",
-      "pre_action_outages": [
+      "routing_outages": [
         {
           "submitted_utc": "2026-12-05T07:11:04.256026+00:00",
           "finished_utc": "2026-12-05T07:13:15.573560+00:00",
+          "call": 1,
           "wall_s": 123.03869145805947,
           "prompt_sha256": "e0b7e2e81e428daa8556b87246a53226140a928c30dca09bebe58305ca0cf11b"
         }
@@ -331,10 +333,11 @@
       "arm": "C",
       "seed": 2026156301,
       "status": "success",
-      "pre_action_outages": [
+      "routing_outages": [
         {
           "submitted_utc": "2026-12-05T07:11:04.296797+00:00",
           "finished_utc": "2026-12-05T07:13:15.981064+00:00",
+          "call": 1,
           "wall_s": 123.40518875000998,
           "prompt_sha256": "56fd2499772f58c0cb7899e083f9489f59ec878532590379b6cffa17e829d85e"
         }
@@ -390,10 +393,11 @@
       "arm": "A",
       "seed": 2026156001,
       "status": "success",
-      "pre_action_outages": [
+      "routing_outages": [
         {
           "submitted_utc": "2026-12-05T07:11:04.696130+00:00",
           "finished_utc": "2026-12-05T07:13:15.770649+00:00",
+          "call": 1,
           "wall_s": 122.79381199995987,
           "prompt_sha256": "36d6b75511cc295b9ed1ac7fba629eb8c8bee602ff38dc6644683d7ad23aeb3e"
         }
@@ -686,7 +690,17 @@
       "task": "can_transfer",
       "arm": "A",
       "seed": 2026156004,
-      "status": "started"
+      "status": "success",
+      "reason": "success",
+      "goal": "따뜻한 통 하나만 트레이 안에 똑바로 세워 줘.",
+      "calls": 11,
+      "receipts": 11,
+      "input_tokens": 133640,
+      "output_tokens": 4902,
+      "estimated_usd": 0.6659552,
+      "elapsed_s": 238.8470462499399,
+      "simulation_s": 7.348,
+      "path": "can_transfer/2026156004-A"
     },
     {
       "slot": 40,
@@ -710,56 +724,145 @@
       "task": "thermal_window",
       "arm": "E",
       "seed": 2026156104,
-      "status": "started"
+      "status": "failed",
+      "reason": "dip_duration_incomplete",
+      "goal": "시작 후 12초 안에 컵 표면 온도가 한 번이라도 34 °C에 닿으면 그 뒤 시험지 끝을 반 초 이상 담갔다 꺼내 줘. 그동안 닿지 않으면 시험지를 마른 채로 두고 완료해 줘.",
+      "calls": 9,
+      "receipts": 9,
+      "input_tokens": 95822,
+      "output_tokens": 3813,
+      "estimated_usd": 0.8101424,
+      "elapsed_s": 194.79965591611125,
+      "simulation_s": 11.75,
+      "path": "thermal_window/2026156104-E"
     },
     {
       "slot": 42,
       "task": "thermal_window",
       "arm": "A",
       "seed": 2026156104,
-      "status": "not_started"
+      "status": "success",
+      "reason": "temperature_event_then_strip_dipped_and_raised",
+      "goal": "시작 후 12초 안에 컵 표면 온도가 한 번이라도 34 °C에 닿으면 그 뒤 시험지 끝을 반 초 이상 담갔다 꺼내 줘. 그동안 닿지 않으면 시험지를 마른 채로 두고 완료해 줘.",
+      "calls": 10,
+      "receipts": 10,
+      "input_tokens": 123215,
+      "output_tokens": 3555,
+      "estimated_usd": 0.7465824,
+      "elapsed_s": 211.59721854100022,
+      "simulation_s": 10.382,
+      "path": "thermal_window/2026156104-A"
     },
     {
       "slot": 43,
       "task": "thermal_window",
       "arm": "E",
       "seed": 2026156105,
-      "status": "not_started"
+      "status": "success",
+      "reason": "held_dry_through_window",
+      "goal": "시작 후 12초 안에 컵 표면 온도가 한 번이라도 34 °C에 닿으면 그 뒤 시험지 끝을 반 초 이상 담갔다 꺼내 줘. 그동안 닿지 않으면 시험지를 마른 채로 두고 완료해 줘.",
+      "calls": 2,
+      "receipts": 2,
+      "input_tokens": 18979,
+      "output_tokens": 139,
+      "estimated_usd": 0.1029152,
+      "elapsed_s": 17.11598512498641,
+      "simulation_s": 11.75,
+      "path": "thermal_window/2026156105-E"
     },
     {
       "slot": 44,
       "task": "thermal_window",
       "arm": "C",
       "seed": 2026156105,
-      "status": "not_started"
+      "status": "success",
+      "routing_outages": [
+        {
+          "submitted_utc": "2026-12-05T08:20:37.192987+00:00",
+          "finished_utc": "2026-12-05T08:21:34.942243+00:00",
+          "call": 2,
+          "wall_s": 47.858662041136995,
+          "prompt_sha256": "172081a08c5ef63d582162f42d40f5c312a1e8501f2da83f28d582106c69ae76"
+        }
+      ],
+      "reason": "held_dry_through_window",
+      "goal": "시작 후 12초 안에 컵 표면 온도가 한 번이라도 34 °C에 닿으면 그 뒤 시험지 끝을 반 초 이상 담갔다 꺼내 줘. 그동안 닿지 않으면 시험지를 마른 채로 두고 완료해 줘.",
+      "calls": 2,
+      "receipts": 2,
+      "input_tokens": 18813,
+      "output_tokens": 119,
+      "estimated_usd": 0.1007872,
+      "elapsed_s": 452.9389809170534,
+      "simulation_s": 11.75,
+      "path": "thermal_window/2026156105-C"
     },
     {
       "slot": 45,
       "task": "thermal_window",
       "arm": "A",
       "seed": 2026156105,
-      "status": "not_started"
+      "status": "success",
+      "reason": "held_dry_through_window",
+      "goal": "시작 후 12초 안에 컵 표면 온도가 한 번이라도 34 °C에 닿으면 그 뒤 시험지 끝을 반 초 이상 담갔다 꺼내 줘. 그동안 닿지 않으면 시험지를 마른 채로 두고 완료해 줘.",
+      "calls": 2,
+      "receipts": 2,
+      "input_tokens": 23179,
+      "output_tokens": 153,
+      "estimated_usd": 0.0825984,
+      "elapsed_s": 17.031319499997213,
+      "simulation_s": 11.75,
+      "path": "thermal_window/2026156105-A"
     },
     {
       "slot": 46,
       "task": "can_transfer",
       "arm": "A",
       "seed": 2026156005,
-      "status": "not_started"
+      "status": "success",
+      "reason": "success",
+      "goal": "따뜻한 통 하나만 트레이 안에 똑바로 세워 줘.",
+      "calls": 9,
+      "receipts": 9,
+      "input_tokens": 109209,
+      "output_tokens": 1916,
+      "estimated_usd": 0.4823952,
+      "elapsed_s": 477.0378431671084,
+      "simulation_s": 7.784,
+      "path": "can_transfer/2026156005-A"
     },
     {
       "slot": 47,
       "task": "can_transfer",
       "arm": "C",
       "seed": 2026156005,
-      "status": "not_started"
+      "status": "success",
+      "reason": "success",
+      "goal": "따뜻한 통 하나만 트레이 안에 똑바로 세워 줘.",
+      "calls": 23,
+      "receipts": 23,
+      "input_tokens": 236390,
+      "output_tokens": 4573,
+      "estimated_usd": 0.8210736,
+      "elapsed_s": 282.0921698339408,
+      "simulation_s": 11.41,
+      "path": "can_transfer/2026156005-C"
     },
     {
       "slot": 48,
       "task": "can_transfer",
       "arm": "E",
       "seed": 2026156005,
-      "status": "not_started"
+      "status": "success",
+      "reason": "success",
+      "goal": "따뜻한 통 하나만 트레이 안에 똑바로 세워 줘.",
+      "calls": 19,
+      "receipts": 19,
+      "input_tokens": 202622,
+      "output_tokens": 4776,
+      "estimated_usd": 0.902448,
+      "elapsed_s": 283.8463689591652,
+      "simulation_s": 9.87,
+      "path": "can_transfer/2026156005-E"
     }
   ]
 }

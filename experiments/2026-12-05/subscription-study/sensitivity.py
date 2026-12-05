@@ -13,7 +13,7 @@ def ratio(rows, arm, cost):
 
 def sensitivity(rows,summary):
     scenes={r["seed"] for r in rows}
-    impacted={int(r["case"].split("-")[0]) for r in summary["pre_action_routing_failures"]}
+    impacted={int(r["case"].split("-")[0]) for r in summary["routing_failures"]}
     clean=[r for r in rows if r["seed"] not in impacted]
     output={}
     for field in ("estimated_usd","estimated_usd_at_uncached_read_rate"):

@@ -1,0 +1,23 @@
+{
+  "discovery": {
+    "scenes": 4,
+    "bundled": 39,
+    "lost": 6,
+    "affected_scenes": 4,
+    "next_newer_matches": 5,
+    "next_skills": {
+      "move": 5,
+      "sense_heat": 1
+    }
+  },
+  "replication": {
+    "scenes": 12,
+    "bundled": 85,
+    "lost": 15,
+    "affected_scenes": 8,
+    "next_newer_matches": 15,
+    "next_skills": {
+      "move": 15
+    }
+  }
+}

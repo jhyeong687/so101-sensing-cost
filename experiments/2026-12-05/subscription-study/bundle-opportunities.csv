@@ -1,0 +1,17 @@
+split,task,seed,fixture,bundled_commands,rejected_without_update
+discovery,warm_transfer,2026156200,thermal_only/open,11,2
+discovery,can_transfer,2026156000,thermal_only/open,11,1
+discovery,dropper,2026156300,firm_left,6,1
+discovery,thermal_window,2026156100,late_hot,11,2
+replication,warm_transfer,2026156201,labelled/close,9,2
+replication,thermal_window,2026156101,early_near,0,0
+replication,dropper,2026156301,soft_right,5,1
+replication,can_transfer,2026156001,labelled/close,10,2
+replication,can_transfer,2026156002,thermal_only/close,11,2
+replication,thermal_window,2026156102,early_hot,9,2
+replication,thermal_window,2026156103,late_near,0,0
+replication,can_transfer,2026156003,labelled/open,10,2
+replication,can_transfer,2026156004,thermal_only/open,11,1
+replication,thermal_window,2026156104,early_hot,3,0
+replication,thermal_window,2026156105,late_near,0,0
+replication,can_transfer,2026156005,labelled/close,17,3

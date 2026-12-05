@@ -88,10 +88,11 @@ async function showAstraExecutions() {
     document.getElementById("cohort-usage").textContent = "모델 호출 " + row.calls + "회 · 사용 기록 " +
       row.receipts + "건 · 입력 " + tokens(row.input_tokens) + "토큰 · 출력 " + tokens(row.output_tokens) +
       "토큰 · API 단가 환산 " + cost;
-    if (row.pre_action_outages?.length) {
-      const seconds = row.pre_action_outages.reduce((total,r) => total+r.wall_s,0);
-      document.getElementById("cohort-usage").append(" · 별도 연결 실패 " + row.pre_action_outages.length +
-        "회 (" + seconds.toFixed(1) + "초, 사용 기록 없음). 위 경과는 재개한 실행 기준이다.");
+    const outages = row.routing_outages || row.pre_action_outages || [];
+    if (outages.length) {
+      const seconds = outages.reduce((total,r) => total+r.wall_s,0);
+      document.getElementById("cohort-usage").append(" · 연결 실패 " + outages.length +
+        "회 (" + seconds.toFixed(1) + "초, 사용량 미확인). 총 경과는 첫 유효 요청부터 마지막 응답까지다.");
     }
     document.getElementById("cohort-trace").href = dir + "record.json";
     const id = ++request;

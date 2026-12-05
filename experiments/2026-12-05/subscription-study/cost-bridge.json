@@ -1,0 +1,24 @@
+{
+  "E-C": {
+    "delta_receipted_usd": -0.8042944,
+    "call_count_component_usd": -4.638606404390022,
+    "mean_call_price_component_usd": 3.834312004390022,
+    "delta_calls": -78,
+    "standalone_sense": -77,
+    "accepted_motion": 7,
+    "rejected_motion": -8,
+    "terminal": 0,
+    "other": 0
+  },
+  "E-A": {
+    "delta_receipted_usd": 3.575016,
+    "call_count_component_usd": 4.115456147207206,
+    "mean_call_price_component_usd": -0.5404401472072062,
+    "delta_calls": 58,
+    "standalone_sense": 40,
+    "accepted_motion": 17,
+    "rejected_motion": 1,
+    "terminal": 0,
+    "other": 0
+  }
+}

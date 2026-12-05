@@ -1,0 +1,39 @@
+{
+  "equal_task_weight": {
+    "A": {
+      "success_fraction": 0.9583333333333334,
+      "mean_calls": 8.25,
+      "mean_standalone": 0.5833333333333334,
+      "mean_receipted_usd": 0.5959818,
+      "usd_per_success": 0.621894052173913
+    },
+    "C": {
+      "success_fraction": 0.9583333333333334,
+      "mean_calls": 17.083333333333332,
+      "mean_standalone": 7.958333333333334,
+      "mean_receipted_usd": 0.8864785333333334,
+      "usd_per_success": 0.9250210782608695
+    },
+    "E": {
+      "success_fraction": 0.9583333333333334,
+      "mean_calls": 11.666666666666666,
+      "mean_standalone": 2.916666666666667,
+      "mean_receipted_usd": 0.7928073333333333,
+      "usd_per_success": 0.8272772173913043
+    }
+  },
+  "paired_success": {
+    "E-C": {
+      "both": 14,
+      "endpoint_only": 1,
+      "reference_only": 1,
+      "neither": 0
+    },
+    "E-A": {
+      "both": 14,
+      "endpoint_only": 1,
+      "reference_only": 1,
+      "neither": 0
+    }
+  }
+}

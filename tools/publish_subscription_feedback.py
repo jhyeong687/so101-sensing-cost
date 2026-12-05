@@ -49,8 +49,8 @@ def main():
                    status="started" if (src / "attempts.jsonl").exists() else "not_started")
         interrupted = [entry for entry in incidents if entry["task"]==item["task"] and entry["case"]==case]
         if interrupted:
-            row["pre_action_outages"] = [{"submitted_utc":r["submitted_utc"], "finished_utc":r["finished_utc"],
-                "wall_s":r["wall_s"],"prompt_sha256":r["prompt_sha256"]} for r in interrupted]
+            row["routing_outages"] = [{"submitted_utc":r["submitted_utc"], "finished_utc":r["finished_utc"],
+                "call":r.get("failed_call",1),"wall_s":r["wall_s"],"prompt_sha256":r["prompt_sha256"]} for r in interrupted]
         film = films.get(row["slot"])
         if film:
             summary = episode(src, {"condition": item["arm"], "seed": int(item["seed"])})

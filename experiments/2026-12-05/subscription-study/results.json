@@ -1,0 +1,208 @@
+{
+  "routing_failures": [
+    {
+      "cohort": "routing_incident",
+      "task": "can_transfer",
+      "case": "2026156001-A",
+      "call": 1,
+      "submitted_utc": "2026-12-05T07:11:04.696130+00:00",
+      "finished_utc": "2026-12-05T07:13:15.770649+00:00",
+      "received": false,
+      "codes": "",
+      "http429": false,
+      "wall_s": 122.7938,
+      "utc_interval_s": 131.0745,
+      "prompt_sha256": "36d6b75511cc295b9ed1ac7fba629eb8c8bee602ff38dc6644683d7ad23aeb3e",
+      "linked_retry_identical": true,
+      "preserved_prefix_calls": 0
+    },
+    {
+      "cohort": "routing_incident",
+      "task": "dropper",
+      "case": "2026156301-C",
+      "call": 1,
+      "submitted_utc": "2026-12-05T07:11:04.296797+00:00",
+      "finished_utc": "2026-12-05T07:13:15.981064+00:00",
+      "received": false,
+      "codes": "",
+      "http429": false,
+      "wall_s": 123.4052,
+      "utc_interval_s": 131.6843,
+      "prompt_sha256": "56fd2499772f58c0cb7899e083f9489f59ec878532590379b6cffa17e829d85e",
+      "linked_retry_identical": true,
+      "preserved_prefix_calls": 0
+    },
+    {
+      "cohort": "routing_incident",
+      "task": "thermal_window",
+      "case": "2026156101-E",
+      "call": 1,
+      "submitted_utc": "2026-12-05T07:11:04.256026+00:00",
+      "finished_utc": "2026-12-05T07:13:15.573560+00:00",
+      "received": false,
+      "codes": "",
+      "http429": false,
+      "wall_s": 123.0387,
+      "utc_interval_s": 131.3175,
+      "prompt_sha256": "e0b7e2e81e428daa8556b87246a53226140a928c30dca09bebe58305ca0cf11b",
+      "linked_retry_identical": true,
+      "preserved_prefix_calls": 0
+    },
+    {
+      "cohort": "routing_incident",
+      "task": "warm_transfer",
+      "case": "2026156201-A",
+      "call": 1,
+      "submitted_utc": "2026-12-05T07:11:04.696618+00:00",
+      "finished_utc": "2026-12-05T07:13:16.191514+00:00",
+      "received": false,
+      "codes": "",
+      "http429": false,
+      "wall_s": 123.2143,
+      "utc_interval_s": 131.4949,
+      "prompt_sha256": "36d6b75511cc295b9ed1ac7fba629eb8c8bee602ff38dc6644683d7ad23aeb3e",
+      "linked_retry_identical": true,
+      "preserved_prefix_calls": 0
+    },
+    {
+      "cohort": "routing_incident",
+      "task": "thermal_window",
+      "case": "2026156105-C",
+      "call": 2,
+      "submitted_utc": "2026-12-05T08:20:37.192987+00:00",
+      "finished_utc": "2026-12-05T08:21:34.942243+00:00",
+      "received": false,
+      "codes": "",
+      "http429": false,
+      "wall_s": 47.8587,
+      "utc_interval_s": 57.7493,
+      "prompt_sha256": "172081a08c5ef63d582162f42d40f5c312a1e8501f2da83f28d582106c69ae76",
+      "linked_retry_identical": true,
+      "preserved_prefix_calls": 1
+    }
+  ],
+  "assigned": 48,
+  "terminal": 48,
+  "conditions": {
+    "A": {
+      "episodes": 16,
+      "success": 15,
+      "success_rate": 0.9375,
+      "failed": 1,
+      "timeouts": 0,
+      "infrastructure_errors": 0,
+      "mean_calls": 8.375,
+      "mean_usd": 0.5981441,
+      "mean_usd_at_uncached_read_rate": 0.9138785,
+      "usd_per_success": 0.6380203733333334,
+      "terminal_outcomes": {
+        "success": 15,
+        "failed": 1
+      },
+      "total_calls": 134,
+      "total_standalone_sensing": 12,
+      "endpoint_with_reading": 0,
+      "input": 1627477,
+      "output": 40056,
+      "unreceipted_routing_attempts": 2,
+      "all_attempt_usage_known": false
+    },
+    "C": {
+      "episodes": 16,
+      "success": 15,
+      "success_rate": 0.9375,
+      "failed": 1,
+      "timeouts": 0,
+      "infrastructure_errors": 0,
+      "mean_calls": 16.875,
+      "mean_usd": 0.871851,
+      "mean_usd_at_uncached_read_rate": 1.544907,
+      "usd_per_success": 0.9299743999999998,
+      "terminal_outcomes": {
+        "success": 15,
+        "failed": 1
+      },
+      "total_calls": 270,
+      "total_standalone_sensing": 129,
+      "endpoint_with_reading": 0,
+      "input": 2770939,
+      "output": 63775,
+      "unreceipted_routing_attempts": 2,
+      "all_attempt_usage_known": false
+    },
+    "E": {
+      "episodes": 16,
+      "success": 15,
+      "success_rate": 0.9375,
+      "failed": 1,
+      "timeouts": 0,
+      "infrastructure_errors": 0,
+      "mean_calls": 12,
+      "mean_usd": 0.8215826,
+      "mean_usd_at_uncached_read_rate": 1.174405,
+      "usd_per_success": 0.8763547733333333,
+      "terminal_outcomes": {
+        "success": 15,
+        "failed": 1
+      },
+      "total_calls": 192,
+      "total_standalone_sensing": 52,
+      "endpoint_with_reading": 103,
+      "input": 2050990,
+      "output": 59564,
+      "unreceipted_routing_attempts": 1,
+      "all_attempt_usage_known": false
+    }
+  },
+  "receipt_source": "chatgpt_subscription_codex_cli",
+  "latency_scope": "calls in terminal episodes, including successful turns with retry diagnostics",
+  "latencies": {
+    "pilot": {
+      "all": {
+        "calls": 112,
+        "receipts": 112,
+        "median_s": 28.03875,
+        "max_s": 1177.0881,
+        "over_300s": 44
+      },
+      "429_marked": {
+        "calls": 45,
+        "receipts": 45,
+        "median_s": 575.8252,
+        "max_s": 1177.0881,
+        "over_300s": 43
+      },
+      "unmarked": {
+        "calls": 67,
+        "receipts": 67,
+        "median_s": 18.5206,
+        "max_s": 348.0056,
+        "over_300s": 1
+      }
+    },
+    "registered": {
+      "all": {
+        "calls": 596,
+        "receipts": 596,
+        "median_s": 11.24805,
+        "max_s": 361.7409,
+        "over_300s": 3
+      },
+      "429_marked": {
+        "calls": 0,
+        "receipts": 0,
+        "median_s": null,
+        "max_s": null,
+        "over_300s": 0
+      },
+      "unmarked": {
+        "calls": 596,
+        "receipts": 596,
+        "median_s": 11.24805,
+        "max_s": 361.7409,
+        "over_300s": 3
+      }
+    }
+  },
+  "cash_charge_measured": false
+}
