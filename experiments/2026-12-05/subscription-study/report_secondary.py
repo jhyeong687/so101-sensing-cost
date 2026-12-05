@@ -60,7 +60,7 @@ def main():
     if len({r["case"] for r in recovery})!=8 or len(cal_csv)!=121:
         raise ValueError("Incomplete supplementary assignments")
 
-    published = dict(acoustic=audio, recovery=dict(assigned_scenes=8,eligible_scenes=valid,
+    published = dict(usage=read_csv(HERE/"study-usage.csv"), acoustic=audio, recovery=dict(assigned_scenes=8,eligible_scenes=valid,
                      stationary_progress=active,control_progress=base), calibration=calibration)
     (WEB/"supplementary-results.json").write_text(json.dumps(published,ensure_ascii=False,indent=2)+"\n")
     fresh,old=audio["fresh"],audio["stale"]
@@ -79,7 +79,7 @@ def main():
                     f"처음 소리를 다시 받은 뒤에는 {h['final_left_N']:.2f}·{h['final_right_N']:.2f} N이었다.</p>")
     tex = [
       r"\subsection{Model decisions on six acoustic worlds}",
-      f"Two new layouts crossed with three shell stiffnesses gave six physical scenes. At 2.25 s the model saw five quarter-second spectrograms and chose hold or release. An initial release ended both decision sequences. In {second}/6 scenes the model held and reached a second choice at 3.50 s. Both branches saw the same first grip and history. One received current sound; the other received the earlier windows with their true capture times. All {audio['model_calls']} returned model actions were executed. The graded final state was correct in {fresh['final_pass']}/6 updated and {old['final_pass']}/6 reused-sound branches. Only the updated branch passed in {audio['fresh_only']} scenes; only the reused branch passed in {audio['stale_only']}. The first physical check passed in {fresh['first_physically_correct']}/6 scenes. This small test conditions the second decision on the first action. The synthetic sound and the underlying shell event share a generator.",
+      f"Two new layouts crossed with three shell stiffnesses gave six physical scenes. At 2.25 s the model saw five quarter-second spectrograms and chose hold or release. An initial release ended both decision sequences. In {second}/6 scenes the model held and reached a second choice at 3.50 s. Both branches saw the same first grip and history. One received current sound; the other received the earlier windows with their true capture times. All {audio['model_calls']} returned model actions were executed. The graded final state was correct in {fresh['final_pass']}/6 updated and {old['final_pass']}/6 reused-sound branches. Only the updated branch passed in {audio['fresh_only']} scenes; only the reused branch passed in {audio['stale_only']}. The first physical check passed in {fresh['first_physically_correct']}/6 scenes. This small test conditions the second decision on the first action. Each eligible branch sampled one new model response. Replication would be needed to separate a change due to the sound from variation across responses. The synthetic sound and the underlying shell event share a generator.",
       r"\subsection{Returning a sensor after a rejected movement}",
       f"Before the eight later can and strip scenes started, we registered a one-step intervention after the first infeasible movement requesting an endpoint observation. {valid}/8 scenes qualified. We reconstructed each state twice, preserving the error, pose feedback, prior actions and prior measurements. The control replayed the exact next request. The other branch added the requested sensors sampled while stationary. We resampled one decision in both branches and executed it. A movement or gripper adjustment produced at least 1 mm of physical progress in {active}/{valid} stationary-sensor branches and {base}/{valid} controls." if valid else
       "None of the eight later scenes had a qualifying rejection followed by another decision. The planned intervention therefore yielded no model comparison.",
@@ -102,12 +102,12 @@ def main():
 <figure class="depth-figure"><img src="sensor-token-cost.png" alt="일곱 센서에서 파지 전·하중 정점·해제 뒤 입력의 실제 토큰 증가량" loading="lazy"><figcaption>점 하나는 해당 센서를 넣은 요청과 같은 맥락의 빈 요청 사이 입력 토큰 차이다.</figcaption></figure>
 <div class="table-viewport" tabindex="0" role="region" aria-label="센서별 측정 결과"><table><thead><tr><th>센서</th><th>증가 토큰 중앙값</th><th>증가 토큰 범위</th><th>호출 전체 대기 중앙값</th><th>호출 전체 환산액 중앙값</th></tr></thead><tbody>{trows}</tbody></table></div>
 <p>시뮬레이터 안에서 멈춘 팔의 센서 자료를 준비하는 데 걸린 시간도 따로 쟀다. 첫 자세에서 왼쪽 RGB는 중앙값 {local['rgb_left']:.1f} ms, 이미 측정된 열화상은 {local['thermal']:.2f} ms, 저장된 음향을 스펙트로그램으로 만드는 데는 {local['audio']:.2f} ms가 걸렸다. RGB와 깊이는 같은 카메라 렌더링을 공유한다. <a href="{SOURCE}/input-study/local-packet-timing.csv">두 자세의 로컬 측정 216건</a></p>
-<p class="note">대기와 환산액에는 공통 지시와 응답이 포함된다. 실험 원장에는 빈 요청, 각 손 단독, 일곱 센서 전체와 비교한 값도 있다. <a href="{SOURCE}/input-study/subscription-receipts.csv">호출 121건</a> · <a href="{SOURCE}/input-study/subscription-marginals.csv">짝지은 차이</a></p></section>"""
+<p class="note">대기와 환산액에는 공통 지시와 응답이 포함된다. 실험 원장에는 빈 요청, 각 손 단독, 일곱 센서 전체와 비교한 값도 있다. <a href="{SOURCE}/input-study/subscription-receipts.csv">호출 121건</a> · <a href="{SOURCE}/input-study/subscription-marginals.csv">짝지은 차이</a> · <a href="{SOURCE}/subscription-study/study-usage.csv">실험별 전체 호출·토큰·환산액</a></p></section>"""
     opts="".join(f"<option value='{s['scene']}'{' selected' if s['scene']==featured['scene'] else ''}>{s['seed']} · 외피 강성 {s['stiffness_N_m']} N/m</option>" for s in shots)
     prefix="acoustic-runs/"+featured["scene"]+"/"
     acoustic_html=f"""
 <section id="model-audio"><div class="sectionhead"><p class="eyebrow">Astra / Acoustic decisions</p><h2>같은 캔을 잡은 뒤 다시 들려줬을 때</h2></div>
-<p class="readable">Astra가 2.25초에 소리를 보고 놓거나 쥐기로 결정했다. 처음부터 놓은 캔은 그 시점에 판단이 끝난다. 계속 쥔 {second}개 장면에서는 3.50초에 새 소리 또는 첫 소리를 주고 실제로 동작시켰다. 최종 물리 판정은 새 소리 {fresh['final_pass']}/6, 처음 소리 {old['final_pass']}/6이었다.</p>
+<p class="readable">Astra가 2.25초에 소리를 보고 놓거나 쥐기로 결정했다. 처음부터 놓은 캔은 그 시점에 판단이 끝난다. 계속 쥔 {second}개 장면에서는 3.50초에 새 소리 또는 첫 소리를 주고 실제로 동작시켰다. 최종 물리 판정은 새 소리 {fresh['final_pass']}/6, 처음 소리 {old['final_pass']}/6이었다. 같은 입력에서도 응답이 달라질 수 있고, 여기서는 조건별로 한 번씩 판단했다.</p>
 {example_ko}<label for="acoustic-case">캔 장면</label> <select id="acoustic-case">{opts}</select>
 <figure class="sensor-film"><video controls playsinline preload="metadata" id="acoustic-model-film" poster="{prefix}poster.webp" src="{prefix}replay.mp4"></video><figcaption>왼쪽은 새 소리, 오른쪽은 처음 소리를 다시 받은 실행이다. 영상의 소리는 왼쪽 장면의 모의 마이크 신호다. <span data-speed-control="Astra 파지 재판단"></span></figcaption></figure><p><a href="{SOURCE}/subscription-study/acoustic-actions.csv">12회 물리 판정</a> · <a href="{SOURCE}/subscription-study/acoustic-calls.csv">모델 결정 {audio['model_calls']}건</a></p></section>"""
     recovery_html=(f"<p>이후 여덟 장면 중 {valid}개에서 거부 직후의 상태를 복원할 수 있었다. 원래 피드백으로 다시 판단했을 때 팔이나 턱이 1 mm 이상 움직인 경우는 {base}/{valid}회였고, 멈춰 있는 동안 요청한 센서까지 돌려줬을 때는 {active}/{valid}회였다. 한 번의 다음 명령만 평가했다. <a href='{SOURCE}/subscription-study/recovery-actions.csv'>복원 장면과 다음 동작</a></p>"
@@ -116,6 +116,7 @@ def main():
     html=replace_section(page.read_text(),"model-audio",'<section id="audio-study">',acoustic_html)
     html=replace_section(html,"sensor-cost",'<section id="inputs">',cost_html)
     html=replace_section(html,"stationary-result",'<details class="sensor-table"><summary>이전 실험의 응답 대기는 왜 더 길었을까?',recovery_html)
+    html=html.replace('<a href="#inputs">일곱 입력</a>', '<a href="#sensor-cost">센서별 토큰</a>').replace('<a href="#audio-study">음향 실험</a>', '<a href="#model-audio">음향 재판단</a>')
     if 'src="acoustic-runs.js"' not in html:
         html=html.replace("</body>",'<script src="acoustic-runs.js"></script>\n</body>')
     page.write_text(html)

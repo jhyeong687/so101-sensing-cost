@@ -18,7 +18,7 @@ ChatGPT 구독에 연결된 Codex CLI의 GPT-6.2 Astra를 사용했다. 결정�
 - [센서 전달 확인](channel_use.py)은 새로 실린 측정, 반복된 최신 측정, 이력에 다시 실린 측정을 구분한다. 호출이 **받은 입력**과 그 호출이 **요청한 다음 입력**은 별도 열이다.
 - [첫 침지 판정](thermal_endpoint.py)은 기존 시험지 과제의 “기한 내 기준에 도달한 적이 있음”과 실제 첫 침지 때의 수온을 따로 기록한다. 원래 과제의 판정은 그대로 보존한다.
 - [비용 민감도](sensitivity.py)와 [과제별 동일 가중 비교](task_balance.py)는 연결 장애를 겪은 장면 전체 제외, 캐시 할인 제외, 한 장면씩 제외한 결과를 제공한다. [비용 차이의 산술 분해](cost_bridge.py)는 장면별 총액 차이가 호출 횟수와 평균 호출 단가 변화로 어떻게 합쳐지는지 보여 준다. 이 두 항은 센서의 인과 효과를 나타내지 않는다.
-- [별도 가설을 적은 시점과 대상](rejected-motion.md), [동작 거부 시 정지 상태 관측 실험](recovery-protocol.md), [음향으로 파지를 재판단하는 실험](../redecision-study/audio/subscription-protocol.md), [고정 입력의 센서 토큰 측정](../input-study/subscription_usage.py)을 보조 검증으로 진행한다.
+- [별도 가설을 적은 시점과 대상](rejected-motion.md), [동작 거부 시 정지 상태 관측 실험](recovery-protocol.md), [음향으로 파지를 재판단하는 실험](../redecision-study/audio/subscription-protocol.md), [고정 입력의 센서 토큰 측정](../input-study/subscription_usage.py)을 보조 검증으로 수행했다. [121건의 센서 계측](../input-study/subscription-receipts.csv) · [음향에 따른 파지 동작](acoustic-actions.csv) · [거부 직후의 물리 반응](recovery-actions.csv) · [실험별 사용량 원장](study-usage.csv)
 
 ## 원본을 직접 확인하는 방법
 

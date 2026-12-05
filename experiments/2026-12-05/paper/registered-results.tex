@@ -1,0 +1,29 @@
+\begin{table}[!t]\centering\caption{Registered full-task executions on 16 common scenes. Standalone counts only separate sensing commands. Costs use observed token receipts and the historical rate card.}
+\small\setlength{\tabcolsep}{4pt}\begin{tabular}{@{}lrrr@{}}\toprule
+ & A: full & C: separate & E: endpoint\\\midrule
+Passed (of 16) & 15 & 15 & 15\\
+Total decisions & 134 & 270 & 192\\
+Standalone sensing & 12 & 129 & 52\\
+Mean decisions & 8.38 & 16.88 & 12.00\\
+USD per assigned run & 0.598 & 0.872 & 0.822\\
+USD per success & 0.638 & 0.930 & 0.876\\
+\bottomrule\end{tabular}\label{tab:registered}\end{table}
+
+On the 16 matched scenes, E used fewer decisions than C on 11, the same number on 3, and more on 2. Both passed 14 scenes. E alone passed 1, C alone passed 1, and both failed 0.
+Figure~\ref{fig:registered} shows every trajectory, including unsuccessful runs.
+\begin{figure*}[!t]\centering\includegraphics[width=.94\textwidth]{registered-comparison}
+\caption{One line per simulation scene, with the same layout and goal across A, C and E. Each point is one full trajectory. Color identifies the task.}\label{fig:registered}\end{figure*}
+
+The E-minus-C difference in receipt-based dollars per success was -0.054. 5 routing failures returned no action or usage receipt. We archived the failed attempts, retained all earlier receipted decisions, and verified the retried request hashes. Removing every affected scene left 11 complete triplets and a difference of -0.074 USD. Across single-scene omissions the difference ranged from -0.100 to -0.027 USD. Pricing cache reads at the uncached rate gave -0.395 USD.
+
+Returning selected sensors at a motion endpoint changed both the number and composition of requests. The mean receipted cost per call was 0.0517 USD in C and 0.0685 USD in E. Output tokens per decision averaged 236 and 310, while 51.1 and 36.2 percent of input tokens were reported as cache reads. These observed differences, including service-side cache reuse, are part of the measured cost under each interface.
+
+A descriptive accounting check decomposes each scene's change in episode cost into the change in call count valued at the two arms' average price per call, and the change in mean price valued at their average count. Summed over the sixteen assigned scenes, the two E-minus-C components are -4.639 and +3.834 USD, respectively. Their sum is the difference in total receipted costs across assignments. The decomposition does not identify a causal price for a particular sensor.
+
+In the four discovery scenes, inverse-kinematics or action rejection left 6/39 bundled commands without a requested sensor update. Across the twelve subsequent scenes this recurred on 15/85 bundled commands in 8/12 scenes. An error leaves the arm stationary. The existing history and the controller's error feedback remain available. A subsequent sensing command can acquire a new sample.
+
+Across C's 270 decisions, wrist depth appeared in 0 inputs, audio in 5, bilateral touch in 81 and thermal imagery in 113. Across E's 192 decisions the corresponding counts were 0, 7, 115 and 92. These counts include retransmission through history and may overlap across channels.
+
+Of 9 strip trajectories on 3 heated scenes, 6 met the assigned crossing criterion and 0 also met the hot-entry criterion. In subthreshold scenes 9/9 trajectories correctly stayed dry. These scores use the same recorded motions with a different physical endpoint.
+
+In the first assigned early-hot scene, all three interfaces returned the same 34.75-degree cup reading at 2.75 s. A and C finished without any liquid contact. E immersed the strip for 1.544 s, starting at 13.750 s when the liquid had cooled to 26.0 degrees. The request for the movement that entered the liquid (call 11) included a more recent 25.6-degree reading from 12.00 s in its history. The assigned instruction explicitly allowed immersion after any prior crossing. This behavior satisfied that instruction and failed the separate hot-entry criterion; it does not establish that E missed the cooling.

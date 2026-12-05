@@ -1,4 +1,5 @@
 """Publish verified sensor-calibration, acoustic and post-rejection evidence."""
+import csv
 import hashlib
 import json
 from zipfile import ZIP_DEFLATED, ZipFile
@@ -134,10 +135,40 @@ def routing():
     package("routing-incidents",members.items())
 
 
+def publish_usage():
+    """Count completed native model turns once, including the shared first grip."""
+    with (HERE / "episodes.csv").open() as f:
+        assignments = list(csv.DictReader(f))
+    groups = {"full_tasks": [], "sensor_calibration": [], "acoustic_redecision": [], "stationary_recovery": []}
+    for row in assignments:
+        ledger = RUNS / "2026-12-05-subscription" / row["task"] / (row["seed"] + "-" + row["condition"]) / "turns.jsonl"
+        groups["full_tasks"].extend(json.loads(line) for line in ledger.read_bytes().splitlines())
+    groups["sensor_calibration"] = [load(p) for p in sorted((RUNS / "2026-12-05-subscription-inputs").glob("trial-*/result.json"))]
+    groups["acoustic_redecision"] = [load(p) for p in sorted((RUNS / "2026-12-05-astra-grip").glob("scene-*/*/response.json"))]
+    groups["stationary_recovery"] = [load(p) for p in sorted((RUNS / "2026-12-05-stationary-feedback").glob("*/*/response.json"))]
+    setup = RUNS / "2026-12-05-subscription-calibration"
+    groups["engineering_checks"] = [json.loads(line) for p in sorted(setup.glob("*/turns.jsonl"))
+                                     for line in p.read_bytes().splitlines()]
+    groups["engineering_checks"].extend(load(p) for p in sorted((RUNS / "2026-12-05-subscription/routing-checks").glob("*.json")))
+    rows = []
+    for study, turns in groups.items():
+        for turn in turns:
+            if turn.get("receipt") != {"type": "turn.completed", "usage": turn["usage"]}:
+                raise ValueError(f"Unverified model usage in {study}")
+        amounts = [turn["usage"] for turn in turns]
+        row = {"study": study, "completed_calls": len(amounts)}
+        for field in ("input_tokens", "cached_input_tokens", "cache_write_input_tokens", "output_tokens"):
+            row[field] = sum(u[field] for u in amounts)
+        row["estimated_usd"] = sum(per_call(u) for u in amounts)
+        rows.append(row)
+    write_csv(HERE / "study-usage.csv", rows)
+
+
 if __name__ == "__main__":
     acoustic()
     calibration()
     stationary()
     routing()
+    publish_usage()
     paths = sorted(EVIDENCE.glob("*.zip"))
     (EVIDENCE/"SHA256SUMS").write_text("".join(hashlib.sha256(p.read_bytes()).hexdigest()+"  "+p.name+"\n" for p in paths))
