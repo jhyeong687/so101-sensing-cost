@@ -58,7 +58,7 @@ def physical_pass(ground,state):
     return bool(not state["yielded"] and min(state["left_N"],state["right_N"])>.10)
 
 
-def simulate(job, frame_callback=None, decide_release=None):
+def simulate(job, frame_callback=None, decide_release=None, *, export_microphone=None):
     seed, stiffness, load, mode, donor = job
     m,d = first.reset(first.EpisodeKey(seed,"thermal_only","open","can"))
     m.opt.timestep=DT
@@ -130,6 +130,8 @@ def simulate(job, frame_callback=None, decide_release=None):
             event_times.append(round((i+1)*DT,5))
         waveform[i]=mic.sample_step(d,hits)
     final=measure(m,d,shell)
+    if export_microphone is not None:
+        first.write_pcm24(export_microphone, waveform.ravel())
     if mode=="prerecord":
         first.write_pcm24(wav_path(seed,stiffness,load),waveform.ravel())
     ground1=bool(physics1["yielded"])

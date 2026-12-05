@@ -18,7 +18,7 @@ SEED,STIFF,LOAD=study.SEEDS[0],800,22
 W,H=600,344
 
 
-def render(mode, folder):
+def render(mode, folder, *, seed=SEED, stiffness=STIFF, last_step=8000, decide=None, audio_path=None):
     renderer=None
     camera=mj.MjvCamera()
     options=visual_options()
@@ -26,7 +26,7 @@ def render(mode, folder):
 
     def sample(model,data,i,release1,release2):
         nonlocal renderer
-        if i>8000:
+        if i>last_step:
             return
         if renderer is None:
             renderer=mj.Renderer(model,height=H,width=W)
@@ -39,11 +39,11 @@ def render(mode, folder):
         force=np.maximum(0,study.first.read_taxels(model,data)[:,:,2]).sum(axis=1)
         frames.append((float(data.time),float(82.414-1000*sum(data.qpos[5:7])),*map(float,force)))
     try:
-        row=study.simulate((SEED,STIFF,LOAD,mode,None),sample)
+        row=study.simulate((seed,stiffness,LOAD,mode,None),sample,decide,export_microphone=audio_path)
     finally:
         if renderer is not None:
             renderer.close()
-    assert np.allclose([f[0] for f in frames],np.arange(201)/50,rtol=0,atol=1e-8)
+    assert np.allclose([f[0] for f in frames],np.arange(last_step//40+1)/50,rtol=0,atol=1e-8)
     return row,frames
 
 
