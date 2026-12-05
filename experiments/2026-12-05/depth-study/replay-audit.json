@@ -1,0 +1,49 @@
+{
+  "seed": 2026166200,
+  "sample_count_each": 136,
+  "fps": 25,
+  "contact_solver": "corrected; see initial-solver/ for the first pass",
+  "physics_matches_evaluation_exactly": true,
+  "runs": [
+    {
+      "level": 0,
+      "policy": "native",
+      "outcome": "success",
+      "first_contact_s": 0.9650000000000007,
+      "peak_stroke_mm": 5.665537576535374,
+      "final_stroke_mm": 5.613393949523861,
+      "peak_contact_N": 1.869197609497613,
+      "selected_depth_m": 0.285
+    },
+    {
+      "level": 0,
+      "policy": "paired_swap",
+      "outcome": "overstroke",
+      "first_contact_s": 0.6740000000000005,
+      "peak_stroke_mm": 14.558415943587782,
+      "final_stroke_mm": 14.257911425988045,
+      "peak_contact_N": 10.908348664082991,
+      "selected_depth_m": 0.405
+    },
+    {
+      "level": 1,
+      "policy": "native",
+      "outcome": "success",
+      "first_contact_s": 0.9810000000000008,
+      "peak_stroke_mm": 5.229946365360096,
+      "final_stroke_mm": 5.199120278147579,
+      "peak_contact_N": 2.0424266891370952,
+      "selected_depth_m": 0.405
+    },
+    {
+      "level": 1,
+      "policy": "paired_swap",
+      "outcome": "miss",
+      "first_contact_s": null,
+      "peak_stroke_mm": 0.0,
+      "final_stroke_mm": 0.0,
+      "peak_contact_N": 0.0,
+      "selected_depth_m": 0.285
+    }
+  ]
+}

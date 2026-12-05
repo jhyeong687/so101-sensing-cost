@@ -1,0 +1,20 @@
+{
+  "seed": 2026193100,
+  "tab": "narrow",
+  "history": "011",
+  "fps": 25,
+  "panels": [
+    {
+      "policy": "both",
+      "exact_ledger_match": true,
+      "frames": 299,
+      "recorded_end_s": 12.172000000000734
+    },
+    {
+      "policy": "no_history",
+      "exact_ledger_match": true,
+      "frames": 242,
+      "recorded_end_s": 9.921999999999983
+    }
+  ]
+}

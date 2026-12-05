@@ -1,0 +1,15 @@
+{
+  "type": "post_hoc_targeted_audio_swap",
+  "source_worlds": 8,
+  "new_layouts": 0,
+  "late_yield": 4,
+  "stable_intact": 4,
+  "missed_switches": 4,
+  "false_switches": 4,
+  "coherent_pass": 8,
+  "swap_physical_pass": 0,
+  "reconstructed_donor_scores": true,
+  "physical_prefixes_matched": true,
+  "external_calls": 0,
+  "protocol_sha256": "0122bdcb30fc1f2d1c00103b26430b7e057d23f4ce98bd0e6eb4b50848306246"
+}

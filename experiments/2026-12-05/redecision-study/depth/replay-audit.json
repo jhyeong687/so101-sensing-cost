@@ -1,0 +1,14 @@
+{
+  "matched_all_five_policy_outcomes": true,
+  "seed": 2026167200,
+  "initial": 0,
+  "final": 1,
+  "masked": true,
+  "fps": 25,
+  "frames": 188,
+  "sensing_sim_s": [
+    0,
+    0.85
+  ],
+  "real_contact_s": 1.579
+}

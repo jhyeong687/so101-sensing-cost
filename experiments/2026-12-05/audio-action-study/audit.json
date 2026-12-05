@@ -1,0 +1,58 @@
+{
+  "purpose": "independent development-only physics/feedback study",
+  "algorithm": "frozen two-band threshold",
+  "remote_calls": 0,
+  "main_study_episodes": 0,
+  "heldout_layouts": [
+    2026190100,
+    2026190101,
+    2026190102,
+    2026190103,
+    2026190104,
+    2026190105
+  ],
+  "material_settings_N_per_m": [
+    520,
+    6000
+  ],
+  "control_executions": 60,
+  "independent_worlds": 12,
+  "prerecords": 12,
+  "physics_step_s": 0.0005,
+  "physical_gate_s": 2.25,
+  "physical_end_s": 3.0,
+  "mic_Hz": 48000,
+  "decoder": {
+    "feature": "lower_peak",
+    "sign": 1,
+    "threshold_dBFS": -37.450980392156865
+  },
+  "mujoco_version": "3.17.0",
+  "identical_prefix_hashes": true,
+  "source_sha256": {
+    "experiments/2026-12-05/audio-action-study/protocol.md": "6ac94c13a7c70a5583b6c91565bb7fec343ff8eb51ccde82ac779210d97075c1",
+    "experiments/2026-12-05/audio-action-study/run.py": "59c634f79a283f5f9b251cd1b50c755f9958b0d08431c05bceb8f97ea28ace17",
+    "experiments/2026-12-05/encoding-study/posthoc-frequency/audit.json": "7266983640802da0c61a42779528f3f40361d3c93a4031b1b96275eb86e33b36",
+    "environment/can_shell.py": "9623d984fb1db7d884f0b671bcf1000e612210499f291db7218c0996dc4c4951",
+    "environment/sensors.py": "c4a49845ae2f3da76ac856ce4e8e2dbd488bc265b4c6889e2b931e1b9a17d573",
+    "environment/can_scene.xml": "75d7449c361974d604ccb8c7b6db6e92e354290cda16bde1a1472c2a8bf22f46",
+    "environment/kinematics.py": "80659fe9f4c32ade361af1f0e7e1fda76dc68ca89bba23e3ed5b672e85067afa",
+    "environment/pilot.py": "972fe62d4a3529e4612ab7dddfb3bc10c33fe920dbb29656485c4bfdb86f1f81"
+  },
+  "wav_sha256": {
+    "2026190100-520-probe.wav": "e9be6c5211f24be83e1836ae5bf7df401a2829dcd608587daaeb0c6740f94664",
+    "2026190100-520-shell-muted.wav": "1551035df5cbb76f9e9f82f0673985aa611495ef8bf8e329ce35d9bda9a24468",
+    "2026190100-6000-probe.wav": "fb175bdc2234bd63b3c010ca524aa945f4adbe9b3387f7e70171ccf6b2c4260d",
+    "2026190100-6000-shell-muted.wav": "fb175bdc2234bd63b3c010ca524aa945f4adbe9b3387f7e70171ccf6b2c4260d",
+    "2026190101-520-probe.wav": "1be036d440e855e0760a19d7d56ddda239f035d76b60b7536005d55510d4f505",
+    "2026190101-6000-probe.wav": "ab6ed2fb12675ed0ffcf77c036f32b93b883c5b2892c4b162d4b0044a5e35e3d",
+    "2026190102-520-probe.wav": "7bd3ad4cf0754fde5f68dc2b801d13253ebac0b9f5b2aeb12efbf57481704c0e",
+    "2026190102-6000-probe.wav": "ffc66f1074c7cd294fbecdf79f31645ebaa660d94fea769226f97f5855091223",
+    "2026190103-520-probe.wav": "e57369a648f42e1990c693bae36cf67e337a7594cf8b71409cfec5b50d78ee79",
+    "2026190103-6000-probe.wav": "9fbb10b8a4f5a91040c608c0290ceea5de5837930bb1e78dafb8dfbf362e0f71",
+    "2026190104-520-probe.wav": "628629052cb39c5bbe453cf889650e26ff560a1a1df0c71c70cd037afcc32c60",
+    "2026190104-6000-probe.wav": "3973fc2ffe427ebcf36e1e29af67e04979b3157df2571b60c52fd37a71878a27",
+    "2026190105-520-probe.wav": "100d360c7bed05d80fc756bc20a8ab25d321ba16d18a79ec87be8c6380cf1ea5",
+    "2026190105-6000-probe.wav": "f9874b39399335e7e0cf73ecc25c9276934e9aecad65c42eaf8f8525322f88bb"
+  }
+}

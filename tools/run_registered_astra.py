@@ -177,7 +177,11 @@ def main():
                 return 0 if passed else 2
             finally:
                 budget.db.close()
-    return run(rows, RUN, args.remaining_credit_usd, args.episodes, args.workers)
+    status = run(rows, RUN, args.remaining_credit_usd, args.episodes, args.workers)
+    # Render after the workers finish so encoding cannot change their observed inference latency.
+    from episode_films import export_registered
+    export_registered(RUN, RUN / "films")
+    return status
 
 
 if __name__ == "__main__":

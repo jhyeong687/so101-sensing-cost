@@ -1,0 +1,376 @@
+{
+  "split": "development",
+  "mujoco": "3.17.0",
+  "scenes": [
+    {
+      "seed": 2026166100,
+      "level": 0,
+      "true_distance_m": 0.284894202206535,
+      "minmax_ray_counts": {
+        "back": 119,
+        "face": 25
+      },
+      "ray_max_abs_error_mm": 0.0054836273193359375,
+      "ray_median_abs_error_mm": 0.0054836273193359375,
+      "rgb_sha256": "dae509c31974f21840ceb3c50721eacefae4f2f85ef6298bce36f64ca07f1227",
+      "files": "raw/development/2026166100-near",
+      "rgb_features": [
+        266.0,
+        376.0,
+        124.0,
+        241.0,
+        183.0
+      ],
+      "paired_rgb_differing_pixels": 0,
+      "paired_rgb_max_8bit": 0
+    },
+    {
+      "seed": 2026166100,
+      "level": 1,
+      "true_distance_m": 0.40486768890596925,
+      "minmax_ray_counts": {
+        "back": 124,
+        "face": 20
+      },
+      "ray_max_abs_error_mm": 0.0054836273193359375,
+      "ray_median_abs_error_mm": 0.0054836273193359375,
+      "rgb_sha256": "dae509c31974f21840ceb3c50721eacefae4f2f85ef6298bce36f64ca07f1227",
+      "files": "raw/development/2026166100-far",
+      "rgb_features": [
+        266.0,
+        376.0,
+        124.0,
+        241.0,
+        183.0
+      ],
+      "paired_rgb_differing_pixels": 0,
+      "paired_rgb_max_8bit": 0
+    },
+    {
+      "seed": 2026166101,
+      "level": 0,
+      "true_distance_m": 0.2852845672899897,
+      "minmax_ray_counts": {
+        "back": 119,
+        "face": 25
+      },
+      "ray_max_abs_error_mm": 0.0054836273193359375,
+      "ray_median_abs_error_mm": 0.0054836273193359375,
+      "rgb_sha256": "f6fe73fd3ec73981cc8e60fbe9a83e9a693286d2303708951502d7aa03ee081c",
+      "files": "raw/development/2026166101-near",
+      "rgb_features": [
+        249.0,
+        387.0,
+        120.0,
+        229.0,
+        180.0
+      ],
+      "paired_rgb_differing_pixels": 0,
+      "paired_rgb_max_8bit": 0
+    },
+    {
+      "seed": 2026166101,
+      "level": 1,
+      "true_distance_m": 0.40569933317791446,
+      "minmax_ray_counts": {
+        "back": 119,
+        "face": 25
+      },
+      "ray_max_abs_error_mm": 0.0054836273193359375,
+      "ray_median_abs_error_mm": 0.0054836273193359375,
+      "rgb_sha256": "f6fe73fd3ec73981cc8e60fbe9a83e9a693286d2303708951502d7aa03ee081c",
+      "files": "raw/development/2026166101-far",
+      "rgb_features": [
+        249.0,
+        387.0,
+        120.0,
+        229.0,
+        180.0
+      ],
+      "paired_rgb_differing_pixels": 0,
+      "paired_rgb_max_8bit": 0
+    },
+    {
+      "seed": 2026166102,
+      "level": 0,
+      "true_distance_m": 0.2849528281245995,
+      "minmax_ray_counts": {
+        "back": 119,
+        "face": 25
+      },
+      "ray_max_abs_error_mm": 0.0054836273193359375,
+      "ray_median_abs_error_mm": 0.0054836273193359375,
+      "rgb_sha256": "c226fb6c67d65b09444cf7eb526592f904d6e3067778cada8de981880a6278ce",
+      "files": "raw/development/2026166102-near",
+      "rgb_features": [
+        263.0,
+        376.0,
+        118.0,
+        230.0,
+        158.0
+      ],
+      "paired_rgb_differing_pixels": 0,
+      "paired_rgb_max_8bit": 0
+    },
+    {
+      "seed": 2026166102,
+      "level": 1,
+      "true_distance_m": 0.40510775356236695,
+      "minmax_ray_counts": {
+        "back": 124,
+        "face": 20
+      },
+      "ray_max_abs_error_mm": 0.0054836273193359375,
+      "ray_median_abs_error_mm": 0.0054836273193359375,
+      "rgb_sha256": "c226fb6c67d65b09444cf7eb526592f904d6e3067778cada8de981880a6278ce",
+      "files": "raw/development/2026166102-far",
+      "rgb_features": [
+        263.0,
+        376.0,
+        118.0,
+        230.0,
+        158.0
+      ],
+      "paired_rgb_differing_pixels": 0,
+      "paired_rgb_max_8bit": 0
+    }
+  ],
+  "trials": [
+    {
+      "seed": 2026166100,
+      "level": 0,
+      "policy": "native",
+      "observed_estimate_m": 0.28489333391189575,
+      "outcome": "success",
+      "first_contact_s": 0.9640000000000007,
+      "peak_stroke_mm": 5.00661621394586,
+      "final_stroke_mm": 4.922579735230691,
+      "peak_contact_N": 0.8912946095224664,
+      "selected_depth_m": 0.285
+    },
+    {
+      "seed": 2026166100,
+      "level": 0,
+      "policy": "registered_palette",
+      "observed_estimate_m": 0.2850351631641388,
+      "outcome": "success",
+      "first_contact_s": 0.9640000000000007,
+      "peak_stroke_mm": 5.00661621394586,
+      "final_stroke_mm": 4.922579735230691,
+      "peak_contact_N": 0.8912946095224664,
+      "selected_depth_m": 0.285
+    },
+    {
+      "seed": 2026166100,
+      "level": 0,
+      "policy": "paired_swap",
+      "observed_estimate_m": 0.4048667848110199,
+      "outcome": "overstroke",
+      "first_contact_s": 0.6740000000000005,
+      "peak_stroke_mm": 18.550257365290264,
+      "final_stroke_mm": -3.291639398984829e-06,
+      "peak_contact_N": 7.997500201529844,
+      "selected_depth_m": 0.405
+    },
+    {
+      "seed": 2026166100,
+      "level": 1,
+      "policy": "native",
+      "observed_estimate_m": 0.4048667848110199,
+      "outcome": "success",
+      "first_contact_s": 0.9770000000000008,
+      "peak_stroke_mm": 5.003599707009693,
+      "final_stroke_mm": 4.944890074563823,
+      "peak_contact_N": 0.8995804074320803,
+      "selected_depth_m": 0.405
+    },
+    {
+      "seed": 2026166100,
+      "level": 1,
+      "policy": "registered_palette",
+      "observed_estimate_m": 0.40542176365852356,
+      "outcome": "success",
+      "first_contact_s": 0.9770000000000008,
+      "peak_stroke_mm": 5.003599707009693,
+      "final_stroke_mm": 4.944890074563823,
+      "peak_contact_N": 0.8995804074320803,
+      "selected_depth_m": 0.405
+    },
+    {
+      "seed": 2026166100,
+      "level": 1,
+      "policy": "paired_swap",
+      "observed_estimate_m": 0.28489333391189575,
+      "outcome": "miss",
+      "first_contact_s": null,
+      "peak_stroke_mm": 0.0,
+      "final_stroke_mm": 0.0,
+      "peak_contact_N": 0.0,
+      "selected_depth_m": 0.285
+    },
+    {
+      "seed": 2026166101,
+      "level": 0,
+      "policy": "native",
+      "observed_estimate_m": 0.28528425097465515,
+      "outcome": "success",
+      "first_contact_s": 0.9670000000000007,
+      "peak_stroke_mm": 4.669506236632551,
+      "final_stroke_mm": 4.592778590495583,
+      "peak_contact_N": 0.8307063076274356,
+      "selected_depth_m": 0.285
+    },
+    {
+      "seed": 2026166101,
+      "level": 0,
+      "policy": "registered_palette",
+      "observed_estimate_m": 0.2850351631641388,
+      "outcome": "success",
+      "first_contact_s": 0.9670000000000007,
+      "peak_stroke_mm": 4.669506236632551,
+      "final_stroke_mm": 4.592778590495583,
+      "peak_contact_N": 0.8307063076274356,
+      "selected_depth_m": 0.285
+    },
+    {
+      "seed": 2026166101,
+      "level": 0,
+      "policy": "paired_swap",
+      "observed_estimate_m": 0.40569594502449036,
+      "outcome": "overstroke",
+      "first_contact_s": 0.6750000000000005,
+      "peak_stroke_mm": 18.595526539059257,
+      "final_stroke_mm": -3.323565247831252e-06,
+      "peak_contact_N": 8.00054154777099,
+      "selected_depth_m": 0.405
+    },
+    {
+      "seed": 2026166101,
+      "level": 1,
+      "policy": "native",
+      "observed_estimate_m": 0.40569594502449036,
+      "outcome": "success",
+      "first_contact_s": 0.9830000000000008,
+      "peak_stroke_mm": 4.287990609402554,
+      "final_stroke_mm": 4.240561401725363,
+      "peak_contact_N": 0.7832603780255185,
+      "selected_depth_m": 0.405
+    },
+    {
+      "seed": 2026166101,
+      "level": 1,
+      "policy": "registered_palette",
+      "observed_estimate_m": 0.40542176365852356,
+      "outcome": "success",
+      "first_contact_s": 0.9830000000000008,
+      "peak_stroke_mm": 4.287990609402554,
+      "final_stroke_mm": 4.240561401725363,
+      "peak_contact_N": 0.7832603780255185,
+      "selected_depth_m": 0.405
+    },
+    {
+      "seed": 2026166101,
+      "level": 1,
+      "policy": "paired_swap",
+      "observed_estimate_m": 0.28528425097465515,
+      "outcome": "miss",
+      "first_contact_s": null,
+      "peak_stroke_mm": 0.0,
+      "final_stroke_mm": 0.0,
+      "peak_contact_N": 0.0,
+      "selected_depth_m": 0.285
+    },
+    {
+      "seed": 2026166102,
+      "level": 0,
+      "policy": "native",
+      "observed_estimate_m": 0.2849513590335846,
+      "outcome": "success",
+      "first_contact_s": 0.9640000000000007,
+      "peak_stroke_mm": 4.95694306525998,
+      "final_stroke_mm": 4.873199401639406,
+      "peak_contact_N": 0.8825602508531298,
+      "selected_depth_m": 0.285
+    },
+    {
+      "seed": 2026166102,
+      "level": 0,
+      "policy": "registered_palette",
+      "observed_estimate_m": 0.2850351631641388,
+      "outcome": "success",
+      "first_contact_s": 0.9640000000000007,
+      "peak_stroke_mm": 4.95694306525998,
+      "final_stroke_mm": 4.873199401639406,
+      "peak_contact_N": 0.8825602508531298,
+      "selected_depth_m": 0.285
+    },
+    {
+      "seed": 2026166102,
+      "level": 0,
+      "policy": "paired_swap",
+      "observed_estimate_m": 0.4051061272621155,
+      "outcome": "overstroke",
+      "first_contact_s": 0.6740000000000005,
+      "peak_stroke_mm": 18.529199293016898,
+      "final_stroke_mm": -3.2838363211443765e-06,
+      "peak_contact_N": 7.9960754984595015,
+      "selected_depth_m": 0.405
+    },
+    {
+      "seed": 2026166102,
+      "level": 1,
+      "policy": "native",
+      "observed_estimate_m": 0.4051061272621155,
+      "outcome": "success",
+      "first_contact_s": 0.9790000000000008,
+      "peak_stroke_mm": 4.793893948374502,
+      "final_stroke_mm": 4.742429424740203,
+      "peak_contact_N": 0.8661574727888649,
+      "selected_depth_m": 0.405
+    },
+    {
+      "seed": 2026166102,
+      "level": 1,
+      "policy": "registered_palette",
+      "observed_estimate_m": 0.40542176365852356,
+      "outcome": "success",
+      "first_contact_s": 0.9790000000000008,
+      "peak_stroke_mm": 4.793893948374502,
+      "final_stroke_mm": 4.742429424740203,
+      "peak_contact_N": 0.8661574727888649,
+      "selected_depth_m": 0.405
+    },
+    {
+      "seed": 2026166102,
+      "level": 1,
+      "policy": "paired_swap",
+      "observed_estimate_m": 0.2849513590335846,
+      "outcome": "miss",
+      "first_contact_s": null,
+      "peak_stroke_mm": 0.0,
+      "final_stroke_mm": 0.0,
+      "peak_contact_N": 0.0,
+      "selected_depth_m": 0.285
+    }
+  ],
+  "counts": {
+    "native": {
+      "success": 6,
+      "short": 0,
+      "miss": 0,
+      "overstroke": 0
+    },
+    "paired_swap": {
+      "success": 0,
+      "short": 0,
+      "miss": 3,
+      "overstroke": 3
+    },
+    "registered_palette": {
+      "success": 6,
+      "short": 0,
+      "miss": 0,
+      "overstroke": 0
+    }
+  }
+}

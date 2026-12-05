@@ -1,0 +1,9 @@
+seed,history,tab,policy
+2026193020,011,regular,no_touch
+2026193020,011,regular,both
+2026193020,011,regular,no_history
+2026193020,011,regular,fixed_tight
+2026193020,011,narrow,no_touch
+2026193020,011,narrow,both
+2026193020,011,narrow,no_history
+2026193020,011,narrow,fixed_tight

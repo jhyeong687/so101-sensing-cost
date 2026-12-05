@@ -1,0 +1,5 @@
+policy,scenes,passed,regular_pass,narrow_pass,regrasp,regular_median_peak_of_two_pads_N
+both,16,16,8,8,8,0.966
+no_touch,16,8,8,0,0,0.966
+no_history,16,4,2,2,8,0.966
+fixed_tight,16,16,8,8,0,2.166

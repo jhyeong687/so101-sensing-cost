@@ -1,8 +1,10 @@
 """Exercise direct transport locally on non-evaluation scenes. No requests leave the process."""
+import argparse
 import base64
 import csv
 import hashlib
 import json
+import subprocess
 import tempfile
 from collections import Counter
 from concurrent.futures import ProcessPoolExecutor
@@ -16,14 +18,14 @@ from PIL import Image
 
 from direct_astra import Budget, DirectAstra, MAX_OUTPUT
 from run_astra_study import simulate, write_json
-from run_registered_astra import STUDY, episode_key
+from run_registered_astra import STUDY, episode_key, manifest
 
 
 def scene_check(job):
     root, row = job
     task, arm = row["task"], row["arm"]
     name = row["seed"] + "-" + arm
-    path = root / name
+    path = root / task / name
     captures = []
     counted = {}
     budget = Budget(root / "mock.sqlite3", Decimal(10), 10)
@@ -62,7 +64,7 @@ def scene_check(job):
 
     try:
         with patch("direct_astra.post", side_effect=local_reply):
-            agent = DirectAstra(root / "contracts" / name, task, arm, None, budget, name)
+            agent = DirectAstra(root / task / "contracts" / arm, task, arm, None, budget, name)
             result = simulate(episode_key(row), arm, path, agent, 2, 5, "native_attachments",
                               "event", "last_seen", task == "thermal_window", True)
         assert result["reason"] == "gave_up" and len(captures) == 2
@@ -95,7 +97,31 @@ def budget_checks(root):
     second.db.close()
 
 
+def check_films(root, rows):
+    from episode_films import export_registered
+    write_json(root / "manifest.json", manifest(rows))
+    folder = root / "films"
+    export_registered(root, folder)
+    export_registered(root, folder)
+    entries = json.loads((folder / "index.json").read_text())["films"]
+    assert len(entries) == len(rows)
+    for entry in entries:
+        case = folder / entry["path"]
+        record = json.loads((case / "record.json").read_text())
+        assert record["endpoint"]["recorded_reason"] == "gave_up" and len(record["events"]) == 2
+        assert record["real_clock"]["duration_s"] > 0 and (case / "audio.wav").stat().st_size > 44
+        assert "elapsed.mp4" not in record["media_sha256"]
+        for filename, checksum in record["media_sha256"].items():
+            assert hashlib.sha256((case / filename).read_bytes()).hexdigest() == checksum
+        if entry["case"].endswith("-E"):
+            assert set(record["events"][1]["new_sample_times_s"]) == {"touch_left", "touch_right", "thermal", "audio"}
+        subprocess.run(["ffmpeg", "-v", "error", "-i", str(case / "episode.mp4"), "-f", "null", "-"], check=True)
+
+
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--films", action="store_true", help="Export, replay, and decode all 12 development films")
+    args = parser.parse_args()
     with (STUDY / "assignments.csv").open() as file:
         wave = [r for r in csv.DictReader(file) if r["wave"] == "1"]
     assert len(wave) == 12
@@ -111,6 +137,8 @@ def main():
         ledger = Budget(root / "mock.sqlite3", 10, 10)
         assert ledger.db.execute("SELECT COUNT(*), SUM(estimated_nano) FROM calls").fetchone() == (24, 24*56300000)
         ledger.db.close()
+        if args.films:
+            check_films(root, wave)
     assert Counter(r["arm"] for r in checks) == {"A": 4, "C": 4, "E": 4}
     output = {"source": "local protocol test with scripted replies", "external_model_calls": 0,
               "held_out_episodes": 0, "workers": 2, "checks": checks,

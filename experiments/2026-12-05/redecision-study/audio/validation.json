@@ -1,0 +1,11 @@
+{
+  "journal_rows_independently_rechecked": 96,
+  "native_wav_files": 24,
+  "ground_truth_by_world": {
+    "1_to_1": 8,
+    "0_to_0": 12,
+    "0_to_1": 4
+  },
+  "actions_from_recorded_pcm": true,
+  "first_and_last_physical_checks": true
+}

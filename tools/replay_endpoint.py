@@ -1,5 +1,6 @@
 """Replay one terminal case and independently inspect the actual scene at last response."""
 import argparse
+from dataclasses import asdict
 import json
 from pathlib import Path
 import tempfile
@@ -9,10 +10,26 @@ import numpy as np
 from run_astra_study import Bench, DropperKey, EpisodeKey, ThermalKey, Skillbook
 
 
+def replay_settings(case, outcome):
+    legacy = case.parent / "manifest.json"
+    if legacy.is_file():
+        return json.loads(legacy.read_text())
+    from run_registered_astra import episode_key
+    manifest = json.loads((case.parents[1] / "manifest.json").read_text())
+    if manifest.get("backend") != "direct_responses":
+        raise ValueError(f"Unrecognized run manifest for {case}")
+    task = case.parent.name
+    matched = [row for row in manifest["plan"] if row["task"] == task and
+               f"{row['seed']}-{row['arm']}" == case.name]
+    if (len(matched) != 1 or matched[0]["arm"] != outcome["condition"]
+            or asdict(episode_key(matched[0])) != outcome["key"]):
+        raise ValueError(f"Episode and registration differ: {case.name}")
+    return {"task": task, "heat_timing": "event", "select_heat_detail": task == "thermal_window"}
+
+
 def check(case, recorder=None):
-    parent=case.parent
-    spec=json.loads((parent/"manifest.json").read_text())
     outcome=json.loads((case/"result.json").read_text())
+    spec=replay_settings(case, outcome)
     task=spec["task"]
     values=outcome["key"]
     key=(ThermalKey(**values) if task=="thermal_window" else

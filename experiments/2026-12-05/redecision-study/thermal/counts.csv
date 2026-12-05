@@ -1,0 +1,4 @@
+policy,scenes,passed,correct_dip,correct_dry,missed_dip,incorrect_dip,incomplete_dip
+consecutive,24,24,9,15,0,0,0
+latest_only,24,12,6,6,0,12,0
+first_frame,24,15,6,9,3,6,0

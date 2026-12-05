@@ -1,0 +1,13 @@
+# Revising an axial reach after the rack moves
+
+Frozen after two development seeds and before the eight evaluation seeds. The development and evaluation assignments in experiment.py are disjoint from each other and the static depth study. Cross each seed with four transitions (near→near, near→far, far→near, far→far) and two physical line-of-sight configurations (open plate, broad plate behind a fixed aperture). Each configuration has a dedicated MuJoCo scene. Each moving scene has a matched stationary counterpart with the same starting configuration.
+
+The wrist pair is fixed. At t=0 s all methods get its rendered RGB and sensor depth and select an initial nominal reach of 285 or 405 mm. During a clearance-limited approach, the fixture independently holds or translates its spring plate about 120 mm with a prismatic servo. The motion profile begins at 0.20 s and completes its command at 0.52 s. No endpoint labels, true range, actuator signals, timestamps of motion, contact data or rewards go into the selection rule. The second packet is captured before contact at t=0.850 s. At that point fork the complete integration state into independent policy continuations. Use the same second timestamp and same simulated starting state in every arm. Even the stale/commit arms wait the same amount of simulated time.
+
+1. **Commit** retains the plan.
+2. **Fresh depth** uses the RGB ROI and newly registered native depth to reselect the closest nominal reach.
+3. **Stale depth** receives the initial depth reading again at the decision boundary. The ROI scalar is the initial RGB/depth packet replayed as a unit, preserving the original time.
+4. **Always flip** inverts the initial plan in every scene.
+5. **Fresh RGB scale** has the same initial RGB/depth packet, and a new RGB image only. It estimates final range using the change of apparent area and its initial depth. This alternative is deliberately included because motion of a real fixed-size object gives monocular scale cues.
+
+Primary outcome: actual tip–plate contact and final spring travel ≥3 mm with peak travel ≤9 mm. Failed attempts are reported as misses, short travel or overtravel. Report changed and unchanged scenes separately, actual revisions and unnecessary revisions. The five continuations of a scene are paired, not independent scene draws. This is a staged local-controller comparison without a trained agent, physical hardware, or API calls. The aperture is actual geometry, and the post-motion arrays are fresh renders. The static table, outcome rules, and corrected-contact settings are inherited from depth-study.

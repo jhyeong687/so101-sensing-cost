@@ -1,0 +1,3 @@
+seed,stiffness,mode,donor_seed,donor_stiffness,score_dBFS,action,yielded_sectors_at_gate,yielded_sectors_final,residual_set_mm,actual_final_gap_mm,final_left_N,final_right_N,passed,state_sha256,mic_sha256
+2026190000,520,commission,,,-22.352941176470594,release,4,4,0.8,64.9999999649538,0.0,0.0,1,20898fa6bf95e3db302f9975a2ed6ea1229542022d15d01a64c8d3f27da7d5d7,578809f54a7709756f53f692518d4ec9512fd6a8cfeeae32be4a97d09ce9e1cb
+2026190000,6000,commission,,,-72.54901960784314,hold,0,0,0.0,29.219003284660772,3.4404236989905197,3.4526612586564855,1,99a2aeb5f3a26a8c6e4aa4a40e22187ffe1a1a6e1bc9a3d5603432f5a14b5df1,2974a386f5e1446717c8e01ee7ededc85b42987020783a0bf0a35e3b091f1b73

@@ -1,0 +1,6 @@
+mode,worlds,passed,damaged,damaged_safely_released,intact,intact_held
+coherent,12,12,6,6,6,6
+shell_muted,12,6,6,0,6,6
+other_layout,12,6,6,3,6,3
+always_hold,12,6,6,0,6,6
+always_release,12,6,6,6,6,0

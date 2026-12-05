@@ -81,8 +81,24 @@ VLA 후속 실험은 Astra가 목표·종료 조건을 고르고 로컬 정책�
 
 ## 발표 자료와 후속 실험 결과
 
+- [재판단 과제 네 가지](redecision-study/README.ko.md)에는 이동 선반, 뒤늦은 캔 항복, 연속 두 번의 열 판독, 촉각 재파지와 열 판정을 결합한 시험지 과제의 독립 실행 기록이 있다.
+
 - [발표 최종본 32쪽과 피드백 대조](design-review/README.ko.md)는 과제 지시, 센서 조건, 독립 채점법을 발표 쪽수·녹취 시각과 연결한다.
 - [일곱 입력의 사용량](input-study/README.ko.md)은 기존 112개 요청의 센서별 선택·재전송·바이트와 호출 전체 지연을 담는다.
 - [시험지 지연 실험 108회](thermal-study/README.ko.md)와 [자세 실험 72회](thermal-staging/README.ko.md)는 첫 침지의 실제 액면 온도, 고정 열센서 시야와 컵 접촉을 추적한다.
+- [손목 깊이 대조](depth-study/protocol.md)는 8쌍의 같은 RGB에서 버튼을 실제로 얼마나 눌렀는지 64번 측정했다. [평가 원장](depth-study/evaluation.json)
+- [소리를 듣고 해제하거나 유지하는 실험](audio-action-study/protocol.md)은 같은 12개 장면에서 다섯 조건의 명령·실제 턱 간격·좌우 하중을 대조한다. [60회 물리 실행 기록](audio-action-study/decisions.csv)
 - [촉각·음향 인코딩 실험](encoding-study/README.ko.md)은 시뮬레이션의 20개 장면에서 약한 파지와 강한 파지를 짝지어 비교한다.
 - [영문 RSS 형식 보고서와 재현 소스](paper/README.md) · [후속 연구 프로젝트 페이지](https://jhyeong687.github.io/so101-sensing-cost/sensing-feedback/)
+
+## 직접 API 실행 결과와 원본 보관
+
+저장소 루트에서 실행한다. 세 명령은 이미 기록된 데이터를 읽는다.
+
+```sh
+.venv/bin/python tools/summarize_registered_astra.py --run-root runs/2026-12-05-direct
+.venv/bin/python tools/episode_films.py --registered-run runs/2026-12-05-direct
+.venv/bin/python tools/archive_astra_evidence.py runs/2026-12-05-direct runs/direct-evidence.zip
+```
+
+완료한 실행의 영상은 과제·시드·조건별로 저장한다. 로봇 장면과 고정 열센서의 동일 시야 RGB·열화상, 양손 힘은 MuJoCo 동작 시간에 맞춰 재생한다. 각 호출의 모델 입력 시각, 대기시간, 전체 경과는 같은 폴더의 `record.json`에서 볼 수 있다. 공개용 압축에는 요청 원문·첨부·토큰 기록과 SHA-256 목록이 들어간다. 플랫폼 요청 ID는 로컬 사용 기록에 보관한다. SQLite의 미확정 예약은 사용 확정 금액과 별도로 집계한다. 원격 요청 없이 검증하려면 `.venv/bin/python tools/check_direct_study.py --films`를 실행한다.

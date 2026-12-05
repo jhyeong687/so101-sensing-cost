@@ -1,0 +1,5 @@
+mode,worlds,first_decision_correct,first_physically_correct,initially_correct_hold,late_yield_among_these,stable_intact_among_these,correctly_switched,missed_switches,false_switches,physical_pass
+fresh,24,24,24,16,4,12,4,0,0,24
+lock_first,24,24,24,16,4,12,0,4,0,20
+stale,24,24,24,16,4,12,0,4,0,20
+other_layout,24,24,24,16,4,12,0,4,0,20

@@ -1,0 +1,16 @@
+{
+  "seed": 2026191100,
+  "stiffness_N_m": 800,
+  "second_gap_command_mm": 22,
+  "clip_physical_s": [
+    0,
+    4.0
+  ],
+  "poster_s": 4.0,
+  "final_grading_s": 4.15,
+  "source_WAV": "2026191100-800-22.wav",
+  "visual_fps": 50,
+  "frames": 200,
+  "endpoint_and_decision_match": true,
+  "gate2_hash": "71885c9dfec81b2b6a88217570edabef3a91ea08fd30ab67f090980e2f6b3295"
+}

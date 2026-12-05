@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="study.css">
 </head>
 <body>
-<header><a href="../">Sensor Skillbook</a><nav aria-label="연구 목차"><a href="#inputs">일곱 입력</a><a href="#temperature">침지 실험</a><a href="#audio-study">음향 실험</a><a href="#protocol">실험 설계</a><a href="#record">자료</a></nav></header>
+<header><a href="../">Sensor Skillbook</a><nav aria-label="연구 목차"><a href="#reconsider">재판단 과제</a><a href="#inputs">일곱 입력</a><a href="#depth">깊이 실험</a><a href="#temperature">열 실험</a><a href="#audio-study">음향 실험</a><a href="#protocol">실험 설계</a><a href="#record">자료</a></nav></header>
 <main>
 <section class="opening">
 <div class="intro"><p class="eyebrow">SO-ARM101 / MuJoCo</p><h1 lang="en">When a Robot<br>Needs to Sense</h1>
@@ -15,6 +15,32 @@
 <p class="authors" lang="en">Jinhyeong Lee · Dowon Kim · Sia Park · Seunghyeon Park · Donggeun Choi<br><span>Equal contribution</span></p></div>
 <figure class="hero-film"><video id="pilot" controls playsinline muted loop preload="metadata" poster="../media/astra/study/can_transfer/2026130400-C/camera.webp" src="../media/astra/study/can_transfer/2026130400-C/camera.mp4"></video>
 <figcaption><b>얇은 캔 이송</b><span>기존 Astra 선택 관측 실행 · 연구자 카메라</span><span data-speed-control="실험 영상"></span></figcaption></figure>
+</section>
+<section id="reconsider"><div class="sectionhead"><p class="eyebrow">Revising a decision</p><h2>처음에는 맞았던 판단을 언제 바꿔야 할까?</h2></div>
+<p class="readable">선반까지의 거리를 정하거나 캔을 계속 잡기로 한 뒤에 상황이 바뀔 수 있다. 아래 실험에서는 같은 시뮬레이션 장면을 다시 시작해 처음 판단을 유지하거나, 새로 본 감각으로 동작을 바꿨다. 그대로인 장면도 함께 시험했다. 영상은 각 실행의 명령과 실제 접촉을 재현한 규칙 제어기 기록이다.</p>
+<div class="redecision-grid">
+<article><h3>이동한 선반을 다시 겨냥하기</h3>
+<video controls muted playsinline preload="metadata" poster="rack-recheck.jpg" src="rack-recheck.mp4" aria-label="선반이 이동했을 때 처음 접근 거리와 새 깊이로 수정한 접근 비교"></video><div data-speed-control="선반 재관측"></div>
+<p>0.85초에 깊이를 다시 확인하면 선반이 움직인 32개 장면에서 모두 접근 거리를 고쳤고, 멈춰 있던 32개에서는 처음 거리를 유지했다. 새 RGB로도 가장자리가 보이는 32개는 모두 성공했다. 가장자리를 가린 상태에서 선반이 이동한 16개는 RGB가 그대로여서 모두 놓쳤다.</p></article>
+<article><h3>나중에 찌그러진 캔 놓기</h3>
+<video controls playsinline preload="metadata" poster="can-redecision.png" src="can-redecision.mp4" aria-label="뒤늦은 캔 외피 변형 후 소리를 다시 들은 행동과 첫 판단을 유지한 행동"></video><div data-speed-control="캔 재판단"></div>
+<p>첫 파지 판단은 24개 장면에서 모두 맞았다. 처음에 유지하기로 한 16개 중 4개가 뒤늦게 변형됐다. 새 소리를 들으면 그 4개만 놓았다. 첫 음원을 다시 쓰면 4개 모두 계속 잡았다. 영상 속 캔은 2.7645초에 이미 변형됐고, 그 뒤의 동작을 비교한다.</p></article>
+</div>
+<h3 class="subhead">손끝에서 한 번, 온도 이력에서 한 번</h3>
+<p class="readable">시험지를 집어 올려, 연속 두 번 34°C 이상으로 관측한 시료에만 담근다. 좁은 손잡이를 잡은 첫 장면에서 양손 모두 0 N이었다. 턱을 15 mm에서 12 mm로 다시 닫자 양쪽에 약 0.61 N이 걸렸다. 이제 파지는 됐지만, 담가도 되는지는 아직 정해지지 않았다.</p>
+<ol class="gate-history" aria-label="한 평가 장면의 실제 판독 이력">
+<li><time>5.00 s</time><strong>28.3 °C</strong><span>기준 미달 · 대기</span></li><li><time>7.25 s</time><strong>36.7 °C</strong><span>첫 양성 · 한 번 더 확인</span></li><li><time>9.50 s</time><strong>36.6 °C</strong><span>연속 두 번째 양성 · 침지 명령</span></li></ol>
+<figure class="sensor-film"><video controls muted playsinline preload="metadata" poster="two-checks.jpg" src="two-checks.mp4"></video>
+<figcaption><b>같은 팔·시험지·온도에서 판단 규칙만 바꾼 재생</b><span>왼쪽은 두 판독을 기억하고, 오른쪽은 최신 온도 한 개를 쓴다.</span><span data-speed-control="복합 과제 영상"></span></figcaption></figure>
+<p class="readable">왼쪽에서 시험지가 실제로 젖은 시각은 10.496초다. 오른쪽은 첫 양성만 보고 8.250초에 담갔다. 두 실행 모두 손잡이는 제대로 잡았다. 따로 확인한 촉각 생략 조건에서는 온도 조건을 맞춰 같은 9.50초에 명령했지만, 빈 집게만 내려가 시험지가 끝까지 마른 채 남았다.</p>
+<div class="table-viewport redecision-results" tabindex="0" role="region" aria-label="온도 이력과 파지 조건별 결과"><table><thead><tr><th scope="col">규칙 제어기</th><th scope="col">온도만 판정<br>24개 장면</th><th scope="col">파지와 온도 함께<br>16개 장면</th></tr></thead><tbody>
+<tr><th scope="row">최근 두 온도 유지 · 복합 과제는 촉각 확인</th><td>24 / 24</td><td>16 / 16</td></tr>
+<tr><th scope="row">최신 온도 한 개만 사용</th><td>12 / 24</td><td>4 / 16</td></tr>
+<tr><th scope="row">처음 온도를 계속 사용</th><td>15 / 24</td><td>—</td></tr>
+<tr><th scope="row">재파지 생략 · 처음 간격 15 mm</th><td>—</td><td>8 / 16</td></tr>
+<tr><th scope="row">처음부터 12 mm까지 닫기</th><td>—</td><td>16 / 16</td></tr></tbody></table></div>
+<p class="readable">단순하게 매번 12 mm까지 닫는 방식도 복합 과제를 전부 통과했다. 각 장면에서 들어 올리기 직전의 좌우 하중을 합해 평균을 내면 고정 파지는 2.77 N, 촉각을 확인한 방식은 1.57 N이었다. 촉각 방식은 좁은 손잡이 8개를 한 번씩 더 잡았다. 이 비교에서는 파지력과 추가 동작 수가 서로 다른 대가였다.</p>
+<p class="note">표의 횟수는 규칙별 성공 장면 수다. 같은 장면에서 조건을 바꿔 반복했다. 대시는 그 조합을 실행하지 않았다는 뜻이다. <a href="https://github.com/jhyeong687/so101-sensing-cost/tree/main/experiments/2026-12-05/redecision-study">네 과제의 장면·대조군·실행 원장</a></p>
 </section>
 <section id="inputs"><div class="sectionhead"><p class="eyebrow">Model inputs</p><h2>센서를 한 번 요청하면 몇 번 전달될까?</h2></div>
 <p class="readable">네 과제의 원본 요청 112개를 다시 열어 이미지와 촉각값을 대조했다. 선택 관측에서 왼쪽 카메라는 16번 호출됐다. 그 사진이 지난 관측으로 다시 실린 경우까지 합치면 Astra의 판단 71회 중 56회에 왼쪽 RGB가 들어갔다. 얇은 캔의 16번째 판단에는 7.85초의 왼쪽 RGB와 5.75초의 열화상이 함께 실렸다. <a href="../?task=can_transfer&amp;condition=C&amp;call=16#top">그때 받은 두 입력과 다음 동작 보기</a></p>
@@ -36,14 +62,36 @@
 <p class="note">선택 관측에서 왼쪽 RGB가 센서 전송량의 78.7%를 차지했다. 전송량은 원본 PNG와 센서 필드의 공백을 줄인 JSON 크기다. 토큰은 호출 전체의 사용 기록이며 비용은 당시 표준 단가 환산액이다.</p></section></div>
 <details class="sensor-table"><summary>센서별 전송 비중과 관측 명령을 선택한 호출의 대기시간·비용</summary><div class="table-viewport" tabindex="0" role="region" aria-label="센서별 호출 비교"><table><thead><tr><th>입력</th><th>관측 명령 수</th><th>센서 전송량 비중</th><th>응답 대기 중앙값</th><th>호출 비용 합계</th></tr></thead><tbody><tr><th scope="row">왼쪽 RGB</th><td>16</td><td>78.7%</td><td>17.84초</td><td>$0.9714</td></tr><tr><th scope="row">오른쪽 RGB</th><td>2</td><td>16.2%</td><td>308.91초</td><td>$0.1256</td></tr><tr><th scope="row">손목 RGB</th><td>1</td><td>4.5%</td><td>348.01초</td><td>$0.0972</td></tr><tr><th scope="row">깊이</th><td>0</td><td>0.0%</td><td>—</td><td>—</td></tr><tr><th scope="row">열화상</th><td>4</td><td>0.4%</td><td>438.27초</td><td>$0.2609</td></tr><tr><th scope="row">소리</th><td>0</td><td>0.0%</td><td>—</td><td>—</td></tr><tr><th scope="row">양손 촉각</th><td>6</td><td>0.2%</td><td>23.27초</td><td>$0.4732</td></tr></tbody></table></div><p class="note">비중의 분모는 선택 관측으로 전송한 센서 원본 4,436,590바이트다. 대기시간은 모델이 해당 관측 명령을 고른 호출 전체의 응답 시간이다. 비용에는 그 호출의 다른 입력과 출력도 포함된다. 깊이와 소리를 고른 호출은 0회였다.</p></details>
 </section>
+<section id="depth"><div class="sectionhead"><p class="eyebrow">Wrist depth</p><h2>똑같이 보이는 두 버튼을 얼마나 깊이 눌러야 할까?</h2></div>
+<p class="readable">한 버튼은 약 285 mm 앞에, 다른 버튼은 약 405 mm 앞에 뒀다. 먼 버튼을 더 크게 만들어 같은 짝의 손목 RGB에서는 위치·크기·색이 픽셀 단위로 같게 했다. 공구가 버튼을 3 mm 이상 누르고, 누르는 동안 한 번도 9 mm를 넘기지 않아야 성공이다. 실제 이동거리는 스프링 관절에서 따로 쟀다.</p>
+<figure class="sensor-film"><video controls playsinline muted preload="metadata" poster="depth-contact-replay.jpg" src="depth-contact-replay.mp4"></video><figcaption><b>옆에서 본 실제 누름 거리</b><span>같은 시각의 가까운 버튼과 먼 버튼 · 깊이 일치와 교환</span><span data-speed-control="깊이 대조 영상"></span></figcaption></figure>
+<figure class="depth-figure"><a href="depth-contact-pair.png" aria-label="첫 평가 장면을 원래 크기로 열기"><img src="depth-contact-pair.png" loading="lazy" width="1860" height="1000" alt="첫 평가 짝. 가까운 버튼과 먼 버튼의 손목 RGB는 같고 깊이 영상의 거리는 다르다. 오른쪽 그래프에서 초록 띠는 허용된 3~9 mm다."></a><figcaption><b>첫 평가 장면 쌍</b><span>손목 RGB · 같은 시야로 맞춘 깊이 · 실제 버튼 이동거리</span></figcaption></figure>
+<p class="readable">평가 장면 16개에서 실제 깊이를 쓴 제어기는 16번, RGB만 쓴 제어기는 8번 성공했다. 같은 RGB를 가진 짝의 깊이를 건네면 성공은 0번이었다. 공구가 8번은 버튼에 닿지 않았고, 8번은 너무 깊이 눌렀다. 실험 전송 형식인 깊이 PNG를 복호화해도 16번 모두 성공했다.</p>
+<p class="note">SO-ARM101의 손목 카메라 보정값을 사용한 1축 MuJoCo 공구 실험이다. 처음 보는 8쌍에 네 조건을 각각 실행했다. 여러 각도를 보거나 버튼의 실제 크기를 아는 경우는 이 비교 범위 밖이다. 최초 실행에서 과압 뒤 공구가 가이드판을 통과하는 현상이 있어 접촉 설정을 강화해 64회를 반복했다. 모든 실행의 판정은 같았다. 영상과 그림은 수정 후 재생이다. <a href="depth-evaluation.json" download>16개 장면·64개 실행의 거리와 채점</a></p>
+</section>
 <section id="temperature"><div class="sectionhead"><p class="eyebrow">Contact timing</p><h2>시험지가 닿는 순간에도 34°C였을까?</h2></div>
 <p class="readable">발표한 두 Astra 실행은 모두 온도 기준 도달을 확인했다. 시험지가 처음 물에 닿을 때 용액은 이미 26.0°C였다. 새 실험은 용액의 온도 곡선을 유지한 채, 임계값 관측과 실제 침지 사이에 지연을 넣는다.</p>
-<figure class="experiment-film"><video id="wet" controls muted playsinline preload="metadata" poster="paired-hot-entry.jpg" src="paired-hot-entry.mp4"></video><figcaption><b>같은 가열 장면의 세 제어 방식</b><span>MuJoCo 규칙 제어기 · 새 실험</span></figcaption></figure>
+<figure class="experiment-film"><video id="wet" controls muted playsinline preload="metadata" poster="paired-hot-entry.jpg" src="paired-hot-entry.mp4"></video><figcaption><b>같은 가열 장면의 세 제어 방식</b><span>MuJoCo 규칙 제어기 · 새 실험</span><span data-speed-control="침지 영상"></span></figcaption></figure>
 <p class="readable">12개 장면에서 9개 조건을 실행했다. 실제로 34°C에 도달한 6개 장면 중 즉시 동작한 제어기는 3개에서 뜨거울 때 담갔다. 2초 지연을 주면 두 제어기 모두 0개였다. 과거 판독값을 그대로 쓰면 4번 차가운 물에 담갔고, 다시 측정하면 이 4번을 모두 피했다. 기준에 도달하지 않은 나머지 6개 장면은 모든 조건에서 마른 상태로 끝났다.</p>
 <h3 class="subhead">시험지를 컵 바로 위에 준비하면 어떨까?</h3><p class="readable">아래 세 장면은 별도 개발 시드의 8.50초다. 모형 속 액면은 모두 38.27°C였다. 중앙에 준비한 시험지가 고정 열센서의 시야를 가리자 컵 중앙에서 23.25°C가 읽혔다. 각 쌍은 작업 카메라와 열화상 순서다.</p><div class="pose-grid"><figure><b>컵 옆</b><div class="pose-frames"><img loading="lazy" src="original_side-rgb.png" alt="컵 옆에 준비한 시험지의 작업 카메라 영상"><img loading="lazy" class="ir" src="original_side-ir.png" alt="같은 시각 고정 열센서 영상, 컵 중앙 37.60도"></div><figcaption>열센서 판독 <strong>37.60 °C</strong></figcaption></figure><figure><b>컵 중앙 위</b><div class="pose-frames"><img loading="lazy" src="center_hover-rgb.png" alt="컵 중앙 위에 준비한 시험지의 작업 카메라 영상"><img loading="lazy" class="ir" src="center_hover-ir.png" alt="같은 시각 고정 열센서 영상, 컵 중앙 23.25도"></div><figcaption>열센서 판독 <strong>23.25 °C</strong></figcaption></figure><figure><b>컵 옆 낮은 위치</b><div class="pose-frames"><img loading="lazy" src="offset_low-rgb.png" alt="컵 옆 낮은 위치에 준비한 시험지의 작업 카메라 영상"><img loading="lazy" class="ir" src="offset_low-ir.png" alt="같은 시각 고정 열센서 영상, 컵 중앙 37.50도"></div><figcaption>열센서 판독 <strong>37.50 °C</strong></figcaption></figure></div>
 <p class="readable">새 장면 12개에서 세 자세와 두 지연을 조합해 72번 실행했다. 지연이 없을 때 가열된 6개 중 뜨거운 상태로 담근 횟수는 기존 옆 자세 3회, 중앙 위 0회, 낮은 옆 0회였다. 낮은 옆 자세는 5번 온도 신호를 받았지만 한 번도 물에 닿지 못했다. 같은 실패 장면을 다시 재생하자 시험지가 컵에 걸려 끝이 수면 위 0.93 mm에 머물렀다. <a href="tip-contact.png">침지 높이와 양손 촉각 기록</a></p>
 </section>
-<section id="audio-study"><div class="sectionhead"><p class="eyebrow">Signal encoding</p><h2>캔이 눌린 순간을 소리로 찾을 수 있을까?</h2></div>
+<section id="audio-study"><div class="sectionhead"><p class="eyebrow">Acoustic feedback</p><h2>캔에서 난 소리를 듣고 손을 열어야 할까?</h2></div>
+<p class="readable">겉모양이 같은 캔에 똑같은 시험 파지를 가했다. 외피에 영구 변형이 생겼으면 집게를 열고, 멀쩡하면 잡은 채로 있는 과제다. 제어기는 처음 2.25초의 소리만 듣고 한 번 결정했다. 3초에 실제 턱 간격과 양손 하중을 재서 명령이 제대로 실행됐는지 확인했다.</p>
+<figure class="sensor-film"><video controls playsinline preload="metadata" poster="proof-grip-poster.png" src="proof-grip-replay.mp4"></video><figcaption><b>같은 시험 파지, 2.25초 뒤 서로 다른 동작</b><span>왼쪽은 원래 음원, 오른쪽은 외피음을 제거한 장면</span><span data-speed-control="파지 소리 비교 영상"></span></figcaption></figure>
+<div class="input-grid action-result"><div class="chart"><h3>같은 12개 장면에서 무엇이 바뀌었나?</h3>
+<table><thead><tr><th scope="col">제어기 입력·행동</th><th scope="col">변형 후 해제</th><th scope="col">온전한 캔 유지</th></tr></thead><tbody>
+<tr><th scope="row">그 장면의 소리</th><td>6 / 6</td><td>6 / 6</td></tr>
+<tr><th scope="row">외피음만 제거</th><td>0 / 6</td><td>6 / 6</td></tr>
+<tr><th scope="row">다른 장면의 소리</th><td>3 / 6</td><td>3 / 6</td></tr>
+<tr><th scope="row">항상 유지</th><td>0 / 6</td><td>6 / 6</td></tr>
+<tr><th scope="row">항상 해제</th><td>6 / 6</td><td>0 / 6</td></tr></tbody></table></div>
+<div class="chart sound-options"><h3>변형된 같은 캔에서 들은 2.25초</h3>
+<label>모터·접촉·외피음 <audio controls preload="metadata" src="proof-grip.wav"></audio></label>
+<label>외피음만 제거 <audio controls preload="metadata" src="proof-grip-muted.wav"></audio></label>
+<p class="note">첫 평가 장면에서 원래 소리를 들은 제어기는 턱을 65 mm로 열어 양손 하중이 0 N이 됐다. 외피음을 지우면 계속 쥐어 왼쪽 1.89 N, 오른쪽 1.93 N이 남았다.</p></div></div>
+<p class="note">배치 6개마다 두 가지 외피 강성을 적용한 12개 장면을 다섯 조건에서 다시 실행했다. 외피음은 시뮬레이터의 변형 사건에서 합성했다. 여기서 검증한 것은 이미 손상된 캔을 놓는 행동이다. <a href="audio-decisions.csv" download>60회 명령과 실제 하중</a></p>
+<h3 class="subhead">소리를 압축해서 보내도 변형을 알아챌까?</h3>
 <p class="readable">같은 캔을 약하게, 강하게 잡았다. 검증용 336개 구간 중 15개에서 캔 외피에 새 소성 변형이 생겼다. 단순 판독기는 합성 스펙트로그램으로 15개를 찾아냈고 8개 주파수 대역값만 받으면 14개를 찾아냈다. 두 경우 모두 오탐은 0개였다. 원래 판독기는 0 Hz 성분을 사용했다. 사후 점검에서 500 Hz 미만을 제외해도 15개를 검출했고, 같은 동작에서 외피음만 제거하면 0개였다. 합성된 소리의 시작을 포착했을 수 있어, 실물 캔은 독립 녹음으로 검증할 필요가 있다.</p>
 <div class="audio-box"><div class="audio-controls"><label for="clip">같은 파지의 음원</label> <select id="clip"><option value="mic">모터·접촉·외피음</option><option value="no-shell">외피음 제거</option></select><output id="audio-time">0.00 / 3.50 s</output></div>
 <canvas id="wave" role="img" aria-label="선택 음원의 진폭과 현재 재생 시각. 점선은 외피 변형이 발생한 시각."></canvas>
@@ -59,6 +107,6 @@
 <p class="readable">같은 캔을 같은 방식으로 쥐는 개발 장면 네 개에서 이 시차를 따로 검사했다. 동작 종료 직후와 0.25초 뒤를 비교하면 시각 표기를 제외한 센서 내용이 56개 중 32개에서 달라졌다. 요청 방식이 달라도 측정 시각을 같게 맞추자 56개가 모두 일치했다. <a href="https://github.com/jhyeong687/so101-sensing-cost/tree/main/experiments/2026-12-05/input-study/timing-control">시각을 맞춘 센서별 대조</a></p>
 </section>
 <section id="record"><div class="sectionhead"><p class="eyebrow">Research record</p><h2>원자료와 재현 자료</h2></div>
-<div class="links"><a href="When-a-Robot-Needs-to-Sense.pdf" download="When-a-Robot-Needs-to-Sense.pdf">연구 보고서 PDF</a><a href="When-a-Robot-Needs-to-Sense-Source.zip" download>논문 LaTeX 원본</a><a href="seven-inputs.csv" download>입력별 집계 CSV</a><a href="thermal-counts.csv" download>침지 판정 CSV</a><a href="thermal-trials.jsonl" download>침지 108회 원자료</a><a href="staging-counts.csv" download>자세 실험 72회 집계</a><a href="call-groups.csv" download>호출별 감각 기록</a><a href="encoding-scores.csv" download>센서 표현별 판독 CSV</a><a href="assignments.csv" download>직접 API 배정표</a><a href="https://github.com/jhyeong687/so101-sensing-cost/tree/main/experiments/2026-12-05">실험 코드·전체 원장</a><a href="../research/">첫 연구의 논문과 실행 영상</a></div>
+<div class="links"><a href="When-a-Robot-Needs-to-Sense.pdf" download="When-a-Robot-Needs-to-Sense.pdf">연구 보고서 PDF</a><a href="When-a-Robot-Needs-to-Sense-Source.zip" download>논문 LaTeX 원본</a><a href="seven-inputs.csv" download>입력별 집계 CSV</a><a href="thermal-counts.csv" download>침지 판정 CSV</a><a href="thermal-trials.jsonl" download>침지 108회 원자료</a><a href="staging-counts.csv" download>자세 실험 72회 집계</a><a href="call-groups.csv" download>호출별 감각 기록</a><a href="encoding-scores.csv" download>센서 표현별 판독 CSV</a><a href="assignments.csv" download>직접 API 배정표</a><a href="https://github.com/jhyeong687/so101-sensing-cost/tree/main/experiments/2026-12-05/redecision-study">재판단 네 과제의 코드·원자료</a><a href="https://github.com/jhyeong687/so101-sensing-cost/tree/main/experiments/2026-12-05">실험 코드·전체 원장</a><a href="../research/">첫 연구의 논문과 실행 영상</a></div>
 </section>
 </main><script src="waveforms.js"></script><script src="../playback-speed.js"></script><script src="study.js"></script></body></html>

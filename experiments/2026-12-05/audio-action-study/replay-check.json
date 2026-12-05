@@ -1,0 +1,30 @@
+{
+  "seed": 2026190100,
+  "stiffness_N_m": 520,
+  "frames": 150,
+  "fps": 50,
+  "duration_s": 3,
+  "first_rendered_sample_s": 0.0,
+  "poster_s": 3.0,
+  "decision_s": 2.25,
+  "conditions": {
+    "coherent": {
+      "action": "release",
+      "actual_final_gap_mm": 64.99999996389448,
+      "left_N": 0.0,
+      "right_N": 0.0,
+      "state_sha256": "8ae9ecaba494c252ff307c4a36fa4d6f6abdc629a6080f223ea76617338998de",
+      "matched_existing_ledger": true,
+      "matched_probe_wave": true
+    },
+    "shell_muted": {
+      "action": "hold",
+      "actual_final_gap_mm": 26.076167262519917,
+      "left_N": 1.890386398105238,
+      "right_N": 1.928110572354406,
+      "state_sha256": "8ae9ecaba494c252ff307c4a36fa4d6f6abdc629a6080f223ea76617338998de",
+      "matched_existing_ledger": true,
+      "matched_probe_wave": true
+    }
+  }
+}
