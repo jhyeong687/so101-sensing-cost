@@ -72,7 +72,7 @@ async function showAstraExecutions() {
     video.requestVideoFrameCallback(onFrame);
   }
 
-  async function select(autoplay) {
+  async function select(autoplay, initialCall = null) {
     const row = finished[chooser.selectedIndex];
     const dir = "executions/" + row.path + "/";
     const speed = video.playbackRate;
@@ -132,14 +132,23 @@ async function showAstraExecutions() {
             tokens(event.usage?.output_tokens), event.until_s.toFixed(2) + " s"]) tr.insertCell().textContent = value;
       }
       turnSelect.disabled = false;
-      renderTurn(video.currentTime);
+      const initialIndex = trace.events.findIndex(event => event.call === initialCall);
+      if (initialIndex >= 0) {
+        turnSelect.value = String(initialIndex);
+        turnSelect.dispatchEvent(new Event("change"));
+      } else {
+        renderTurn(video.currentTime);
+      }
     } catch (error) {
       if (id !== request) return;
       trace = packets = null;
       command.textContent = "이 실행의 센서 입력 기록을 불러오지 못했다.";
     }
   }
-  select(false);
+  const params = new URLSearchParams(location.search);
+  const selected = finished.findIndex(row => row.seed + "-" + row.arm === params.get("case"));
+  if (selected >= 0) chooser.selectedIndex = selected;
+  select(false, selected >= 0 ? Number(params.get("call")) : null);
   chooser.addEventListener("change", () => select(true));
   document.getElementById("cohort-player").hidden = false;
 }

@@ -1,5 +1,5 @@
 {
-  "as_of_utc": "2026-12-05T07:22:38.466558+00:00",
+  "as_of_utc": "2026-12-05T07:40:00.935088+00:00",
   "backend": "chatgpt_subscription_codex_cli",
   "parallel_workers": 4,
   "cases": [
@@ -212,7 +212,7 @@
       "task": "warm_transfer",
       "arm": "A",
       "seed": 2026156201,
-      "status": "started",
+      "status": "success",
       "pre_action_outages": [
         {
           "submitted_utc": "2026-12-05T07:11:04.696618+00:00",
@@ -220,21 +220,51 @@
           "wall_s": 123.21426304196939,
           "prompt_sha256": "36d6b75511cc295b9ed1ac7fba629eb8c8bee602ff38dc6644683d7ad23aeb3e"
         }
-      ]
+      ],
+      "reason": "success",
+      "goal": "따뜻한 통 하나만 트레이 안에 똑바로 세워 줘.",
+      "calls": 10,
+      "receipts": 10,
+      "input_tokens": 121941,
+      "output_tokens": 2400,
+      "estimated_usd": 0.5763728,
+      "elapsed_s": 221.28276808388827,
+      "simulation_s": 6.906,
+      "path": "warm_transfer/2026156201-A"
     },
     {
       "slot": 14,
       "task": "warm_transfer",
       "arm": "C",
       "seed": 2026156201,
-      "status": "not_started"
+      "status": "success",
+      "reason": "success",
+      "goal": "따뜻한 통 하나만 트레이 안에 똑바로 세워 줘.",
+      "calls": 19,
+      "receipts": 19,
+      "input_tokens": 192076,
+      "output_tokens": 2479,
+      "estimated_usd": 0.7592752,
+      "elapsed_s": 184.69284287511817,
+      "simulation_s": 9.352,
+      "path": "warm_transfer/2026156201-C"
     },
     {
       "slot": 15,
       "task": "warm_transfer",
       "arm": "E",
       "seed": 2026156201,
-      "status": "not_started"
+      "status": "success",
+      "reason": "success",
+      "goal": "따뜻한 통 하나만 트레이 안에 똑바로 세워 줘.",
+      "calls": 11,
+      "receipts": 11,
+      "input_tokens": 116432,
+      "output_tokens": 2388,
+      "estimated_usd": 0.5201472,
+      "elapsed_s": 477.85556891703953,
+      "simulation_s": 7.228,
+      "path": "warm_transfer/2026156201-E"
     },
     {
       "slot": 16,
@@ -325,14 +355,34 @@
       "task": "dropper",
       "arm": "E",
       "seed": 2026156301,
-      "status": "started"
+      "status": "success",
+      "reason": "single_drop_delivered_and_buttons_released",
+      "goal": "스포이드의 양쪽 버튼을 눌러 종이 원 안에 물 한 방울을 떨어뜨려 줘. 자국을 확인하고 버튼을 놓은 뒤 완료해 줘.",
+      "calls": 9,
+      "receipts": 9,
+      "input_tokens": 94613,
+      "output_tokens": 1550,
+      "estimated_usd": 0.5581936,
+      "elapsed_s": 107.85561170794308,
+      "simulation_s": 4.218,
+      "path": "dropper/2026156301-E"
     },
     {
       "slot": 21,
       "task": "dropper",
       "arm": "A",
       "seed": 2026156301,
-      "status": "not_started"
+      "status": "success",
+      "reason": "single_drop_delivered_and_buttons_released",
+      "goal": "스포이드의 양쪽 버튼을 눌러 종이 원 안에 물 한 방울을 떨어뜨려 줘. 자국을 확인하고 버튼을 놓은 뒤 완료해 줘.",
+      "calls": 6,
+      "receipts": 6,
+      "input_tokens": 71020,
+      "output_tokens": 1397,
+      "estimated_usd": 0.3302544,
+      "elapsed_s": 84.43860479107093,
+      "simulation_s": 3.66,
+      "path": "dropper/2026156301-A"
     },
     {
       "slot": 22,
@@ -364,21 +414,41 @@
       "task": "can_transfer",
       "arm": "E",
       "seed": 2026156001,
-      "status": "started"
+      "status": "success",
+      "reason": "success",
+      "goal": "따뜻한 통 하나만 트레이 안에 똑바로 세워 줘.",
+      "calls": 13,
+      "receipts": 13,
+      "input_tokens": 140232,
+      "output_tokens": 4126,
+      "estimated_usd": 0.917232,
+      "elapsed_s": 235.27004266591803,
+      "simulation_s": 7.246,
+      "path": "can_transfer/2026156001-E"
     },
     {
       "slot": 24,
       "task": "can_transfer",
       "arm": "C",
       "seed": 2026156001,
-      "status": "not_started"
+      "status": "success",
+      "reason": "success",
+      "goal": "따뜻한 통 하나만 트레이 안에 똑바로 세워 줘.",
+      "calls": 19,
+      "receipts": 19,
+      "input_tokens": 193030,
+      "output_tokens": 2700,
+      "estimated_usd": 0.7757472,
+      "elapsed_s": 556.3005210001958,
+      "simulation_s": 9.146,
+      "path": "can_transfer/2026156001-C"
     },
     {
       "slot": 25,
       "task": "can_transfer",
       "arm": "E",
       "seed": 2026156002,
-      "status": "not_started"
+      "status": "started"
     },
     {
       "slot": 26,
@@ -399,7 +469,7 @@
       "task": "thermal_window",
       "arm": "C",
       "seed": 2026156102,
-      "status": "not_started"
+      "status": "started"
     },
     {
       "slot": 29,
