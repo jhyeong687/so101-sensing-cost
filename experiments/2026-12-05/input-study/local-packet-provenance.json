@@ -1,0 +1,22 @@
+{
+  "benchmark": "in-process simulated packet preparation; one host under concurrent study load",
+  "platform": "macOS-26.6.2-arm64-arm-64bit",
+  "architecture": "arm64",
+  "python": "3.11.15",
+  "source": "can_transfer/2026156000-E",
+  "source_turns_sha256": "b3cbd414119ef94d54a21e6a40959b30e4db82f2546f05ea710aa83b18db7bdb",
+  "arms": [
+    "rgb_left",
+    "rgb_right",
+    "wrist_rgb",
+    "depth",
+    "thermal",
+    "audio",
+    "tactile"
+  ],
+  "excluded_warmup_per_pose_and_variant": 1,
+  "randomized_blocks": 12,
+  "timed_steps": "Bench.packet; camera.read and PNG saves are components. Serialization uses sparse-touch prompt_payload.",
+  "excludes": "time preceding a request to synthesize audio or expose the buffered thermal sample, remote inference, hardware latency",
+  "samples": 216
+}

@@ -1,0 +1,123 @@
+{
+  "film_version": 2,
+  "task": "thermal_window",
+  "case": "2026156103-C",
+  "cohort": "subscription-feedback",
+  "source_sha256": {
+    "result.json": "94838b18db67d9236f23b9a35fef440e1135c10eb2bb3edb7d92fc9910957aa4",
+    "turns.jsonl": "c2e89200977855537b3b1954e32e02548f636cfc1f80936719cfde52f046b68b",
+    "attempts.jsonl": "3345095971e82fd0d0d693d577f35c3bb47c91e7e069c8856c0b7e714a8e72a0"
+  },
+  "media_sha256": {
+    "episode.mp4": "c4af68147f35fc6081d76ef120b2464b0973660db39d228f30e2f0c302164f9a",
+    "forces.json": "af9a7e458373d54b1f08c7611788b1d12fa21db520f39c8394e08f80a3e86b4f",
+    "sensors.npz": "6685f19b261001227d207111dfe60c17de57d31609e31ddb1527a2d227b53ff0",
+    "poster.webp": "3c94c8eea5f012b184231d5d59610726062f1c96e9b59944b7112f608534261a",
+    "audio.wav": "425953266d415d281868d0acab1fe8ab7135b4ac497ba408042090dbd227ff22"
+  },
+  "endpoint": {
+    "case": "2026156103-C",
+    "task": "thermal_window",
+    "recorded_outcome": "success",
+    "recorded_reason": "held_dry_through_window",
+    "replayed_actions": 2,
+    "final_sim_s": 12.0,
+    "hypothetical_finish": true,
+    "hypothetical_reason": "held_dry_through_window",
+    "diagnostics": {
+      "true_first_crossing_s": null,
+      "first_wet_s": null,
+      "crossing_to_first_wet_s": null,
+      "simulated_surface_C_at_first_wet": null,
+      "longest_dip_s": 0.0
+    }
+  },
+  "fps": 50,
+  "frames": 588,
+  "media_s": 11.76,
+  "start_sim_s": 0.25,
+  "peak_bilateral_media_s": 0.0,
+  "synthetic_audio": true,
+  "events": [
+    {
+      "call": 1,
+      "skill": "sense_heat",
+      "action": {
+        "skill": "sense_heat",
+        "at_s": 12,
+        "roi_at_least_C": 34,
+        "detail": "cup_roi"
+      },
+      "at_s": 0.25,
+      "until_s": 12.0,
+      "wall_s": 10.006529250182211,
+      "error": null,
+      "prompt_sha256": "eba6646982f2e89013ce3a7dd4867bfb2f7f9008801db649622cdabde65c8c76",
+      "new_sample_times_s": {},
+      "repeated_sample_times_s": {},
+      "history_raw_times_s": {},
+      "usage": {
+        "input_tokens": 9291,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 82,
+        "reasoning_output_tokens": 25
+      }
+    },
+    {
+      "call": 2,
+      "skill": "finish",
+      "action": {
+        "skill": "finish"
+      },
+      "at_s": 12.0,
+      "until_s": 12.0,
+      "wall_s": 8.182068333029747,
+      "error": null,
+      "prompt_sha256": "0470e86739f023792d89a1061617a9080fb6509ebb459dcc1a70266c47e6d680",
+      "new_sample_times_s": {
+        "thermal": 12.0
+      },
+      "repeated_sample_times_s": {},
+      "history_raw_times_s": {},
+      "usage": {
+        "input_tokens": 9548,
+        "cached_input_tokens": 7168,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 118,
+        "reasoning_output_tokens": 63
+      }
+    }
+  ],
+  "real_clock": {
+    "basis": "utc",
+    "duration_s": 21.018587333072873,
+    "events": [
+      {
+        "call": 1,
+        "start_s": 0.0,
+        "returned_s": 10.007247,
+        "end_s": 12.464814,
+        "request_wall_s": 10.006529250182211,
+        "local_s": 2.4544919999316335,
+        "submitted_utc": "2026-12-05T07:55:19.112941+00:00",
+        "finished_utc": "2026-12-05T07:55:29.120188+00:00",
+        "sim_before_s": 0.25,
+        "sim_after_s": 12.0
+      },
+      {
+        "call": 2,
+        "start_s": 12.464814,
+        "returned_s": 21.01854,
+        "end_s": 21.018587333072873,
+        "request_wall_s": 8.182068333029747,
+        "local_s": 4.733307287096977e-05,
+        "submitted_utc": "2026-12-05T07:55:31.577755+00:00",
+        "finished_utc": "2026-12-05T07:55:40.131481+00:00",
+        "sim_before_s": 12.0,
+        "sim_after_s": 12.0
+      }
+    ]
+  },
+  "peak_bilateral_N": 0.0
+}

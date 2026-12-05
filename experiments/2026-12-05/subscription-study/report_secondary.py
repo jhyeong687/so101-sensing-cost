@@ -45,6 +45,7 @@ def main():
     source=HERE.parent/"input-study"
     calibration={r["variant"]:r for r in read_csv(source/"subscription-marginals.csv")}
     cal_csv=read_csv(source/"subscription-receipts.csv")
+    local={r["group"]:float(r["packet_ms"]) for r in read_csv(source/"local-packet-medians.csv") if r["pose"]=="initial"}
     winner=max(float(calibration[k]["delta_input_tokens_median"]) for k in GROUPS)
     leaders=[k for k in GROUPS if float(calibration[k]["delta_input_tokens_median"])==winner]
     touch=calibration["tactile"]
@@ -73,6 +74,11 @@ def main():
       r"\subsection{Marginal input size at fixed task context}",
       f"We checked all 121 acknowledgements against their matched task, state and history, including each native image digest. Among the seven groups the largest median input increment over an empty observation was {winner:g} tokens ({', '.join(ENGLISH[k] for k in leaders)}). The bilateral tactile increment ranged from {float(touch['delta_input_tokens_min']):g} to {float(touch['delta_input_tokens_max']):g} tokens across eleven contexts. This contrast includes channel metadata and uses the study's sparse three-axis encoding. Time differences include routing and response variation. Per-group differences need not sum to the all-sensor difference."
     ]
+    tex.append(f"We also profiled native packet preparation at a stationary initial pose and a loaded pose on the collector Mac. "
+               f"Each of nine variants was measured twelve times per pose after warm-up. At the initial pose the median was "
+               f"{local['rgb_left']:.1f} ms for left RGB, {local['thermal']:.2f} ms for buffered thermal, "
+               f"{local['audio']:.2f} ms for buffered sound and {local['tactile']:.2f} ms for touch. RGB and depth share "
+               f"a camera-render pass. These collector timings exclude earlier sensor acquisition and remote inference.")
     (HERE.parent/"paper/supplementary-results.tex").write_text("\n\n".join(tex)+"\n")
     trows="".join(f"<tr><th scope='row'>{name}</th><td>{float(calibration[k]['delta_input_tokens_median']):,.0f}</td>"
         f"<td>{float(calibration[k]['delta_input_tokens_min']):,.0f} ~ {float(calibration[k]['delta_input_tokens_max']):,.0f}</td>"
@@ -82,6 +88,7 @@ def main():
 <p class="readable">같은 상태와 이력을 담은 11개 요청에서 입력만 바꾸고, 모델이 동일한 형식으로 수신 확인을 보내게 했다. 센서가 비어 있는 요청과 비교하면 {', '.join(GROUPS[k] for k in leaders)}의 입력 증가량 중앙값이 {winner:,.0f}토큰으로 가장 컸다.</p>
 <figure class="depth-figure"><img src="sensor-token-cost.png" alt="일곱 센서에서 파지 전·하중 정점·해제 뒤 입력의 실제 토큰 증가량" loading="lazy"><figcaption>점 하나는 해당 센서를 넣은 요청과 같은 맥락의 빈 요청 사이 입력 토큰 차이다.</figcaption></figure>
 <div class="table-viewport" tabindex="0" role="region" aria-label="센서별 측정 결과"><table><thead><tr><th>센서</th><th>증가 토큰 중앙값</th><th>증가 토큰 범위</th><th>호출 전체 대기 중앙값</th><th>호출 전체 환산액 중앙값</th></tr></thead><tbody>{trows}</tbody></table></div>
+<p>시뮬레이터 안에서 멈춘 팔의 센서 자료를 준비하는 데 걸린 시간도 따로 쟀다. 첫 자세에서 왼쪽 RGB는 중앙값 {local['rgb_left']:.1f} ms, 이미 측정된 열화상은 {local['thermal']:.2f} ms, 저장된 음향을 스펙트로그램으로 만드는 데는 {local['audio']:.2f} ms가 걸렸다. RGB와 깊이는 같은 카메라 렌더링을 공유한다. <a href="{SOURCE}/input-study/local-packet-timing.csv">두 자세의 로컬 측정 216건</a></p>
 <p class="note">대기와 환산액에는 공통 지시와 응답이 포함된다. 실험 원장에는 빈 요청, 각 손 단독, 일곱 센서 전체와 비교한 값도 있다. <a href="{SOURCE}/input-study/subscription-receipts.csv">호출 121건</a> · <a href="{SOURCE}/input-study/subscription-marginals.csv">짝지은 차이</a></p></section>"""
     opts="".join(f"<option value='{s['scene']}'>{s['seed']} · 외피 강성 {s['stiffness_N_m']} N/m</option>" for s in shots)
     prefix="acoustic-runs/"+shots[0]["scene"]+"/"
