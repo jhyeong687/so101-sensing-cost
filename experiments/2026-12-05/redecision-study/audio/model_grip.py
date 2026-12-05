@@ -50,6 +50,10 @@ def execute(world, folder, agent):
                 return first_release
             step = folder / ("first" if early else mode)
             step.mkdir(exist_ok=True)
+            wav = step / "microphone.wav"
+            sim.first.write_pcm24(wav, pcm)
+            if not np.array_equal(sim.first.donor_pcm(wav), pcm):
+                raise ValueError("Archived WAV differs from the input to the spectrogram encoder")
             paths = []
             windows = []
             for i, block in enumerate(pcm.reshape(5, 12000)):

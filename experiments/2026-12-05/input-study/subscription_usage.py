@@ -3,9 +3,11 @@ import argparse
 import base64
 import csv
 import fcntl
+import hashlib
 import json
 import sys
 import tempfile
+import subprocess
 from collections import defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
@@ -69,6 +71,14 @@ def main():
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         work = Path(td)
         agent = policy(work, INSTRUCTION, SCHEMA)
+        manifest = {"backend":"chatgpt_subscription_codex_cli","model":"gpt-6.2-astra","reasoning_effort":"xhigh",
+                    "cli_version":subprocess.check_output(["codex","--version"],text=True).strip(),
+                    "instructions":INSTRUCTION,"response_schema":SCHEMA,"schema_sha256":agent.schema_sha256,
+                    "counter_schedule_sha256":hashlib.sha256((HERE/"counter-schedule.csv").read_bytes()).hexdigest()}
+        manifest_file = RUN / "manifest.json"
+        if manifest_file.exists() and json.loads(manifest_file.read_bytes()) != manifest:
+            raise ValueError("The measurement configuration changed")
+        write_json(manifest_file,manifest)
         for row, request in trials:
             trial = RUN / f"trial-{row['order']:03d}"
             saved = trial / "result.json"
@@ -78,20 +88,23 @@ def main():
                     raise ValueError(f"Review saved trial {trial.name}")
                 continue
             trial.mkdir()
-            write_json(trial / "attempt.json", {**row, "submitted_utc": datetime.now(timezone.utc).isoformat()})
             content = request["input"][0]["content"]
             images = []
             for n, part in enumerate(content[1:], 1):
                 path = work / f"reading-{n}.png"
                 path.write_bytes(base64.b64decode(part["image_url"].split(",",1)[1],validate=True))
                 images.append(path)
+            submitted = {**row, "cli_prompt_sha256":hashlib.sha256(content[0]["text"].encode()).hexdigest(),
+                         "image_sha256":[hashlib.sha256(p.read_bytes()).hexdigest() for p in images],
+                         "submitted_utc":datetime.now(timezone.utc).isoformat()}
+            write_json(trial / "attempt.json", submitted)
             reply = agent.decide(content[0]["text"], images)
             usage = reply.get("usage") or {}
             valid = (reply.get("action") == {"ack":"received"} and reply.get("receipt",{}).get("type") == "turn.completed"
                      and reply["receipt"]["usage"] == usage and type(usage.get("input_tokens")) is int
                      and type(usage.get("output_tokens")) is int and "failure" not in reply)
             cost = per_call(usage) if valid else None
-            write_json(saved, {**row, **reply, "valid": valid, "api_rate_estimate_usd": None if cost is None else str(cost)})
+            write_json(saved, {**submitted, **reply, "valid": valid, "api_rate_estimate_usd": None if cost is None else str(cost)})
             print(f"{row['order']}/{len(trials)} {row['variant']} valid={valid}", flush=True)
             if not valid:
                 raise RuntimeError(f"Review the provider response in {trial.name}")
