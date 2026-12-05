@@ -111,3 +111,21 @@ function createSensorBoard(container, dialog, names, pause) {
   }
   return {setSamples,setGeometry};
 }
+
+function samplesFromPacket(pack, event, images) {
+  const repeated=event.repeated_sample_times_s||{}, latest=event.new_sample_times_s||{};
+  const samples=new Map();
+  for(const [channel,digest,stamp,source] of pack.images){
+    const key=channel==="thermal-crop"?"thermal":channel;
+    const origin=source==="history"?"history":repeated[key]===stamp?"repeated":"latest";
+    samples.set(key,{channel,digest,stamp,origin,image:images[digest]});
+  }
+  for(const [channel,readings] of Object.entries(pack.pads)){
+    for(const [time,points] of Object.entries(readings)){
+      const stamp=Number(time);
+      const origin=latest[channel]===stamp?"latest":repeated[channel]===stamp?"repeated":"history";
+      samples.set(channel,{channel,stamp,origin,points});
+    }
+  }
+  return samples;
+}

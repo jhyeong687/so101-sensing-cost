@@ -70,6 +70,23 @@ def compare(rows):
     return effects
 
 
+def incident_calls():
+    rows = []
+    for ledger in sorted((CURRENT/"transport-incidents").glob("*/incidents.json")):
+        for incident in json.loads(ledger.read_bytes()):
+            task, case = incident["task"], incident["case"]
+            folder = ledger.parent/task/case
+            turn, = lines(folder/"turns.jsonl")
+            resumed = CURRENT/task/case/"attempts.jsonl"
+            if resumed.exists() and lines(resumed)[0]["prompt_sha256"] != turn["prompt_sha256"]:
+                raise ValueError("Nonidentical retry at " + case)
+            row = call_row("routing_incident",task,folder,turn)
+            row["prompt_sha256"] = turn["prompt_sha256"]
+            row["linked_retry_identical"] = resumed.exists()
+            rows.append(row)
+    return rows
+
+
 def analyze():
     manifest = json.loads((CURRENT/"manifest.json").read_bytes())
     assignments = registration()
@@ -114,7 +131,12 @@ def analyze():
                          "endpoint_with_reading":sum(r["endpoint_with_reading"] for r in group),
                          "input":sum(r["input_tokens"] for r in group) if all(r["input_tokens"] is not None for r in group) else None,
                          "output":sum(r["output_tokens"] for r in group) if all(r["output_tokens"] is not None for r in group) else None}
-    return rows,calls,compare(rows),dict(assigned=len(assignments),terminal=len(rows),conditions=arms,
+    interruptions = incident_calls()
+    for arm, group in arms.items():
+        group["unreceipted_pre_action_attempts"] = sum(r["case"].endswith("-"+arm) for r in interruptions)
+        group["all_attempt_usage_known"] = not group["unreceipted_pre_action_attempts"] and all(
+            r["estimated_usd"] is not None for r in rows if r["condition"] == arm)
+    return rows,calls,compare(rows),dict(pre_action_routing_failures=interruptions,assigned=len(assignments),terminal=len(rows),conditions=arms,
            receipt_source=manifest["backend"], latency_scope="calls in terminal episodes, including successful turns with retry diagnostics",
            latencies=distributions, cash_charge_measured=False)
 
@@ -130,4 +152,6 @@ if __name__ == "__main__":
             raise SystemExit("Incomplete registered cohort")
         for name, data in (("episodes",rows),("call-latency",calls),("matched-effects",pairs)):
             write_csv(HERE/(name+".csv"),data)
+        if summary["pre_action_routing_failures"]:
+            write_csv(HERE/"routing-incidents.csv",summary["pre_action_routing_failures"])
         (HERE/"results.json").write_text(json.dumps(summary,indent=2,allow_nan=False)+"\n")

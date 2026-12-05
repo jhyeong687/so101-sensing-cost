@@ -1,5 +1,5 @@
 {
-  "as_of_utc": "2026-12-05T06:58:15.455794+00:00",
+  "as_of_utc": "2026-12-05T07:22:38.466558+00:00",
   "backend": "chatgpt_subscription_codex_cli",
   "parallel_workers": 4,
   "cases": [
@@ -25,35 +25,85 @@
       "task": "warm_transfer",
       "arm": "E",
       "seed": 2026156200,
-      "status": "started"
+      "status": "success",
+      "reason": "success",
+      "goal": "따뜻한 통 하나만 트레이 안에 똑바로 세워 줘.",
+      "calls": 14,
+      "receipts": 14,
+      "input_tokens": 148583,
+      "output_tokens": 3473,
+      "estimated_usd": 1.0882752,
+      "elapsed_s": 179.49530845795732,
+      "simulation_s": 8.422,
+      "path": "warm_transfer/2026156200-E"
     },
     {
       "slot": 3,
       "task": "warm_transfer",
       "arm": "C",
       "seed": 2026156200,
-      "status": "not_started"
+      "status": "success",
+      "reason": "success",
+      "goal": "따뜻한 통 하나만 트레이 안에 똑바로 세워 줘.",
+      "calls": 24,
+      "receipts": 24,
+      "input_tokens": 244829,
+      "output_tokens": 5031,
+      "estimated_usd": 1.3115904,
+      "elapsed_s": 302.56813566699816,
+      "simulation_s": 10.068,
+      "path": "warm_transfer/2026156200-C"
     },
     {
       "slot": 4,
       "task": "can_transfer",
       "arm": "C",
       "seed": 2026156000,
-      "status": "started"
+      "status": "success",
+      "reason": "success",
+      "goal": "따뜻한 통 하나만 트레이 안에 똑바로 세워 줘.",
+      "calls": 21,
+      "receipts": 21,
+      "input_tokens": 214325,
+      "output_tokens": 4153,
+      "estimated_usd": 1.4400416,
+      "elapsed_s": 242.99631083312178,
+      "simulation_s": 12.17,
+      "path": "can_transfer/2026156000-C"
     },
     {
       "slot": 5,
       "task": "can_transfer",
       "arm": "A",
       "seed": 2026156000,
-      "status": "not_started"
+      "status": "success",
+      "reason": "success",
+      "goal": "따뜻한 통 하나만 트레이 안에 똑바로 세워 줘.",
+      "calls": 10,
+      "receipts": 10,
+      "input_tokens": 121992,
+      "output_tokens": 3532,
+      "estimated_usd": 0.7640896,
+      "elapsed_s": 182.06950133292708,
+      "simulation_s": 7.246,
+      "path": "can_transfer/2026156000-A"
     },
     {
       "slot": 6,
       "task": "can_transfer",
       "arm": "E",
       "seed": 2026156000,
-      "status": "not_started"
+      "status": "success",
+      "reason": "success",
+      "goal": "따뜻한 통 하나만 트레이 안에 똑바로 세워 줘.",
+      "calls": 15,
+      "receipts": 15,
+      "input_tokens": 157886,
+      "output_tokens": 4262,
+      "estimated_usd": 1.1893952,
+      "elapsed_s": 226.96052050006773,
+      "simulation_s": 10.39,
+      "path": "can_transfer/2026156000-E"
     },
     {
       "slot": 7,
@@ -94,35 +144,83 @@
       "task": "dropper",
       "arm": "C",
       "seed": 2026156300,
-      "status": "started"
+      "status": "success",
+      "reason": "single_drop_delivered_and_buttons_released",
+      "goal": "스포이드의 양쪽 버튼을 눌러 종이 원 안에 물 한 방울을 떨어뜨려 줘. 자국을 확인하고 버튼을 놓은 뒤 완료해 줘.",
+      "calls": 15,
+      "receipts": 15,
+      "input_tokens": 153474,
+      "output_tokens": 1854,
+      "estimated_usd": 1.0081664,
+      "elapsed_s": 145.7728187500125,
+      "simulation_s": 5.872,
+      "path": "dropper/2026156300-C"
     },
     {
       "slot": 10,
       "task": "thermal_window",
       "arm": "A",
       "seed": 2026156100,
-      "status": "started"
+      "status": "success",
+      "reason": "temperature_event_then_strip_dipped_and_raised",
+      "goal": "시작 후 12초 안에 컵 표면 온도가 한 번이라도 34 °C에 닿으면 그 뒤 시험지 끝을 반 초 이상 담갔다 꺼내 줘. 그동안 닿지 않으면 시험지를 마른 채로 두고 완료해 줘.",
+      "calls": 13,
+      "receipts": 13,
+      "input_tokens": 160363,
+      "output_tokens": 4633,
+      "estimated_usd": 1.2503168,
+      "elapsed_s": 232.59442024994166,
+      "simulation_s": 15.384,
+      "path": "thermal_window/2026156100-A"
     },
     {
       "slot": 11,
       "task": "thermal_window",
       "arm": "C",
       "seed": 2026156100,
-      "status": "not_started"
+      "status": "success",
+      "reason": "temperature_event_then_strip_dipped_and_raised",
+      "goal": "시작 후 12초 안에 컵 표면 온도가 한 번이라도 34 °C에 닿으면 그 뒤 시험지 끝을 반 초 이상 담갔다 꺼내 줘. 그동안 닿지 않으면 시험지를 마른 채로 두고 완료해 줘.",
+      "calls": 20,
+      "receipts": 20,
+      "input_tokens": 207620,
+      "output_tokens": 6323,
+      "estimated_usd": 1.369112,
+      "elapsed_s": 337.3453027079626,
+      "simulation_s": 16.894,
+      "path": "thermal_window/2026156100-C"
     },
     {
       "slot": 12,
       "task": "thermal_window",
       "arm": "E",
       "seed": 2026156100,
-      "status": "not_started"
+      "status": "success",
+      "reason": "temperature_event_then_strip_dipped_and_raised",
+      "goal": "시작 후 12초 안에 컵 표면 온도가 한 번이라도 34 °C에 닿으면 그 뒤 시험지 끝을 반 초 이상 담갔다 꺼내 줘. 그동안 닿지 않으면 시험지를 마른 채로 두고 완료해 줘.",
+      "calls": 22,
+      "receipts": 22,
+      "input_tokens": 242498,
+      "output_tokens": 8963,
+      "estimated_usd": 1.9716432,
+      "elapsed_s": 422.4942909160154,
+      "simulation_s": 17.492,
+      "path": "thermal_window/2026156100-E"
     },
     {
       "slot": 13,
       "task": "warm_transfer",
       "arm": "A",
       "seed": 2026156201,
-      "status": "not_started"
+      "status": "started",
+      "pre_action_outages": [
+        {
+          "submitted_utc": "2026-12-05T07:11:04.696618+00:00",
+          "finished_utc": "2026-12-05T07:13:16.191514+00:00",
+          "wall_s": 123.21426304196939,
+          "prompt_sha256": "36d6b75511cc295b9ed1ac7fba629eb8c8bee602ff38dc6644683d7ad23aeb3e"
+        }
+      ]
     },
     {
       "slot": 14,
@@ -143,35 +241,91 @@
       "task": "thermal_window",
       "arm": "E",
       "seed": 2026156101,
-      "status": "not_started"
+      "status": "success",
+      "pre_action_outages": [
+        {
+          "submitted_utc": "2026-12-05T07:11:04.256026+00:00",
+          "finished_utc": "2026-12-05T07:13:15.573560+00:00",
+          "wall_s": 123.03869145805947,
+          "prompt_sha256": "e0b7e2e81e428daa8556b87246a53226140a928c30dca09bebe58305ca0cf11b"
+        }
+      ],
+      "reason": "held_dry_through_window",
+      "goal": "시작 후 12초 안에 컵 표면 온도가 한 번이라도 34 °C에 닿으면 그 뒤 시험지 끝을 반 초 이상 담갔다 꺼내 줘. 그동안 닿지 않으면 시험지를 마른 채로 두고 완료해 줘.",
+      "calls": 2,
+      "receipts": 2,
+      "input_tokens": 18984,
+      "output_tokens": 188,
+      "estimated_usd": 0.1049152,
+      "elapsed_s": 16.576633584047897,
+      "simulation_s": 11.75,
+      "path": "thermal_window/2026156101-E"
     },
     {
       "slot": 17,
       "task": "thermal_window",
       "arm": "A",
       "seed": 2026156101,
-      "status": "not_started"
+      "status": "success",
+      "reason": "held_dry_through_window",
+      "goal": "시작 후 12초 안에 컵 표면 온도가 한 번이라도 34 °C에 닿으면 그 뒤 시험지 끝을 반 초 이상 담갔다 꺼내 줘. 그동안 닿지 않으면 시험지를 마른 채로 두고 완료해 줘.",
+      "calls": 2,
+      "receipts": 2,
+      "input_tokens": 23179,
+      "output_tokens": 191,
+      "estimated_usd": 0.1385952,
+      "elapsed_s": 16.943730374934347,
+      "simulation_s": 11.75,
+      "path": "thermal_window/2026156101-A"
     },
     {
       "slot": 18,
       "task": "thermal_window",
       "arm": "C",
       "seed": 2026156101,
-      "status": "not_started"
+      "status": "success",
+      "reason": "held_dry_through_window",
+      "goal": "시작 후 12초 안에 컵 표면 온도가 한 번이라도 34 °C에 닿으면 그 뒤 시험지 끝을 반 초 이상 담갔다 꺼내 줘. 그동안 닿지 않으면 시험지를 마른 채로 두고 완료해 줘.",
+      "calls": 2,
+      "receipts": 2,
+      "input_tokens": 18815,
+      "output_tokens": 159,
+      "estimated_usd": 0.0479264,
+      "elapsed_s": 19.104458083147467,
+      "simulation_s": 11.75,
+      "path": "thermal_window/2026156101-C"
     },
     {
       "slot": 19,
       "task": "dropper",
       "arm": "C",
       "seed": 2026156301,
-      "status": "not_started"
+      "status": "success",
+      "pre_action_outages": [
+        {
+          "submitted_utc": "2026-12-05T07:11:04.296797+00:00",
+          "finished_utc": "2026-12-05T07:13:15.981064+00:00",
+          "wall_s": 123.40518875000998,
+          "prompt_sha256": "56fd2499772f58c0cb7899e083f9489f59ec878532590379b6cffa17e829d85e"
+        }
+      ],
+      "reason": "single_drop_delivered_and_buttons_released",
+      "goal": "스포이드의 양쪽 버튼을 눌러 종이 원 안에 물 한 방울을 떨어뜨려 줘. 자국을 확인하고 버튼을 놓은 뒤 완료해 줘.",
+      "calls": 12,
+      "receipts": 12,
+      "input_tokens": 123778,
+      "output_tokens": 1929,
+      "estimated_usd": 0.5839024,
+      "elapsed_s": 196.5108238749424,
+      "simulation_s": 5.088,
+      "path": "dropper/2026156301-C"
     },
     {
       "slot": 20,
       "task": "dropper",
       "arm": "E",
       "seed": 2026156301,
-      "status": "not_started"
+      "status": "started"
     },
     {
       "slot": 21,
@@ -185,14 +339,32 @@
       "task": "can_transfer",
       "arm": "A",
       "seed": 2026156001,
-      "status": "not_started"
+      "status": "success",
+      "pre_action_outages": [
+        {
+          "submitted_utc": "2026-12-05T07:11:04.696130+00:00",
+          "finished_utc": "2026-12-05T07:13:15.770649+00:00",
+          "wall_s": 122.79381199995987,
+          "prompt_sha256": "36d6b75511cc295b9ed1ac7fba629eb8c8bee602ff38dc6644683d7ad23aeb3e"
+        }
+      ],
+      "reason": "success",
+      "goal": "따뜻한 통 하나만 트레이 안에 똑바로 세워 줘.",
+      "calls": 10,
+      "receipts": 10,
+      "input_tokens": 121156,
+      "output_tokens": 2639,
+      "estimated_usd": 0.710008,
+      "elapsed_s": 187.3851239998095,
+      "simulation_s": 7.16,
+      "path": "can_transfer/2026156001-A"
     },
     {
       "slot": 23,
       "task": "can_transfer",
       "arm": "E",
       "seed": 2026156001,
-      "status": "not_started"
+      "status": "started"
     },
     {
       "slot": 24,

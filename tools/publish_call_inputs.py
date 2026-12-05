@@ -10,14 +10,14 @@ DATA = ROOT / "experiments/2026-12-02/data"
 OUTPUT = ROOT / "docs/media/astra-inputs"
 
 
-def export(archive, case):
+def export(read, case):
     images = {}
     calls = []
     fixed_mission = None
     goal = None
-    for line in archive.read(f"{case}/turns.jsonl").splitlines():
+    for line in read(f"{case}/turns.jsonl").splitlines():
         turn = json.loads(line)
-        prompt = json.loads(archive.read(f"{case}/prompt-{turn['index']:03d}.json"))
+        prompt = json.loads(read(f"{case}/prompt-{turn['index']:03d}.json"))
         wire = json.dumps(prompt, ensure_ascii=False, separators=(",", ":")).encode()
         assert hashlib.sha256(wire).hexdigest() == turn["prompt_sha256"]
         mission = prompt["mission"]
@@ -38,7 +38,7 @@ def export(archive, case):
         attachments = []
         assert set(sources) == set(range(1, len(turn["image_files"]) + 1))
         for slot, (path, digest) in enumerate(zip(turn["image_files"], turn["image_sha256"], strict=True), 1):
-            payload = archive.read(f"{case}/{path}")
+            payload = read(f"{case}/{path}")
             assert hashlib.sha256(payload).hexdigest() == digest
             name = Path(path).stem.split("-", 1)[1]
             channel, stamp, origin = sources[slot]
@@ -65,7 +65,7 @@ def main():
         with ZipFile(DATA / "agents" / task / "evidence.zip") as archive:
             for arm in ("A", "C"):
                 case = f"{assignment['seed']}-{arm}"
-                record = export(archive, case)
+                record = export(archive.read, case)
                 (OUTPUT / (case + ".json")).write_text(json.dumps(record, separators=(",", ":"), ensure_ascii=False) + "\n")
 
 

@@ -20,10 +20,16 @@
 <p class="readable">16개 장면에서 Astra가 같은 목표를 세 가지 관측 조건으로 수행하도록 배정했다. A는 판단할 때 모든 센서를 받고, C는 무엇을 볼지 별도 명령으로 고른다. E는 동작을 지시하면서 직후에 읽을 센서도 고를 수 있다. 모델이 보낸 명령을 MuJoCo에서 실행해 다음 관측을 돌려준다.</p>
 <p id="cohort-progress" class="note" role="status">실행 기록을 불러오는 중</p>
 <div id="cohort-player" hidden><p><label for="cohort-case">과제 · 조건 · 시드 </label><select id="cohort-case"></select></p>
-<p id="cohort-goal"></p><figure class="sensor-film"><video id="cohort-film" controls playsinline preload="metadata"></video>
+<p id="cohort-goal"></p><div class="cohort-layout"><figure class="sensor-film"><video id="cohort-film" controls playsinline preload="metadata"></video>
 <figcaption><b id="cohort-clock"></b><span data-speed-control="Astra 실행 영상"></span></figcaption></figure>
+<aside class="cohort-input" aria-label="Astra가 받은 입력">
+<label for="cohort-turn">Astra가 받은 입력</label> <select id="cohort-turn" aria-label="모델 호출 선택"></select>
+<p id="cohort-command"></p><div id="cohort-board" class="sensor-board"></div>
+<p id="cohort-feedback" class="note"></p></aside></div>
+<dialog id="cohort-detail"><form method="dialog"><h2>센서 원본</h2><button>닫기</button></form><p class="sample-caption"></p><div class="sample-detail"></div></dialog>
 <p id="cohort-usage" class="note"></p>
-<p><a id="cohort-trace">호출별 센서와 실행 시각</a> · <a href="executions/index.json">48개 배정과 공개 결과</a></p></div>
+<details class="sensor-table"><summary>판단과 실행 · 전체 호출</summary><div class="table-viewport" tabindex="0" role="region" aria-label="호출 기록"><table><thead><tr><th>호출</th><th>스킬</th><th>응답 대기</th><th>입력 토큰</th><th>출력 토큰</th><th>동작 후 시각</th></tr></thead><tbody id="cohort-ledger"></tbody></table></div></details>
+<p><a id="cohort-csv" download>호출 기록 CSV</a> · <a id="cohort-trace">실행 시각 JSON</a> · <a href="executions/index.json">48개 배정과 공개 결과</a></p></div>
 <p class="note">이 실행은 ChatGPT 구독으로 GPT-6.2 Astra에 요청했다. 토큰과 대기시간은 호출 기록에서 가져왔고, 금액은 API 단가로 환산했다. 영상은 로봇이 움직이는 시간으로 재생한다.</p>
 </section>
 <section id="reconsider"><div class="sectionhead"><p class="eyebrow">Revising a decision</p><h2>처음에는 맞았던 판단을 언제 바꿔야 할까?</h2></div>
@@ -119,4 +125,4 @@
 <section id="record"><div class="sectionhead"><p class="eyebrow">Research record</p><h2>원자료와 재현 자료</h2></div>
 <div class="links"><a href="When-a-Robot-Needs-to-Sense.pdf" download="When-a-Robot-Needs-to-Sense.pdf">연구 보고서 PDF</a><a href="When-a-Robot-Needs-to-Sense-Source.zip" download>논문 LaTeX 원본</a><a href="seven-inputs.csv" download>입력별 집계 CSV</a><a href="thermal-counts.csv" download>침지 판정 CSV</a><a href="thermal-trials.jsonl" download>침지 108회 원자료</a><a href="staging-counts.csv" download>자세 실험 72회 집계</a><a href="call-groups.csv" download>호출별 감각 기록</a><a href="encoding-scores.csv" download>센서 표현별 판독 CSV</a><a href="assignments.csv" download>직접 API 배정표</a><a href="https://github.com/jhyeong687/so101-sensing-cost/tree/main/experiments/2026-12-05/redecision-study">재판단 네 과제의 코드·원자료</a><a href="https://github.com/jhyeong687/so101-sensing-cost/tree/main/experiments/2026-12-05">실험 코드·전체 원장</a><a href="../research/">첫 연구의 논문과 실행 영상</a></div>
 </section>
-</main><script src="waveforms.js"></script><script src="../playback-speed.js"></script><script src="study.js"></script><script src="executions.js"></script></body></html>
+</main><script src="waveforms.js"></script><script src="../playback-speed.js"></script><script src="study.js"></script><script src="../force-field.js"></script><script src="../sensor-board.js"></script><script src="executions.js"></script></body></html>

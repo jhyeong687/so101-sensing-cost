@@ -61,20 +61,7 @@
   const board=createSensorBoard(byId("packet-images"),byId("packet-lightbox"),sourceNames,hold);
   function showPacket(event) {
     const pack=loadedInputs.calls[eventIndex];
-    const repeated=event.repeated_sample_times_s||{}, latest=event.new_sample_times_s||{};
-    const samples=new Map();
-    for(const [channel,digest,stamp,source] of pack.images){
-      const key=channel==="thermal-crop"?"thermal":channel;
-      const origin=source==="history"?"history":repeated[key]===stamp?"repeated":"latest";
-      samples.set(key,{channel,digest,stamp,origin,image:loadedInputs.images[digest]});
-    }
-    for(const [channel,readings] of Object.entries(pack.pads)){
-      for(const [time,points] of Object.entries(readings)){
-        const stamp=Number(time);
-        const origin=latest[channel]===stamp?"latest":repeated[channel]===stamp?"repeated":"history";
-        samples.set(channel,{channel,stamp,origin,points});
-      }
-    }
+    const samples=samplesFromPacket(pack,event,loadedInputs.images);
     board.setSamples(samples);
     byId("channel-count").textContent=" · "+samples.size+"/8채널";
     const thermal=samples.get("thermal");
