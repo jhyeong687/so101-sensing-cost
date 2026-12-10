@@ -64,7 +64,19 @@ def primary():
 <p>16개 장면의 E−C 총 환산액 차이를 두 부분으로 나눴다. 호출 횟수 변화에 해당하는 금액은 {bridge['call_count_component_usd']:+.3f}달러, 한 번의 호출에 든 평균 금액 변화는 {bridge['mean_call_price_component_usd']:+.3f}달러였다. 두 값은 성공·실패를 포함한 전체 실행의 차이로 합쳐진다. <a href="{SOURCE}/subscription-study/cost-bridge.csv">장면별 계산</a></p>
 </details>
 <p>가열된 시험지 {thermal['hot_scenes']}개 장면의 {thermal['hot_trials']}회 실행에서 기존 과제 성공은 {thermal['hot_registered']}회였고, 실제로 뜨거울 때 처음 담그는 조건까지 충족한 실행은 {thermal['hot_strict']}회였다. 기준 미달 장면은 {thermal['cold_dry']}/{thermal['cold_trials']}회에서 마른 상태로 끝났다.</p>
-<p>일찍 가열된 첫 장면에서 세 방식 모두 2.75초에 34.75°C를 받았다. A와 C의 시험지는 끝까지 젖지 않았다. <a href="?case=2026156102-E&amp;call=11#astra-runs">E의 11번째 호출</a>에는 12.00초에 측정한 25.6°C의 열화상도 이력으로 들어갔다. 그다음 움직임에서 13.75초에 처음 담가 1.54초 유지했고 그때 물은 26.0°C였다. 원래 지시는 ‘한 번이라도 34°C에 닿으면 그 뒤 담가라’였으므로 성공이다. ‘담그는 순간에도 뜨거워야 한다’는 별도 기준에서는 같은 실행이 실패했다.</p>
+<figure class="matched-film">
+  <h3>같은 컵에서 세 로봇은 언제 시험지를 담갔을까?</h3>
+  <video controls muted playsinline preload="none" poster="sensing-feedback/overview/thermal-wide.jpg" aria-label="동일한 가열 장면을 전체 센서, 별도 요청, 동작 직후 요청 순으로 비교한 동기화 영상">
+    <source media="(max-width: 600px)" src="sensing-feedback/overview/thermal-stacked.mp4" type="video/mp4">
+    <source src="sensing-feedback/overview/thermal-wide.mp4" type="video/mp4">
+  </video>
+  <div class="match-cues" hidden role="group" aria-label="비교 영상에서 사건 시점으로 이동">
+    <button type="button" data-sim-time="2.75">34.75 °C 관측 · 2.75초</button>
+    <button type="button" data-sim-time="13.75">E의 첫 침지 · 13.75초</button>
+  </div>
+  <figcaption><span>동일 시드 · MuJoCo 0.25초부터 동시 재생 · 먼저 끝난 실행은 마지막 장면에서 멈춘다.</span><span data-speed-control="동일 장면 세 조건"></span></figcaption>
+</figure>
+<p>세 방식 모두 2.75초에 34.75 °C를 읽었다. 전체 센서(A)와 별도 요청(C)에서는 시험지가 끝까지 마른 채였다. 동작 직후 요청(E)에서는 13.75초에 처음 담갔고, 그때 물은 26.0 °C였다. 원래 지시는 온도가 기준에 한 번 도달한 뒤 담그는 것이어서 E만 성공했다. 담그는 순간에도 뜨거워야 한다는 별도 기준은 셋 모두 충족하지 못했다. <a href="?case=2026156102-E&amp;call=11#astra-runs">침지 직전 11번째 호출의 열화상 보기</a></p>
 <details class="sensor-table"><summary>동작이 거부됐을 때 센서가 돌아왔을까?</summary><p>처음 네 장면에서 발견한 동작 거부를 다음 열두 장면에서도 확인했다. 이동이나 파지 뒤에 센서를 요청한 명령 {rejected['bundled']}개 가운데 {rejected['lost']}개가 거부되어 새 측정이 돌아오지 않았다. 해당 현상은 {rejected['affected_scenes']}개 장면에서 발생했다.</p>
 </details>
 <details class="sensor-table"><summary>모델이 실제로 받은 일곱 입력</summary><p>새 측정이나 이력에 남은 측정이 한 번이라도 실린 호출 수다. 한 호출에 여러 채널이 들어갈 수 있다.</p>

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#101212">
-  <meta name="description" content="SO-ARM101의 작업 성공률과 에피소드당 API 비용을 측정하는 연구. 가상 센서의 동기화된 기록과 실험 설계를 살펴볼 수 있다.">
+  <meta name="description" content="네 과제의 MuJoCo 장면 16개에서 세 관측 방식을 비교했다. 실행 영상, 모델이 받은 센서 입력, 성공당 비용을 함께 살펴볼 수 있다.">
   <title>When a Robot Needs to Sense · Sensor Skillbook</title>
   <meta property="og:title" content="When a Robot Needs to Sense · Sensor Skillbook">
   <meta property="og:description" content="네 과제, 48회 실행. 로봇이 센서를 요청하는 시점에 따른 성공률·호출·비용과 호출별 센서 원본을 공개한다.">
@@ -27,7 +27,8 @@
   <script defer src="playback-speed.js?v=decision-camera-2"></script>
   <script defer src="lab-films.js?v=lab-chapters-1"></script>
   <link rel="canonical" href="https://jhyeong687.github.io/so101-sensing-cost/">
-  <link rel="stylesheet" href="sensing-feedback/study.css?v=unified-1">
+  <link rel="stylesheet" href="sensing-feedback/study.css?v=project-gallery-1">
+  <script defer src="project-films.js?v=1"></script>
   <script defer src="sensing-feedback/waveforms.js?v=unified-1"></script>
   <script defer src="sensing-feedback/results-chart.js?v=unified-1"></script>
   <script defer src="sensing-feedback/study.js?v=unified-1"></script>
@@ -38,22 +39,48 @@
 <a class="skip" href="#main">본문으로 이동</a>
 <header class="mast"><div class="wrap mast-in">
   <a class="brand" href="#main" aria-label="Sensor Skillbook 홈">Sensor Skillbook</a>
-  <nav aria-label="주요 메뉴"><a href="#astra-runs">실행 데모</a><a href="#comparison">연구 결과</a><a href="#field-study">센서 실험실</a><a href="#record">자료</a><a href="sensing-feedback/When-a-Robot-Needs-to-Sense.pdf" download="When-a-Robot-Needs-to-Sense.pdf">논문 PDF</a></nav>
+  <nav aria-label="주요 메뉴"><a href="#pilot">과제 영상</a><a href="#comparison">연구 결과</a><a href="#field-study">센서 실험실</a><a href="#record">자료</a><a href="sensing-feedback/When-a-Robot-Needs-to-Sense.pdf" download="When-a-Robot-Needs-to-Sense.pdf">논문 PDF</a></nav>
 </div></header>
 <main id="main">
-<div class="study wrap"><section class="opening" aria-labelledby="paper-title">
-  <div class="intro"><p class="eyebrow">SO-ARM101 / MuJoCo / GPT-6.2 Astra</p>
-    <h1 id="paper-title" lang="en">When a Robot<br>Needs to Sense</h1>
+<div class="study wrap project-front">
+  <header class="paper-heading" aria-labelledby="paper-title">
+    <p class="eyebrow">SO-ARM101 <span> / </span> MuJoCo <span> / </span> GPT-6.2 Astra</p>
+    <h1 id="paper-title" lang="en">When a Robot <em>Needs to Sense</em></h1>
     <p class="paper-subtitle" lang="en">Input Cost, Timing, and Encoding</p>
-    <p class="lead">따뜻한 캔을 옮기거나 용액에 시험지를 담글 때, 로봇은 온도와 손끝 힘을 언제 확인해야 할까? 네 과제에서 Astra가 받은 감각과 다음 동작을 짝지어 기록했다.</p>
-    <p class="authors" lang="en">Jinhyeong Lee · Dowon Kim · Sia Park · Seunghyeon Park · Donggeun Choi<br><span>Equal contribution · Co-first authors</span></p>
-    <div class="paper-actions"><a class="button lime" href="sensing-feedback/When-a-Robot-Needs-to-Sense.pdf" download="When-a-Robot-Needs-to-Sense.pdf">논문 PDF 다운로드</a><a href="#astra-runs">실행 데모</a><a href="#record">데이터와 코드</a></div>
-  </div>
-  <figure class="hero-film"><video id="pilot" controls playsinline muted loop preload="metadata" data-scroll-film poster="sensing-feedback/executions/thermal_window/2026156102-E/poster.webp" src="sensing-feedback/executions/thermal_window/2026156102-E/episode.mp4" aria-label="순간 가열 시험지의 동작 직후 관측 조건 실행"></video>
-    <figcaption><b>순간 가열 시험지</b><a href="?case=2026156102-E&amp;call=11#astra-runs">침지 직전 모델이 받은 입력</a><span data-speed-control="대표 실행"></span></figcaption>
-  </figure>
-</section>
-<div class="study-takeaway"><b>연구 결과</b><p>세 관측 방식 모두 16개 장면 중 15개를 마쳤다. 전체 센서를 매번 받은 방식이 성공 한 건당 가장 저렴했다. 센서를 따로 요청하던 로봇은 동작 끝에 관측을 붙이자 왕복을 줄였다. <a href="#comparison">결과 그래프</a></p></div></div>
+    <p class="authors" lang="en"><span>Jinhyeong Lee</span> · <span>Dowon Kim</span> · <span>Sia Park</span> · <span>Seunghyeon Park</span> · <span>Donggeun Choi</span><small>Equal contribution · Co-first authors</small></p>
+    <div class="paper-actions">
+      <a class="primary-resource" href="sensing-feedback/When-a-Robot-Needs-to-Sense.pdf" download="When-a-Robot-Needs-to-Sense.pdf">논문 PDF <span aria-hidden="true">↓</span></a>
+      <a href="https://github.com/jhyeong687/so101-sensing-cost">코드 <span aria-hidden="true">↗</span></a>
+      <a href="#record">실험 데이터</a>
+    </div>
+  </header>
+  <section class="task-gallery" id="pilot" aria-labelledby="task-gallery-title">
+    <header class="gallery-heading"><h2 id="task-gallery-title">로봇은 언제 감각을 다시 확인해야 할까?</h2><button type="button" id="preview-motion" hidden>미리보기 재생</button></header>
+    <nav class="task-previews" aria-label="과제별 대표 실행">
+      <a href="?case=2026156000-E&amp;play=1#astra-runs">
+        <video muted playsinline loop preload="none" poster="sensing-feedback/overview/can_transfer.jpg" data-src="sensing-feedback/overview/can_transfer.mp4" aria-hidden="true"></video>
+        <strong>얇은 캔 이송</strong><span>얇은 캔을 트레이에 세운다.</span>
+      </a>
+      <a href="?case=2026156200-E&amp;play=1#astra-runs">
+        <video muted playsinline loop preload="none" poster="sensing-feedback/overview/warm_transfer.jpg" data-src="sensing-feedback/overview/warm_transfer.mp4" aria-hidden="true"></video>
+        <strong>따뜻한 통 이송</strong><span>두 통의 온도를 확인해 옮긴다.</span>
+      </a>
+      <a href="?case=2026156102-E&amp;play=1#astra-runs">
+        <video muted playsinline loop preload="none" poster="sensing-feedback/overview/thermal_window.jpg" data-src="sensing-feedback/overview/thermal_window.mp4" aria-hidden="true"></video>
+        <strong>가열 시험지 검사</strong><span>34 °C에 도달하면 시험지를 담근다.</span>
+      </a>
+      <a href="?case=2026156300-E&amp;play=1#astra-runs">
+        <video muted playsinline loop preload="none" poster="sensing-feedback/overview/dropper.jpg" data-src="sensing-feedback/overview/dropper.mp4" aria-hidden="true"></video>
+        <strong>스포이드 한 방울</strong><span>양쪽 버튼을 눌러 종이에 떨어뜨린다.</span>
+      </a>
+    </nav>
+    <p class="gallery-caption">동작 직후 관측을 요청할 수 있는 조건의 실행 일부다. 과제를 누르면 전체 영상과 호출별 센서 입력이 열린다.</p>
+  </section>
+  <section class="result-brief" aria-labelledby="brief-title">
+    <div><h2 id="brief-title">네 과제, 같은 16개 장면</h2><p>각 장면을 세 번씩 실행해 로봇이 센서를 받는 방식에 따라 무엇이 달라지는지 비교했다.</p><a href="#comparison">비교 결과 보기 <span aria-hidden="true">↓</span></a></div>
+    <dl><div><dt>각 방식의 과제 성공</dt><dd>15 <small>/ 16</small></dd></div><div><dt>별도 요청 → 동작 직후 요청</dt><dd>270 <small>→</small> 192 <small>호출</small></dd></div><div><dt>전체 센서의 성공당 환산 비용</dt><dd>$0.64</dd></div></dl>
+  </section>
+</div>
 <div class="home-reading wrap"><aside class="story-contents" id="contents"><details id="chapter-menu" open><summary>연구 목차</summary><nav aria-label="연구 안내 목차">
 <div class="toc-group"><h2>본실험</h2><a href="#astra-runs">로봇 실행과 모델 입력</a><a href="#comparison">성공률·호출·비용</a><a href="#reconsider">상황이 바뀐 뒤의 재판단</a><a href="#sensor-cost">센서별 입력 비용</a><a href="#depth">손목 깊이</a><a href="#temperature">열화상과 침지 시점</a><a href="#model-audio">소리와 파지</a><a href="#study-design">비교 실험 설계</a></div>
 <div class="toc-group"><h2>센서 실험실</h2><a href="#field-study">센서 점검 영상</a><a href="#observatory">15초 동기화 기록</a><a href="#demos">작업 지시와 판정</a><a href="#native-title">그리퍼 촉각</a><a href="#materials">시료별 계측</a><a href="#rig">장치와 배치</a></div>
@@ -63,13 +90,10 @@
 <div class="chapter-body">
 <div class="study"><section id="astra-runs"><div class="sectionhead"><p class="eyebrow">Astra in MuJoCo</p><h2>로봇은 방금 무엇을 보고 움직였을까?</h2></div>
 <p class="readable">왼쪽 영상은 로봇을 밖에서 본 장면이다. 오른쪽에는 선택한 호출에서 Astra에 전달된 감각만 켜진다. 촬영 시각을 보면 방금 받은 표본과 이력에서 다시 보낸 표본을 구별할 수 있다.</p>
-<nav class="task-previews" aria-label="과제별 대표 실행"><a href="?case=2026156000-E&amp;play=1#astra-runs"><img src="sensing-feedback/executions/can_transfer/2026156000-E/poster.webp" loading="lazy" width="320" height="180" alt=""><span>얇은 캔 이송</span></a>
-<a href="?case=2026156200-E&amp;play=1#astra-runs"><img src="sensing-feedback/executions/warm_transfer/2026156200-E/poster.webp" loading="lazy" width="320" height="180" alt=""><span>단단한 통 다시 잡기</span></a>
-<a href="?case=2026156102-E&amp;play=1#astra-runs"><img src="sensing-feedback/executions/thermal_window/2026156102-E/poster.webp" loading="lazy" width="320" height="180" alt=""><span>순간 가열 시험지</span></a>
-<a href="?case=2026156300-E&amp;play=1#astra-runs"><img src="sensing-feedback/executions/dropper/2026156300-E/poster.webp" loading="lazy" width="320" height="180" alt=""><span>스포이드 한 방울</span></a></nav>
+
 <p id="cohort-progress" class="note" role="status">실행 기록을 불러오는 중</p>
 <div id="cohort-player" hidden><p><label for="cohort-case">과제 · 조건 · 시드 </label><select id="cohort-case"></select></p>
-<p id="cohort-goal"></p><div class="cohort-layout"><figure class="sensor-film"><video id="cohort-film" controls muted playsinline preload="metadata"></video>
+<p id="cohort-goal"></p><div class="cohort-layout"><figure class="sensor-film"><video aria-label="선택한 Astra 실행의 로봇과 시뮬레이터 센서 기록" id="cohort-film" controls muted playsinline preload="metadata"></video>
 <figcaption><b id="cohort-clock"></b><span data-speed-control="Astra 실행 영상"></span></figcaption></figure>
 <aside class="cohort-input" aria-label="Astra가 받은 입력">
 <label for="cohort-turn">Astra가 받은 입력</label> <select id="cohort-turn" aria-label="모델 호출 선택"></select>
@@ -97,7 +121,19 @@
 <p>16개 장면의 E−C 총 환산액 차이를 두 부분으로 나눴다. 호출 횟수 변화에 해당하는 금액은 -4.639달러, 한 번의 호출에 든 평균 금액 변화는 +3.834달러였다. 두 값은 성공·실패를 포함한 전체 실행의 차이로 합쳐진다. <a href="https://github.com/jhyeong687/so101-sensing-cost/blob/main/experiments/2026-12-05/subscription-study/cost-bridge.csv">장면별 계산</a></p>
 </details>
 <p>가열된 시험지 3개 장면의 9회 실행에서 기존 과제 성공은 6회였고, 실제로 뜨거울 때 처음 담그는 조건까지 충족한 실행은 0회였다. 기준 미달 장면은 9/9회에서 마른 상태로 끝났다.</p>
-<p>일찍 가열된 첫 장면에서 세 방식 모두 2.75초에 34.75°C를 받았다. A와 C의 시험지는 끝까지 젖지 않았다. <a href="?case=2026156102-E&amp;call=11#astra-runs">E의 11번째 호출</a>에는 12.00초에 측정한 25.6°C의 열화상도 이력으로 들어갔다. 그다음 움직임에서 13.75초에 처음 담가 1.54초 유지했고 그때 물은 26.0°C였다. 원래 지시는 ‘한 번이라도 34°C에 닿으면 그 뒤 담가라’였으므로 성공이다. ‘담그는 순간에도 뜨거워야 한다’는 별도 기준에서는 같은 실행이 실패했다.</p>
+<figure class="matched-film">
+  <h3>같은 컵에서 세 로봇은 언제 시험지를 담갔을까?</h3>
+  <video controls muted playsinline preload="none" poster="sensing-feedback/overview/thermal-wide.jpg" aria-label="동일한 가열 장면을 전체 센서, 별도 요청, 동작 직후 요청 순으로 비교한 동기화 영상">
+    <source media="(max-width: 600px)" src="sensing-feedback/overview/thermal-stacked.mp4" type="video/mp4">
+    <source src="sensing-feedback/overview/thermal-wide.mp4" type="video/mp4">
+  </video>
+  <div class="match-cues" hidden role="group" aria-label="비교 영상에서 사건 시점으로 이동">
+    <button type="button" data-sim-time="2.75">34.75 °C 관측 · 2.75초</button>
+    <button type="button" data-sim-time="13.75">E의 첫 침지 · 13.75초</button>
+  </div>
+  <figcaption><span>동일 시드 · MuJoCo 0.25초부터 동시 재생 · 먼저 끝난 실행은 마지막 장면에서 멈춘다.</span><span data-speed-control="동일 장면 세 조건"></span></figcaption>
+</figure>
+<p>세 방식 모두 2.75초에 34.75 °C를 읽었다. 전체 센서(A)와 별도 요청(C)에서는 시험지가 끝까지 마른 채였다. 동작 직후 요청(E)에서는 13.75초에 처음 담갔고, 그때 물은 26.0 °C였다. 원래 지시는 온도가 기준에 한 번 도달한 뒤 담그는 것이어서 E만 성공했다. 담그는 순간에도 뜨거워야 한다는 별도 기준은 셋 모두 충족하지 못했다. <a href="?case=2026156102-E&amp;call=11#astra-runs">침지 직전 11번째 호출의 열화상 보기</a></p>
 <details class="sensor-table"><summary>동작이 거부됐을 때 센서가 돌아왔을까?</summary><p>처음 네 장면에서 발견한 동작 거부를 다음 열두 장면에서도 확인했다. 이동이나 파지 뒤에 센서를 요청한 명령 85개 가운데 15개가 거부되어 새 측정이 돌아오지 않았다. 해당 현상은 8개 장면에서 발생했다.</p>
 </details>
 <details class="sensor-table"><summary>모델이 실제로 받은 일곱 입력</summary><p>새 측정이나 이력에 남은 측정이 한 번이라도 실린 호출 수다. 한 호출에 여러 채널이 들어갈 수 있다.</p>
@@ -298,7 +334,7 @@
 </section>
 
 <section class="section wrap bench-demo" id="demos">
-  <div class="section-head"><h2 id="demo-head">작업 지시와 판정 기록</h2><p>같은 지시를 주고 온도나 그립을 바꾼 장면이다. 여기서는 정해 둔 절차로 센서를 점검했다. Astra가 스스로 결정한 여덟 실행은 <a href="#episodes">과제별 영상</a>에서 볼 수 있다.</p></div>
+  <div class="section-head"><h2 id="demo-head">작업 지시와 판정 기록</h2><p>같은 지시를 주고 온도나 그립을 바꾼 장면이다. 여기서는 정해 둔 절차로 센서를 점검했다. Astra가 직접 판단한 본실험 48회는 <a href="#astra-runs">호출별 실행 기록</a>에서 볼 수 있다.</p></div>
 <section class="task-board" aria-labelledby="demo-head">
     <div class="task-options" role="group" aria-label="로봇 작업">
       <button type="button" data-task="thermal_strip" aria-pressed="true">온도 조건부 시험지</button>
