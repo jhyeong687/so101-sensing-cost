@@ -122,7 +122,7 @@ def main():
 <figure class="sensor-film"><video controls playsinline preload="metadata" id="acoustic-model-film" poster="{prefix}poster.webp" src="{prefix}replay.mp4"></video><figcaption>왼쪽은 새 소리, 오른쪽은 처음 소리를 다시 받은 실행이다. 영상의 소리는 왼쪽 장면의 모의 마이크 신호다. <span data-speed-control="Astra 파지 재판단"></span></figcaption></figure><p><a href="{SOURCE}/subscription-study/acoustic-actions.csv">12회 물리 판정</a> · <a href="{SOURCE}/subscription-study/acoustic-calls.csv">모델 결정 {audio['model_calls']}건</a></p></section>"""
     recovery_html=(f"<p>이후 여덟 장면 중 {valid}개에서 거부 직후의 상태를 복원할 수 있었다. 원래 피드백으로 다시 판단했을 때 팔이나 턱이 1 mm 이상 움직인 경우는 {base}/{valid}회였고, 멈춰 있는 동안 요청한 센서까지 돌려줬을 때는 {active}/{valid}회였다. 한 번의 다음 명령만 평가했다. <a href='{SOURCE}/subscription-study/recovery-actions.csv'>복원 장면과 다음 동작</a></p>"
                   if valid else "<p>이후 여덟 장면에서 사전에 정한 이동 거부 조건에 해당하는 사례는 없었다.</p>")
-    page=WEB.parent/"archive.html"
+    page=WEB.parent/"index.html"
     html=replace_section(page.read_text(),"model-audio",'<section id="audio-study">',acoustic_html)
     html=replace_section(html,"sensor-cost",'<section id="inputs">',cost_html)
     html=replace_section(html,"stationary-result",'<section class="result-block"><h3>이전 실험의 응답 대기는 왜 더 길었을까?',recovery_html)

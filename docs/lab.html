@@ -3,10 +3,10 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <title>센서 실험실 · Sensor Skillbook</title>
   <script>
-    const project = new URL("./archive.html", location.href);
+    const project = new URL("./", location.href);
     project.search = location.search;
     project.hash = location.hash || (project.searchParams.has("material") ? "materials" : project.searchParams.has("demo") ? "demos" : "field-study");
     location.replace(project.href);
   </script>
-  <noscript><meta http-equiv="refresh" content="0;url=./archive.html#field-study"></noscript>
-</head><body><a href="./archive.html#field-study">센서 실험실로 이동</a></body></html>
+  <noscript><meta http-equiv="refresh" content="0;url=./#field-study"></noscript>
+</head><body><a href="./#field-study">프로젝트 페이지의 센서 실험실로 이동</a></body></html>
