@@ -27,10 +27,11 @@
   <script defer src="playback-speed.js?v=decision-camera-2"></script>
   <script defer src="lab-films.js?v=lab-chapters-1"></script>
   <link rel="canonical" href="https://jhyeong687.github.io/so101-sensing-cost/">
-  <link rel="stylesheet" href="sensing-feedback/study.css?v=project-gallery-1">
+  <link rel="stylesheet" href="sensing-feedback/study.css?v=project-results-2">
   <script defer src="project-films.js?v=1"></script>
   <script defer src="sensing-feedback/waveforms.js?v=unified-1"></script>
   <script defer src="sensing-feedback/results-chart.js?v=unified-1"></script>
+  <script defer src="sensing-feedback/scene-chart.js?v=1"></script>
   <script defer src="sensing-feedback/study.js?v=unified-1"></script>
   <script defer src="sensing-feedback/executions.js?v=unified-1"></script>
   <script defer src="sensing-feedback/acoustic-runs.js?v=unified-1"></script>
@@ -101,7 +102,7 @@
 <p id="cohort-feedback" class="note"></p></aside></div>
 <dialog id="cohort-detail"><form method="dialog"><h2>센서 원본</h2><button>닫기</button></form><p class="sample-caption"></p><div class="sample-detail"></div></dialog>
 <p id="cohort-usage" class="note"></p>
-<details class="sensor-table"><summary>판단과 실행 · 전체 호출</summary><div class="table-viewport" tabindex="0" role="region" aria-label="호출 기록"><table><thead><tr><th>호출</th><th>스킬</th><th>응답 대기</th><th>입력 토큰</th><th>출력 토큰</th><th>동작 후 시각</th></tr></thead><tbody id="cohort-ledger"></tbody></table></div></details>
+<section class="result-block"><h3>판단과 실행 · 전체 호출</h3><div class="table-viewport" tabindex="0" role="region" aria-label="호출 기록"><table><thead><tr><th>호출</th><th>스킬</th><th>응답 대기</th><th>입력 토큰</th><th>출력 토큰</th><th>동작 후 시각</th></tr></thead><tbody id="cohort-ledger"></tbody></table></div></section>
 <p><a id="cohort-csv" download>호출 기록 CSV</a> · <a id="cohort-trace">실행 시각 JSON</a> · <a href="sensing-feedback/executions/index.json">48개 배정과 공개 결과</a></p></div>
 <p class="note">영상은 MuJoCo 시간으로 재생한다. 로봇이 멈춘 동안의 호출들은 같은 장면을 공유한다. 응답 대기는 영상 아래 전체 경과에 포함했다. 영상의 음량 버튼으로 모의 마이크 소리를 들을 수 있다.</p>
 <p class="readable"><a href="?case=2026156200-E&amp;call=7#astra-runs">단단한 통을 다시 잡은 7번째 호출</a>에서 양손의 힘은 약 0.07 N과 0.22 N이었다. Astra는 턱 간격을 27 mm에서 25.5 mm로 좁히고 동작 직후의 촉각과 손목 영상을 다시 요청했다.</p>
@@ -111,15 +112,15 @@
 <section id="comparison"><div class="sectionhead"><p class="eyebrow">Paired experiment</p><h2>같은 과제를 마치는 데 얼마가 들었을까?</h2></div>
 <p class="readable">전체 센서 A는 판단할 때마다 감각을 받는다. C는 센서를 별도로 요청하고, E는 움직임을 지시하면서 동작 직후의 감각도 요청할 수 있다.</p>
 <div id="outcome-chart"></div>
-<details class="sensor-table"><summary>조건별·과제별 수치 표</summary>
+<section class="result-block totals-section"><h3 id="comparison-tables">조건별·과제별 수치</h3>
 <div class="table-viewport" tabindex="0" role="region" aria-label="공통 장면의 세 조건 비교"><table id="condition-totals"><thead><tr><th scope='col'>조건</th><th scope='col'>성공 / 배정</th><th scope='col'>모델 호출</th><th scope='col'>별도 센서 요청</th><th scope='col'>성공 1건당 환산액</th></tr></thead><tbody><tr><th scope='row'>A · 전체 센서</th><td>15 / 16</td><td>134</td><td>12</td><td>$0.638</td></tr><tr><th scope='row'>C · 별도 요청</th><td>15 / 16</td><td>270</td><td>129</td><td>$0.930</td></tr><tr><th scope='row'>E · 동작 직후 요청</th><td>15 / 16</td><td>192</td><td>52</td><td>$0.876</td></tr></tbody></table></div>
-<div class="table-viewport" tabindex="0" role="region" aria-label="과제별 성공과 평균 호출"><table><caption>과제별 성공 / 배정 · 한 실행의 평균 호출 수</caption><thead><tr><th scope="col">과제</th><th scope="col">전체 A</th><th scope="col">별도 요청 C</th><th scope="col">동작 직후 E</th></tr></thead><tbody><tr><th scope='row'>얇은 캔 이송</th><td>6 / 6 · 10.5회</td><td>6 / 6 · 22.2회</td><td>6 / 6 · 15.7회</td></tr><tr><th scope='row'>순간 가열 시험지</th><td>5 / 6 · 6.5회</td><td>5 / 6 · 11.2회</td><td>5 / 6 · 9.0회</td></tr><tr><th scope='row'>단단한 통 이송</th><td>2 / 2 · 9.5회</td><td>2 / 2 · 21.5회</td><td>2 / 2 · 12.5회</td></tr><tr><th scope='row'>스포이드 한 방울</th><td>2 / 2 · 6.5회</td><td>2 / 2 · 13.5회</td><td>2 / 2 · 9.5회</td></tr></tbody></table></div>
-</details>
-<details class="sensor-table"><summary>같은 장면끼리 비교한 결과와 비용 계산</summary>
-<figure class="depth-figure"><img src="sensing-feedback/registered-comparison.png" alt="동일 장면을 연결한 조건별 호출 수와 토큰 단가 환산액. 실패는 X로 표시함." loading="lazy"><figcaption>각 선은 과제와 초기 상태가 같은 한 장면이다. 각 조건에 실패한 실행의 호출과 비용도 포함했다.</figcaption></figure>
+<div class="table-viewport" tabindex="0" role="region" aria-label="과제별 성공과 평균 호출"><table id="task-totals"><caption>과제별 성공 / 배정 · 한 실행의 평균 호출 수</caption><thead><tr><th scope="col">과제</th><th scope="col">전체 A</th><th scope="col">별도 요청 C</th><th scope="col">동작 직후 E</th></tr></thead><tbody><tr><th scope='row'>얇은 캔 이송</th><td>6 / 6 · 10.5회</td><td>6 / 6 · 22.2회</td><td>6 / 6 · 15.7회</td></tr><tr><th scope='row'>순간 가열 시험지</th><td>5 / 6 · 6.5회</td><td>5 / 6 · 11.2회</td><td>5 / 6 · 9.0회</td></tr><tr><th scope='row'>단단한 통 이송</th><td>2 / 2 · 9.5회</td><td>2 / 2 · 21.5회</td><td>2 / 2 · 12.5회</td></tr><tr><th scope='row'>스포이드 한 방울</th><td>2 / 2 · 6.5회</td><td>2 / 2 · 13.5회</td><td>2 / 2 · 9.5회</td></tr></tbody></table></div>
+</section>
+<section class="result-block"><h3>같은 장면끼리 비교한 결과와 비용 계산</h3>
+<figure class="depth-figure scene-study" id="paired-scenes"><div class="scene-display"><img src="sensing-feedback/registered-comparison.png" alt="동일 장면을 연결한 조건별 호출 수와 토큰 단가 환산액. 실패는 X로 표시함." loading="lazy"></div><figcaption>각 선은 과제와 초기 상태가 같은 한 장면이다. 실패한 실행은 ×로 표시했고, 그때의 호출과 비용도 포함했다. <a href="sensing-feedback/registered-comparison.png">원본 그림</a></figcaption></figure>
 <p class="note">금액은 구독에서 확인한 토큰에 당시 API 단가를 적용한 값이다. 응답 전에 연결이 끊긴 5건은 사용량을 알 수 없다. 영향을 받은 장면 세 조건을 모두 제외하면 11개 장면의 E−C 성공당 환산액 차이는 -0.074달러다.</p>
 <p>16개 장면의 E−C 총 환산액 차이를 두 부분으로 나눴다. 호출 횟수 변화에 해당하는 금액은 -4.639달러, 한 번의 호출에 든 평균 금액 변화는 +3.834달러였다. 두 값은 성공·실패를 포함한 전체 실행의 차이로 합쳐진다. <a href="https://github.com/jhyeong687/so101-sensing-cost/blob/main/experiments/2026-12-05/subscription-study/cost-bridge.csv">장면별 계산</a></p>
-</details>
+</section>
 <p>가열된 시험지 3개 장면의 9회 실행에서 기존 과제 성공은 6회였고, 실제로 뜨거울 때 처음 담그는 조건까지 충족한 실행은 0회였다. 기준 미달 장면은 9/9회에서 마른 상태로 끝났다.</p>
 <figure class="matched-film">
   <h3>같은 컵에서 세 로봇은 언제 시험지를 담갔을까?</h3>
@@ -134,15 +135,15 @@
   <figcaption><span>동일 시드 · MuJoCo 0.25초부터 동시 재생 · 먼저 끝난 실행은 마지막 장면에서 멈춘다.</span><span data-speed-control="동일 장면 세 조건"></span></figcaption>
 </figure>
 <p>세 방식 모두 2.75초에 34.75 °C를 읽었다. 전체 센서(A)와 별도 요청(C)에서는 시험지가 끝까지 마른 채였다. 동작 직후 요청(E)에서는 13.75초에 처음 담갔고, 그때 물은 26.0 °C였다. 원래 지시는 온도가 기준에 한 번 도달한 뒤 담그는 것이어서 E만 성공했다. 담그는 순간에도 뜨거워야 한다는 별도 기준은 셋 모두 충족하지 못했다. <a href="?case=2026156102-E&amp;call=11#astra-runs">침지 직전 11번째 호출의 열화상 보기</a></p>
-<details class="sensor-table"><summary>동작이 거부됐을 때 센서가 돌아왔을까?</summary><p>처음 네 장면에서 발견한 동작 거부를 다음 열두 장면에서도 확인했다. 이동이나 파지 뒤에 센서를 요청한 명령 85개 가운데 15개가 거부되어 새 측정이 돌아오지 않았다. 해당 현상은 8개 장면에서 발생했다.</p>
-</details>
-<details class="sensor-table"><summary>모델이 실제로 받은 일곱 입력</summary><p>새 측정이나 이력에 남은 측정이 한 번이라도 실린 호출 수다. 한 호출에 여러 채널이 들어갈 수 있다.</p>
-<div class="table-viewport"><table><thead><tr><th>센서</th><th>전체 (A)</th><th>별도 요청 (C)</th><th>동작 직후 (E)</th></tr></thead><tbody><tr><th scope='row'>왼쪽 RGB</th><td>134</td><td>172</td><td>153</td></tr><tr><th scope='row'>오른쪽 RGB</th><td>134</td><td>116</td><td>87</td></tr><tr><th scope='row'>손목 RGB</th><td>134</td><td>65</td><td>105</td></tr><tr><th scope='row'>손목 깊이</th><td>134</td><td>0</td><td>0</td></tr><tr><th scope='row'>열화상</th><td>134</td><td>113</td><td>92</td></tr><tr><th scope='row'>음향</th><td>134</td><td>5</td><td>7</td></tr><tr><th scope='row'>양손 촉각</th><td>134</td><td>81</td><td>115</td></tr></tbody></table></div></details>
+<section class="result-block"><h3>동작이 거부됐을 때 센서가 돌아왔을까?</h3><p>처음 네 장면에서 발견한 동작 거부를 다음 열두 장면에서도 확인했다. 이동이나 파지 뒤에 센서를 요청한 명령 85개 가운데 15개가 거부되어 새 측정이 돌아오지 않았다. 해당 현상은 8개 장면에서 발생했다.</p>
+</section>
+<section class="result-block"><h3>모델이 실제로 받은 일곱 입력</h3><p>새 측정이나 이력에 남은 측정이 한 번이라도 실린 호출 수다. 한 호출에 여러 채널이 들어갈 수 있다.</p>
+<div class="table-viewport"><table><thead><tr><th>센서</th><th>전체 (A)</th><th>별도 요청 (C)</th><th>동작 직후 (E)</th></tr></thead><tbody><tr><th scope='row'>왼쪽 RGB</th><td>134</td><td>172</td><td>153</td></tr><tr><th scope='row'>오른쪽 RGB</th><td>134</td><td>116</td><td>87</td></tr><tr><th scope='row'>손목 RGB</th><td>134</td><td>65</td><td>105</td></tr><tr><th scope='row'>손목 깊이</th><td>134</td><td>0</td><td>0</td></tr><tr><th scope='row'>열화상</th><td>134</td><td>113</td><td>92</td></tr><tr><th scope='row'>음향</th><td>134</td><td>5</td><td>7</td></tr><tr><th scope='row'>양손 촉각</th><td>134</td><td>81</td><td>115</td></tr></tbody></table></div></section>
 <!-- stationary-result start -->
 <p>이후 여덟 장면 중 5개에서 거부 직후의 상태를 복원할 수 있었다. 원래 피드백으로 다시 판단했을 때 팔이나 턱이 1 mm 이상 움직인 경우는 5/5회였고, 멈춰 있는 동안 요청한 센서까지 돌려줬을 때는 4/5회였다. 한 번의 다음 명령만 평가했다. <a href='https://github.com/jhyeong687/so101-sensing-cost/blob/main/experiments/2026-12-05/subscription-study/recovery-actions.csv'>복원 장면과 다음 동작</a></p>
 <!-- stationary-result end -->
-<details class="sensor-table"><summary>이전 실험의 응답 대기는 왜 더 길었을까?</summary>
-<figure class="depth-figure"><img src="sensing-feedback/transport-waits.png" loading="lazy" alt="이전 파일럿과 새 실험에서 HTTP 429 기록 유무에 따른 호출별 경과 초. 검은 가로선은 중앙값."><figcaption>이전 112회 중 429가 기록된 45회는 중앙값 575.8초, 나머지 67회는 18.5초였다. 새 본실험 596회 전체의 중앙값은 11.2초다. 모델 추론, 통신, 재연결이 포함된 클라이언트 측 시간이다.</figcaption></figure></details>
+<section class="result-block"><h3>이전 실험의 응답 대기는 왜 더 길었을까?</h3>
+<figure class="depth-figure"><img src="sensing-feedback/transport-waits.png" loading="lazy" alt="이전 파일럿과 새 실험에서 HTTP 429 기록 유무에 따른 호출별 경과 초. 검은 가로선은 중앙값."><figcaption>이전 112회 중 429가 기록된 45회는 중앙값 575.8초, 나머지 67회는 18.5초였다. 새 본실험 596회 전체의 중앙값은 11.2초다. 모델 추론, 통신, 재연결이 포함된 클라이언트 측 시간이다.</figcaption></figure></section>
 <p class="links"><a href="https://github.com/jhyeong687/so101-sensing-cost/blob/main/experiments/2026-12-05/subscription-study/episodes.csv">48회 원장</a><a href="https://github.com/jhyeong687/so101-sensing-cost/blob/main/experiments/2026-12-05/subscription-study/channel-use.csv">조건별 센서 전달</a><a href="https://github.com/jhyeong687/so101-sensing-cost/blob/main/experiments/2026-12-05/subscription-study/temperature-at-entry.csv">첫 침지 온도</a><a href="https://github.com/jhyeong687/so101-sensing-cost/blob/main/experiments/2026-12-05/subscription-study/evidence">모델 입력·응답 원본</a></p></section>
 <!-- cohort-results end -->
 <section id="reconsider"><div class="sectionhead"><p class="eyebrow">Revising a decision</p><h2>처음에는 맞았던 판단을 언제 바꿔야 할까?</h2></div>
@@ -226,8 +227,8 @@
 <p class="readable">예를 들어 따뜻한 캔을 트레이에 세우는 과제는 어느 캔이 따뜻한지 찾는 판단과, 캔을 찌그러뜨리지 않고 옮기는 판단을 함께 요구한다. 성공은 시뮬레이터가 마지막 자세·위치·변형으로 별도 채점한다. 순간 가열 과제는 첫 침지의 실제 온도도 함께 기록한다.</p><p class="note">모델 응답을 기다리는 동안 MuJoCo의 시계는 멈춘다. 실제 로봇에서 기다리는 사이에 온도나 파지가 얼마나 달라질지는 별도 검증이 필요하다. <a href="https://github.com/jhyeong687/so101-sensing-cost/blob/main/experiments/2026-12-05/design-review/README.ko.md">발표 쪽수별 피드백과 과제 설계</a></p>
 <h3 class="subhead">선행연구에서 한 걸음 더 묻는 것</h3>
 <p class="readable">ROMA는 실로봇이 대상과 상호작용, 감각을 함께 선택했고, MuseVLA는 온도와 소리를 필요할 때 요청했다. 우리가 검증하는 것은 같은 로봇이 같은 과제를 수행할 때 감각을 언제 주문해야 왕복이 줄고, 받은 정보가 물체에 닿을 때도 쓸모가 있는가다. <a href="https://gewu-lab.github.io/ROMA/">ROMA</a> · <a href="https://arxiv.org/abs/2606.17598">MuseVLA</a></p>
-<details class="sensor-table"><summary>초기 파일럿으로 추정한 손익분기점과 시각 대조</summary><p class="readable">기존 네 장면에서는 선택 관측 한 번의 평균 비용을 유지한다고 가정하면, 71회 호출을 51회 이하로 줄여야 전체 관측의 비용과 같거나 낮아진다. 기존 기록에서 동작 직후 일반 센서만 요청한 15회를 찾아 그 호출들의 실제 환산액을 빼 봐도 56회에 $3.9736이었다. 전체 관측은 $3.6604였다. 15번 모두 센서가 동작 종료보다 0.168~0.250초 뒤에 찍혔다. 새 인터페이스에서 로봇이 다른 선택을 할 수 있으므로, 이 계산으로 새 조건의 성공률이나 비용을 예측할 수는 없다. <a href="sensing-feedback/decision-boundaries.csv" download>15개 후보와 전체 감각 요청 기록</a></p>
-<p class="readable">같은 캔을 같은 방식으로 쥐는 개발 장면 네 개에서 이 시차를 따로 검사했다. 동작 종료 직후와 0.25초 뒤를 비교하면 시각 표기를 제외한 센서 내용이 56개 중 32개에서 달라졌다. 요청 방식이 달라도 측정 시각을 같게 맞추자 56개가 모두 일치했다. <a href="https://github.com/jhyeong687/so101-sensing-cost/tree/main/experiments/2026-12-05/input-study/timing-control">시각을 맞춘 센서별 대조</a></p></details>
+<section class="result-block"><h3>초기 파일럿으로 추정한 손익분기점과 시각 대조</h3><p class="readable">기존 네 장면에서는 선택 관측 한 번의 평균 비용을 유지한다고 가정하면, 71회 호출을 51회 이하로 줄여야 전체 관측의 비용과 같거나 낮아진다. 기존 기록에서 동작 직후 일반 센서만 요청한 15회를 찾아 그 호출들의 실제 환산액을 빼 봐도 56회에 $3.9736이었다. 전체 관측은 $3.6604였다. 15번 모두 센서가 동작 종료보다 0.168~0.250초 뒤에 찍혔다. 새 인터페이스에서 로봇이 다른 선택을 할 수 있으므로, 이 계산으로 새 조건의 성공률이나 비용을 예측할 수는 없다. <a href="sensing-feedback/decision-boundaries.csv" download>15개 후보와 전체 감각 요청 기록</a></p>
+<p class="readable">같은 캔을 같은 방식으로 쥐는 개발 장면 네 개에서 이 시차를 따로 검사했다. 동작 종료 직후와 0.25초 뒤를 비교하면 시각 표기를 제외한 센서 내용이 56개 중 32개에서 달라졌다. 요청 방식이 달라도 측정 시각을 같게 맞추자 56개가 모두 일치했다. <a href="https://github.com/jhyeong687/so101-sensing-cost/tree/main/experiments/2026-12-05/input-study/timing-control">시각을 맞춘 센서별 대조</a></p></section>
 </section>
 </div>
   <section class="sensor-lab" id="field-study" aria-labelledby="lab-title">
@@ -511,7 +512,7 @@
 <tr><th>입력 토큰</th><td>499,422</td><td>718,555</td></tr>
 <tr><th>단가 환산액</th><td>$3.6604</td><td>$5.0299</td></tr></tbody></table>
 <p class="note">선택 관측에서 왼쪽 RGB가 센서 전송량의 78.7%를 차지했다. 전송량은 원본 PNG와 센서 필드의 공백을 줄인 JSON 크기다. 토큰은 호출 전체의 사용 기록이며 비용은 당시 표준 단가 환산액이다.</p></section></div>
-<details class="sensor-table"><summary>센서별 전송 비중과 관측 명령을 선택한 호출의 대기시간·비용</summary><div class="table-viewport" tabindex="0" role="region" aria-label="센서별 호출 비교"><table><thead><tr><th>입력</th><th>관측 명령 수</th><th>센서 전송량 비중</th><th>응답 대기 중앙값</th><th>호출 비용 합계</th></tr></thead><tbody><tr><th scope="row">왼쪽 RGB</th><td>16</td><td>78.7%</td><td>17.84초</td><td>$0.9714</td></tr><tr><th scope="row">오른쪽 RGB</th><td>2</td><td>16.2%</td><td>308.91초</td><td>$0.1256</td></tr><tr><th scope="row">손목 RGB</th><td>1</td><td>4.5%</td><td>348.01초</td><td>$0.0972</td></tr><tr><th scope="row">깊이</th><td>0</td><td>0.0%</td><td>—</td><td>—</td></tr><tr><th scope="row">열화상</th><td>4</td><td>0.4%</td><td>438.27초</td><td>$0.2609</td></tr><tr><th scope="row">소리</th><td>0</td><td>0.0%</td><td>—</td><td>—</td></tr><tr><th scope="row">양손 촉각</th><td>6</td><td>0.2%</td><td>23.27초</td><td>$0.4732</td></tr></tbody></table></div><p class="note">비중의 분모는 선택 관측으로 전송한 센서 원본 4,436,590바이트다. 대기시간은 모델이 해당 관측 명령을 고른 호출 전체의 응답 시간이다. 비용에는 그 호출의 다른 입력과 출력도 포함된다. 깊이와 소리를 고른 호출은 0회였다.</p></details>
+<section class="result-block"><h3>센서별 전송 비중과 관측 명령을 선택한 호출의 대기시간·비용</h3><div class="table-viewport" tabindex="0" role="region" aria-label="센서별 호출 비교"><table><thead><tr><th>입력</th><th>관측 명령 수</th><th>센서 전송량 비중</th><th>응답 대기 중앙값</th><th>호출 비용 합계</th></tr></thead><tbody><tr><th scope="row">왼쪽 RGB</th><td>16</td><td>78.7%</td><td>17.84초</td><td>$0.9714</td></tr><tr><th scope="row">오른쪽 RGB</th><td>2</td><td>16.2%</td><td>308.91초</td><td>$0.1256</td></tr><tr><th scope="row">손목 RGB</th><td>1</td><td>4.5%</td><td>348.01초</td><td>$0.0972</td></tr><tr><th scope="row">깊이</th><td>0</td><td>0.0%</td><td>—</td><td>—</td></tr><tr><th scope="row">열화상</th><td>4</td><td>0.4%</td><td>438.27초</td><td>$0.2609</td></tr><tr><th scope="row">소리</th><td>0</td><td>0.0%</td><td>—</td><td>—</td></tr><tr><th scope="row">양손 촉각</th><td>6</td><td>0.2%</td><td>23.27초</td><td>$0.4732</td></tr></tbody></table></div><p class="note">비중의 분모는 선택 관측으로 전송한 센서 원본 4,436,590바이트다. 대기시간은 모델이 해당 관측 명령을 고른 호출 전체의 응답 시간이다. 비용에는 그 호출의 다른 입력과 출력도 포함된다. 깊이와 소리를 고른 호출은 0회였다.</p></section>
 </section>
 <section id="record"><div class="sectionhead"><p class="eyebrow">Research record</p><h2>원자료와 재현 자료</h2></div>
 <div class="resource-groups"><div><h3>논문과 본실험</h3><div class="links"><a href="sensing-feedback/When-a-Robot-Needs-to-Sense.pdf" download="When-a-Robot-Needs-to-Sense.pdf">최신 논문 PDF</a><a href="sensing-feedback/When-a-Robot-Needs-to-Sense-Source.zip" download>논문 LaTeX 원본</a><a href="https://github.com/jhyeong687/so101-sensing-cost/blob/main/experiments/2026-12-05/subscription-study/episodes.csv">48회 실행 원장</a><a href="sensing-feedback/registered-results.json" download>조건별 결과 JSON</a><a href="sensing-feedback/assignments.csv" download>사전 배정표 CSV</a></div></div><div><h3>센서별 계측과 재현</h3><div class="links"><a href="sensing-feedback/seven-inputs.csv" download>입력별 집계 CSV</a><a href="sensing-feedback/thermal-counts.csv" download>침지 판정 CSV</a><a href="sensing-feedback/thermal-trials.jsonl" download>침지 108회 원자료</a><a href="sensing-feedback/staging-counts.csv" download>자세 실험 72회 집계</a><a href="sensing-feedback/call-groups.csv" download>호출별 감각 기록</a><a href="sensing-feedback/encoding-scores.csv" download>센서 표현별 판독 CSV</a><a href="https://github.com/jhyeong687/so101-sensing-cost/tree/main/experiments/2026-12-05/redecision-study">재판단 네 과제의 코드·원자료</a><a href="https://github.com/jhyeong687/so101-sensing-cost/tree/main/experiments/2026-12-05">실험 코드·전체 원장</a></div></div></div><p class="note">초기 파일럿의 <a href="research/manuscript.pdf" download="Selective Sensing and the Cost of Completing a Robot Task.pdf">이전 논문 PDF</a>와 <a href="research/#films">8회 실행 영상</a>도 공개한다.</p>

@@ -125,7 +125,7 @@ def main():
     page=WEB.parent/"index.html"
     html=replace_section(page.read_text(),"model-audio",'<section id="audio-study">',acoustic_html)
     html=replace_section(html,"sensor-cost",'<section id="inputs">',cost_html)
-    html=replace_section(html,"stationary-result",'<details class="sensor-table"><summary>이전 실험의 응답 대기는 왜 더 길었을까?',recovery_html)
+    html=replace_section(html,"stationary-result",'<section class="result-block"><h3>이전 실험의 응답 대기는 왜 더 길었을까?',recovery_html)
     html=html.replace('<a href="#inputs">일곱 입력</a>', '<a href="#sensor-cost">센서별 토큰</a>').replace('<a href="#audio-study">음향 실험</a>', '<a href="#model-audio">음향 재판단</a>')
     page.write_text(html)
 
