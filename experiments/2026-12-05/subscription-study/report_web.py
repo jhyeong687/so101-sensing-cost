@@ -88,7 +88,7 @@ def primary():
 
 
 def main():
-    path=WEB.parent/"index.html"
+    path=WEB.parent/"archive.html"
     original=path.read_text()
     html=replace_section(original,"cohort-results",'<section id="reconsider">',primary())
     if 'href="#comparison"' not in html:

@@ -1,41 +1,6 @@
 "use strict";
 
 (() => {
-  const gallery = document.querySelector(".task-gallery");
-  const clips = [...gallery.querySelectorAll("video")];
-  const toggle = document.getElementById("preview-motion");
-  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
-  let enabled = !reducedMotion.matches;
-  let visible = false;
-
-  function update() {
-    const play = enabled && visible && !document.hidden;
-    for (const clip of clips) {
-      if (!play) {
-        clip.pause();
-        continue;
-      }
-      if (!clip.hasAttribute("src")) clip.src = clip.dataset.src;
-      clip.play().catch(() => {});
-    }
-    toggle.textContent = enabled ? "미리보기 정지" : "미리보기 재생";
-  }
-
-  new IntersectionObserver(([entry]) => {
-    visible = entry.isIntersecting;
-    update();
-  }, {threshold: 0.15}).observe(gallery.querySelector("nav"));
-  toggle.hidden = false;
-  toggle.addEventListener("click", () => {
-    enabled = !enabled;
-    update();
-  });
-  document.addEventListener("visibilitychange", update);
-  reducedMotion.addEventListener("change", () => {
-    enabled = !reducedMotion.matches;
-    update();
-  });
-
   const film = document.querySelector(".matched-film video");
   const cues = document.querySelector(".match-cues");
   const narrow = matchMedia("(max-width: 600px)");
