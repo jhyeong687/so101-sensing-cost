@@ -26,16 +26,16 @@
     <p class="report-byline">SO-ARM101 · MuJoCo 파일럿 연구보고서 · 2026.12.02</p>
     <h1 lang="en">Selective Sensing and the Cost of Completing a Robot Task</h1>
     <p class="report-authors">Jinhyeong Lee · Dowon Kim · Sia Park · Seunghyeon Park · Donggeun Choi <span>Equal contribution · Co-first authors</span></p>
-    <p class="paper-subtitle">같은 로봇 목표에서 필요한 센서만 요청하면 전체 작업 비용도 줄어들까?</p>
+    <p class="paper-subtitle">같은 조작 과제에서 필요한 센서 데이터만 골라 요청하면 전체 작업 비용도 줄어들까?</p>
     <div class="paper-actions"><a class="button lime" href="manuscript.pdf" download="Selective Sensing and the Cost of Completing a Robot Task.pdf">논문 PDF ↓</a><a class="button quiet" href="#results">네 과제 비교</a><a class="button quiet" href="#films">실행 영상</a></div>
   </header>
   <details class="jump-mobile"><summary>연구 목차</summary><nav aria-label="모바일 연구 목차"><a href="#abstract">연구 질문</a><a href="#results">네 과제의 비용</a><a href="#interpretation">열과 손끝의 기록</a><a href="#sound">캔 이송의 소리</a><a href="#films">Astra 실행 영상</a><a href="#methods">실험 방법</a><a href="#timed-sensing">관측 시점 대조</a><a href="#next-study">후속 실험</a><a href="#sim-to-real">실물 검증</a><a href="#data">자료와 소스</a></nav></details>
 
   <section class="paper-section" aria-labelledby="abstract">
     <h2 id="abstract">초록</h2>
-    <p>모델이 관측을 고르면 한 판단의 입력은 작아질 수 있지만, 빠진 증거를 다시 요청하는 판단이 늘어날 수 있다. 이 연구는 SO-ARM101이 단단한 통과 얇은 캔을 옮기고, 용액 온도에 따라 시험지를 다루고, 스포이드로 한 방울을 떨어뜨리는 과제에서 <strong>전체 작업 성공률</strong>과 <strong>종료까지의 사용량</strong>을 함께 측정한다. GPT-6.2 Astra xhigh가 관측, Cartesian 목표, 그리퍼 간격과 종료를 정한다. 같은 시드에서 센서를 모두 전달하는 조건과 스킬북으로 하나씩 요청하는 조건을 비교한다.</p>
+    <p>모델이 관측을 고르면 한 판단의 입력은 작아질 수 있지만, 빠진 증거를 다시 요청하는 판단이 늘어날 수 있다. 이 연구는 SO-ARM101이 단단한 통과 얇은 캔을 옮기고, 용액 온도에 따라 시험지를 다루고, 스포이드로 한 방울을 떨어뜨리는 과제에서 <strong>전체 작업 성공률</strong>과 <strong>종료까지의 사용량</strong>을 함께 측정한다. GPT-6.2 Astra xhigh가 관측, Cartesian 목표, 그리퍼 간격과 종료를 정한다. 같은 시드에서 센서 데이터를 자동으로 전부 받는 조건과, 필요한 채널의 데이터만 별도 요청하는 조건을 비교했다.</p>
     <figure class="result-plate"><a href="../?task=can_transfer&amp;condition=C&amp;call=16#top"><img src="figures/can-call-input.svg?v=aligned-3" alt="캔 16번째 판단에 첨부한 왼쪽 RGB와 이전 열화상" loading="lazy"></a><figcaption>캔 이송의 16번째 판단에는 7.85초 왼쪽 RGB와 5.75초 열화상이 함께 들어갔다. Astra는 손끝 목표 높이를 6.9 cm에서 2.7 cm로 내리는 이동을 명령했다. 17번째에는 같은 두 장을 받고 턱을 62 mm로 벌렸다. <a href="../?task=can_transfer&amp;condition=C&amp;call=16#top">16번째 판단부터 직접 보기 ↗</a></figcaption></figure>
-    <div class="read-example"><h3>같은 지시를 받은 두 로봇</h3><p><strong>A · 전체 센서</strong>는 그리퍼를 닫은 다음 판단에서 카메라 세 대, 깊이, 양손 촉각, 열화상, 소리를 함께 받는다. <strong>C · 선택 관측</strong>은 필요한 감각을 스킬북에서 요청한다. 손끝을 확인하고 싶으면 한 번의 판단을 써서 양손 촉각을 얻고, 다음 판단에서 들어 올릴지 정할 수 있다. 이때 추가로 쓴 판단도 작업 비용에 들어간다.</p></div>
+    <div class="read-example"><h3>같은 지시를 받은 두 로봇</h3><p><strong>A · 전체 센서</strong>는 그리퍼를 닫은 다음 판단에서 카메라 세 대, 깊이, 양손 촉각, 열화상, 소리를 함께 받는다. <strong>C · 선택 관측</strong>은 필요한 채널의 데이터를 모델이 따로 요청한다. 손끝을 확인하고 싶으면 한 번의 판단을 써서 양손 촉각을 얻고, 다음 판단에서 들어 올릴지 정할 수 있다. 이때 추가로 쓴 판단도 작업 비용에 들어간다.</p></div>
     <p class="study-findings" id="paper-findings">네 과제의 첫 장면에서 두 조건 모두 4/4회 성공했다. 합산 환산비는 전체 센서 $3.6604, 선택 관측 $5.0299였다. 과제당 한 쌍으로 성공률 유지 여부를 판정하기는 어렵다.</p>
   </section>
 

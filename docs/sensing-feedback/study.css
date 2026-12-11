@@ -117,6 +117,8 @@ p + p, p + details, details + p { margin-top: .85rem; }
 }
 .paper-heading h1 em { font-style: normal; color: #d4ecac; white-space: nowrap; }
 .paper-heading .paper-subtitle { margin: 0; font-size: clamp(1.04rem, 1.8vw, 1.55rem); color: #becac2; }
+.paper-heading .research-question { margin: 1.15rem auto .3rem; color: var(--ink); font-size: clamp(1rem, 1.9vw, 1.24rem); line-height: 1.55; }
+.paper-heading .research-summary { max-width: 45rem; margin: 0 auto; color: #becac2; font-size: .97rem; line-height: 1.75; word-break: keep-all; }
 .paper-heading .authors { margin: 1.1rem auto .85rem; color: var(--ink); font-size: .98rem; }
 .paper-heading .authors span { color: inherit; font-size: inherit; white-space: nowrap; }
 .paper-heading .authors small { display: block; color: var(--muted); font-size: .78rem; }

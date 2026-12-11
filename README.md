@@ -2,7 +2,9 @@
 
 *When a Robot Needs to Sense — Input Cost, Timing, and Encoding* · SO-ARM101 / MuJoCo
 
-**모든 센서를 매번 전달하는 Astra의 성공률을 유지하면서, 한 작업의 총 API 비용을 얼마나 줄일 수 있을까?**
+**로봇이 조작할 때, 어떤 센서 데이터를 언제 받아야 할까?**
+
+Sensor Skillbook은 이동·그리퍼 제어와 센서 데이터 요청을 연결하는 실험 인터페이스다. MuJoCo에서 같은 모델과 조작 명령을 두고 데이터가 돌아오는 세 가지 방식을 비교했다. 일곱 센서를 자동으로 전달하거나(A), 필요한 채널의 데이터를 별도 요청으로 받거나(C), 이동 명령과 함께 요청해 동작 직후 데이터를 받는다(E).
 
 [통합 프로젝트 페이지](https://jhyeong687.github.io/so101-sensing-cost/) · [최신 논문 PDF](https://jhyeong687.github.io/so101-sensing-cost/sensing-feedback/When-a-Robot-Needs-to-Sense.pdf) · [호출별 로봇 실행 데모](https://jhyeong687.github.io/so101-sensing-cost/#astra-runs) · [센서 실험실](https://jhyeong687.github.io/so101-sensing-cost/#field-study) · [데이터와 재현 코드](https://jhyeong687.github.io/so101-sensing-cost/#record)
 
@@ -10,7 +12,7 @@
 
 ## 16개 장면의 본실험
 
-네 과제의 같은 16개 장면을 세 관측 방식으로 실행했다. 세 조건은 각각 15/16회 성공했다. 전체 센서에서 134회, 별도 센서 요청에서 270회, 동작 직후 요청에서 192회 모델을 호출했다. 실패한 실행까지 포함한 성공 한 건당 API 단가 환산액은 각각 $0.638, $0.930, $0.876이었다. [실험 설계와 기록](experiments/2026-12-05/README.ko.md) · [48회 실행 원장](experiments/2026-12-05/subscription-study/episodes.csv)
+네 과제의 같은 16개 장면을 세 관측 방식으로 실행했다. 세 조건은 각각 15/16회 성공했다. 전체 센서 전달, 별도 요청, 동작에 묶은 요청에서 모델 판단 횟수는 각각 134회, 270회, 192회였다. 실패한 실행까지 포함한 성공 한 건당 API 단가 환산액은 각각 $0.638, $0.930, $0.876이었다. [실험 설계와 기록](experiments/2026-12-05/README.ko.md) · [48회 실행 원장](experiments/2026-12-05/subscription-study/episodes.csv)
 
 ## 네 장면 파일럿
 
@@ -24,7 +26,7 @@
 
 ## 현재 공개된 것
 
-새 장면, 5축 엔드이펙터 IK, 한 턴에 스킬 하나를 고르는 에이전트용 스킬북, 완료 판정기, 실제 CAD에서 렌더한 그리퍼, 센서 시운전 기록을 제공한다. 페이지에서는 동일 시점의 RGB·깊이·촉각·열화상·소리를 함께 재생하고 원본을 받을 수 있다. 공개 기록은 MuJoCo 계측이다. 네 과제에서 실제 GPT-6.2 Astra xhigh의 판단을 실행하며, 입력·응답·물리 판정과 구독 영수증의 API 단가 환산을 기록한다. [과제별 실험 원자료와 재현](experiments/2026-12-02/README.md)
+새 장면, 5축 엔드이펙터 IK, 이동·그리퍼 명령과 센서 데이터 요청을 받는 인터페이스, 완료 판정기, 실제 CAD에서 렌더한 그리퍼, 센서 시운전 기록을 제공한다. 페이지에서는 동일 시점의 RGB·깊이·촉각·열화상·소리를 함께 재생하고 원본을 받을 수 있다. 공개 기록은 MuJoCo 계측이다. 네 과제에서 실제 GPT-6.2 Astra xhigh의 판단을 실행하며, 입력·응답·물리 판정과 구독 영수증의 API 단가 환산을 기록한다. [과제별 실험 원자료와 재현](experiments/2026-12-02/README.md)
 
 | 자료 | 내용 |
 |---|---|
@@ -59,7 +61,7 @@ python environment/bench_capture.py --out runs/commissioning
 python environment/skillbook.py --condition C --seed 2026120101 --visibility thermal_only --spacing close
 ```
 
-마지막 명령은 **스킬북**을 연다. 입력은 한 줄에 JSON 하나다. Astra 또는 사람이 최종 목표와 스킬 목록을 받고, 매번 한 가지만 선택한다. `sense_heat`는 가상 MLX90640의 열영상을 읽고, `feel_contact`는 두 패드의 77점 힘을 한 쌍으로 읽는다. `move`와 `set_grip`은 실행 상태를 반환한다. 선택형 조건에서는 별도 관측 스킬을 골라야 다음 센서 결과가 온다. 같은 장면에서 받은 첫 관측에 따라 다음 선택이 달라진다.
+마지막 명령은 **스킬북**을 연다. 입력은 한 줄에 JSON 하나다. Astra 또는 사람이 목표와 명령 목록을 받고, 한 턴에 조작 명령이나 센서 데이터 요청을 보낸다. `sense_heat`는 가상 MLX90640의 열영상을 읽고, `feel_contact`는 두 패드의 77점 힘을 한 쌍으로 읽는다. `move`와 `set_grip`은 실행 상태를 반환한다. 선택형 조건에서는 별도 관측 스킬을 골라야 다음 센서 결과가 온다. 같은 장면에서 받은 첫 관측에 따라 다음 선택이 달라진다.
 
 ```jsonl
 {"skill":"sense_heat"}

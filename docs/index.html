@@ -4,10 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#101212">
-  <meta name="description" content="네 과제의 MuJoCo 장면 16개에서 세 관측 방식을 비교했다. 실행 영상, 모델이 받은 센서 입력, 성공당 비용을 함께 살펴볼 수 있다.">
+  <meta name="description" content="조작 중 어떤 센서 데이터를 언제 모델에 전달해야 할까? 같은 MuJoCo 장면 16개에서 세 가지 관측 방식을 비교했다.">
   <title>When a Robot Needs to Sense · Sensor Skillbook</title>
   <meta property="og:title" content="When a Robot Needs to Sense · Sensor Skillbook">
-  <meta property="og:description" content="네 과제, 48회 실행. 로봇이 센서를 요청하는 시점에 따른 성공률·호출·비용과 호출별 센서 원본을 공개한다.">
+  <meta property="og:description" content="같은 모델과 조작 명령을 사용해 전체 센서 데이터 자동 전달, 별도 요청, 동작 직후 요청을 비교한 로봇 조작 연구.">
   <meta property="og:image" content="https://jhyeong687.github.io/so101-sensing-cost/sensing-feedback/executions/can_transfer/2026156000-E/poster.webp">
   <link rel="stylesheet" href="style.css?v=decision-camera-2">
   <link rel="stylesheet" href="materials.css?v=decision-camera-2">
@@ -27,7 +27,7 @@
   <script defer src="playback-speed.js?v=decision-camera-2"></script>
   <script defer src="lab-films.js?v=lab-chapters-1"></script>
   <link rel="canonical" href="https://jhyeong687.github.io/so101-sensing-cost/">
-  <link rel="stylesheet" href="sensing-feedback/study.css?v=project-results-2">
+  <link rel="stylesheet" href="sensing-feedback/study.css?v=selective-sensing">
   <script defer src="project-films.js?v=1"></script>
   <script defer src="sensing-feedback/waveforms.js?v=unified-1"></script>
   <script defer src="sensing-feedback/results-chart.js?v=unified-1"></script>
@@ -48,6 +48,8 @@
     <p class="eyebrow">SO-ARM101 <span> / </span> MuJoCo <span> / </span> GPT-6.2 Astra</p>
     <h1 id="paper-title" lang="en">When a Robot <em>Needs to Sense</em></h1>
     <p class="paper-subtitle" lang="en">Input Cost, Timing, and Encoding</p>
+    <p class="research-question"><strong>로봇이 조작할 때, 어떤 센서 데이터를 언제 받아야 할까?</strong></p>
+    <p class="research-summary">Sensor Skillbook은 이동·그리퍼 제어와 센서 데이터 요청을 연결하는 실험 인터페이스다. 같은 모델과 조작 명령 목록을 두고, 전체 센서 데이터를 자동으로 받는 방식, 필요한 데이터만 따로 요청하는 방식, 이동 명령에 동작 직후 데이터 요청을 붙이는 방식을 비교했다.</p>
     <p class="authors" lang="en"><span>Jinhyeong Lee</span> · <span>Dowon Kim</span> · <span>Sia Park</span> · <span>Seunghyeon Park</span> · <span>Donggeun Choi</span><small>Equal contribution · Co-first authors</small></p>
     <div class="paper-actions">
       <a class="primary-resource" href="sensing-feedback/When-a-Robot-Needs-to-Sense.pdf" download="When-a-Robot-Needs-to-Sense.pdf">논문 PDF <span aria-hidden="true">↓</span></a>
@@ -56,7 +58,7 @@
     </div>
   </header>
   <section class="task-gallery" id="pilot" aria-labelledby="task-gallery-title">
-    <header class="gallery-heading"><h2 id="task-gallery-title">로봇은 언제 감각을 다시 확인해야 할까?</h2><button type="button" id="preview-motion" hidden>미리보기 재생</button></header>
+    <header class="gallery-heading"><h2 id="task-gallery-title">네 가지 조작 과제</h2><button type="button" id="preview-motion" hidden>미리보기 재생</button></header>
     <nav class="task-previews" aria-label="과제별 대표 실행">
       <a href="?case=2026156000-E&amp;play=1#astra-runs">
         <video muted playsinline loop preload="none" poster="sensing-feedback/overview/can_transfer.jpg" data-src="sensing-feedback/overview/can_transfer.mp4" aria-hidden="true"></video>
@@ -75,11 +77,11 @@
         <strong>스포이드 한 방울</strong><span>양쪽 버튼을 눌러 종이에 떨어뜨린다.</span>
       </a>
     </nav>
-    <p class="gallery-caption">동작 직후 관측을 요청할 수 있는 조건의 실행 일부다. 과제를 누르면 전체 영상과 호출별 센서 입력이 열린다.</p>
+    <p class="gallery-caption">이동 뒤 필요한 센서 데이터를 받을 수 있는 조건의 실행 예시다. 과제를 누르면 전체 영상과 모델에 전달된 센서 입력을 판단별로 볼 수 있다.</p>
   </section>
   <section class="result-brief" aria-labelledby="brief-title">
-    <div><h2 id="brief-title">네 과제, 같은 16개 장면</h2><p>각 장면을 세 번씩 실행해 로봇이 센서를 받는 방식에 따라 무엇이 달라지는지 비교했다.</p><a href="#comparison">비교 결과 보기 <span aria-hidden="true">↓</span></a></div>
-    <dl><div><dt>각 방식의 과제 성공</dt><dd>15 <small>/ 16</small></dd></div><div><dt>별도 요청 → 동작 직후 요청</dt><dd>270 <small>→</small> 192 <small>호출</small></dd></div><div><dt>전체 센서의 성공당 환산 비용</dt><dd>$0.64</dd></div></dl>
+    <div><h2 id="brief-title">16개 장면의 비교 결과</h2><p>네 과제의 각 장면을 세 방식으로 실행했다. 과제 성공 여부, 완료까지의 모델 판단 횟수, 성공 한 건당 환산 비용을 비교했다.</p><a href="#comparison">비교 결과 보기 <span aria-hidden="true">↓</span></a></div>
+    <dl><div><dt>각 방식의 과제 성공</dt><dd>15 <small>/ 16</small></dd></div><div><dt>별도 요청 → 동작에 묶어 요청</dt><dd>270 <small>→</small> 192 <small>회</small></dd></div><div><dt>전체 센서의 성공당 환산 비용</dt><dd>$0.64</dd></div></dl>
   </section>
 </div>
 <div class="home-reading wrap"><aside class="story-contents" id="contents"><details id="chapter-menu" open><summary>연구 목차</summary><nav aria-label="연구 안내 목차">
@@ -110,10 +112,14 @@
 </section>
 <!-- cohort-results start -->
 <section id="comparison"><div class="sectionhead"><p class="eyebrow">Paired experiment</p><h2>같은 과제를 마치는 데 얼마가 들었을까?</h2></div>
-<p class="readable">전체 센서 A는 판단할 때마다 감각을 받는다. C는 센서를 별도로 요청하고, E는 움직임을 지시하면서 동작 직후의 감각도 요청할 수 있다.</p>
+<ul class="readable">
+  <li><strong>A · 전체 전달</strong> — 시작할 때와 동작이 실행된 뒤에 일곱 센서 채널의 데이터를 자동으로 받는다.</li>
+  <li><strong>C · 별도 요청</strong> — 모델이 필요한 채널을 골라 별도 판단에서 데이터를 요청한다.</li>
+  <li><strong>E · 동작에 묶어 요청</strong> — 별도 요청에 더해, 동작 명령에 채널을 지정하면 완료 시점의 데이터를 받을 수 있다. 예를 들어 캔을 쥔 직후의 손끝 힘을 받아 그대로 들어 올릴지 결정할 수 있다.</li>
+</ul>
 <div id="outcome-chart"></div>
 <section class="result-block totals-section"><h3 id="comparison-tables">조건별·과제별 수치</h3>
-<div class="table-viewport" tabindex="0" role="region" aria-label="공통 장면의 세 조건 비교"><table id="condition-totals"><thead><tr><th scope='col'>조건</th><th scope='col'>성공 / 배정</th><th scope='col'>모델 호출</th><th scope='col'>별도 센서 요청</th><th scope='col'>성공 1건당 환산액</th></tr></thead><tbody><tr><th scope='row'>A · 전체 센서</th><td>15 / 16</td><td>134</td><td>12</td><td>$0.638</td></tr><tr><th scope='row'>C · 별도 요청</th><td>15 / 16</td><td>270</td><td>129</td><td>$0.930</td></tr><tr><th scope='row'>E · 동작 직후 요청</th><td>15 / 16</td><td>192</td><td>52</td><td>$0.876</td></tr></tbody></table></div>
+<div class="table-viewport" tabindex="0" role="region" aria-label="공통 장면의 세 조건 비교"><table id="condition-totals"><thead><tr><th scope='col'>조건</th><th scope='col'>성공 / 배정</th><th scope='col'>모델 판단 횟수</th><th scope='col'>별도 센서 데이터 요청</th><th scope='col'>성공 1건당 환산액</th></tr></thead><tbody><tr><th scope='row'>A · 전체 센서</th><td>15 / 16</td><td>134</td><td>12</td><td>$0.638</td></tr><tr><th scope='row'>C · 별도 요청</th><td>15 / 16</td><td>270</td><td>129</td><td>$0.930</td></tr><tr><th scope='row'>E · 동작 직후 요청</th><td>15 / 16</td><td>192</td><td>52</td><td>$0.876</td></tr></tbody></table></div>
 <div class="table-viewport" tabindex="0" role="region" aria-label="과제별 성공과 평균 호출"><table id="task-totals"><caption>과제별 성공 / 배정 · 한 실행의 평균 호출 수</caption><thead><tr><th scope="col">과제</th><th scope="col">전체 A</th><th scope="col">별도 요청 C</th><th scope="col">동작 직후 E</th></tr></thead><tbody><tr><th scope='row'>얇은 캔 이송</th><td>6 / 6 · 10.5회</td><td>6 / 6 · 22.2회</td><td>6 / 6 · 15.7회</td></tr><tr><th scope='row'>순간 가열 시험지</th><td>5 / 6 · 6.5회</td><td>5 / 6 · 11.2회</td><td>5 / 6 · 9.0회</td></tr><tr><th scope='row'>단단한 통 이송</th><td>2 / 2 · 9.5회</td><td>2 / 2 · 21.5회</td><td>2 / 2 · 12.5회</td></tr><tr><th scope='row'>스포이드 한 방울</th><td>2 / 2 · 6.5회</td><td>2 / 2 · 13.5회</td><td>2 / 2 · 9.5회</td></tr></tbody></table></div>
 </section>
 <section class="result-block"><h3>같은 장면끼리 비교한 결과와 비용 계산</h3>
@@ -222,11 +228,11 @@
 <audio controls id="sound" preload="none" src="sensing-feedback/heldout-strong-mic.wav"></audio><p class="note">두 음원은 같은 MuJoCo 동작과 잡음을 공유한다. 주황색 점선은 외피에서 새 영구 변형이 생긴 시각이고 흰 막대는 현재 듣는 시점이다.</p></div>
 </section>
 <section id="study-design"><div class="sectionhead"><p class="eyebrow">Closed-loop design</p><h2>같은 초기 상태에서 어떻게 평가했을까?</h2></div>
-<p class="readable">Astra 비교 실험에는 16개 장면을 배정했다. 세 조건 모두 같은 구독 클라이언트에서 실행했다. 얇은 캔 이송 6개, 순간 가열 시험지 6개, 스포이드 분주 2개, 단단한 통 이송 2개다. 각 장면에서 아래 세 조건을 같은 물리 상태에서 시작한다.</p>
+<p class="readable">Astra 비교 실험에는 16개 장면을 배정했다. 세 조건 모두 같은 모델과 이동·그리퍼 명령을 사용했다. 얇은 캔 이송 6개, 순간 가열 시험지 6개, 스포이드 분주 2개, 단단한 통 이송 2개다. 각 장면은 세 조건에서 같은 초기 물리 상태로 시작했다.</p>
 
 <p class="readable">예를 들어 따뜻한 캔을 트레이에 세우는 과제는 어느 캔이 따뜻한지 찾는 판단과, 캔을 찌그러뜨리지 않고 옮기는 판단을 함께 요구한다. 성공은 시뮬레이터가 마지막 자세·위치·변형으로 별도 채점한다. 순간 가열 과제는 첫 침지의 실제 온도도 함께 기록한다.</p><p class="note">모델 응답을 기다리는 동안 MuJoCo의 시계는 멈춘다. 실제 로봇에서 기다리는 사이에 온도나 파지가 얼마나 달라질지는 별도 검증이 필요하다. <a href="https://github.com/jhyeong687/so101-sensing-cost/blob/main/experiments/2026-12-05/design-review/README.ko.md">발표 쪽수별 피드백과 과제 설계</a></p>
 <h3 class="subhead">선행연구에서 한 걸음 더 묻는 것</h3>
-<p class="readable">ROMA는 실로봇이 대상과 상호작용, 감각을 함께 선택했고, MuseVLA는 온도와 소리를 필요할 때 요청했다. 우리가 검증하는 것은 같은 로봇이 같은 과제를 수행할 때 감각을 언제 주문해야 왕복이 줄고, 받은 정보가 물체에 닿을 때도 쓸모가 있는가다. <a href="https://gewu-lab.github.io/ROMA/">ROMA</a> · <a href="https://arxiv.org/abs/2606.17598">MuseVLA</a></p>
+<p class="readable">ROMA는 실로봇이 대상과 상호작용, 감각을 함께 선택했고, MuseVLA는 온도와 소리를 필요할 때 요청했다. 우리는 같은 조작 과제에서 센서 데이터의 요청 방식이 전체 판단 횟수와 비용을 어떻게 바꾸는지 비교했다. 온도 실험에서는 측정값이 시험지가 물에 닿는 시점에도 유효한지 따로 확인했다. <a href="https://gewu-lab.github.io/ROMA/">ROMA</a> · <a href="https://arxiv.org/abs/2606.17598">MuseVLA</a></p>
 <section class="result-block"><h3>초기 파일럿으로 추정한 손익분기점과 시각 대조</h3><p class="readable">기존 네 장면에서는 선택 관측 한 번의 평균 비용을 유지한다고 가정하면, 71회 호출을 51회 이하로 줄여야 전체 관측의 비용과 같거나 낮아진다. 기존 기록에서 동작 직후 일반 센서만 요청한 15회를 찾아 그 호출들의 실제 환산액을 빼 봐도 56회에 $3.9736이었다. 전체 관측은 $3.6604였다. 15번 모두 센서가 동작 종료보다 0.168~0.250초 뒤에 찍혔다. 새 인터페이스에서 로봇이 다른 선택을 할 수 있으므로, 이 계산으로 새 조건의 성공률이나 비용을 예측할 수는 없다. <a href="sensing-feedback/decision-boundaries.csv" download>15개 후보와 전체 감각 요청 기록</a></p>
 <p class="readable">같은 캔을 같은 방식으로 쥐는 개발 장면 네 개에서 이 시차를 따로 검사했다. 동작 종료 직후와 0.25초 뒤를 비교하면 시각 표기를 제외한 센서 내용이 56개 중 32개에서 달라졌다. 요청 방식이 달라도 측정 시각을 같게 맞추자 56개가 모두 일치했다. <a href="https://github.com/jhyeong687/so101-sensing-cost/tree/main/experiments/2026-12-05/input-study/timing-control">시각을 맞춘 센서별 대조</a></p></section>
 </section>
