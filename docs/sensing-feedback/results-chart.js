@@ -69,3 +69,24 @@
   show(metrics[0]);
   host.replaceChildren(figure);
 })();
+
+// Keep the short comparison at the top tied to the published table.
+(() => {
+  const plot = document.getElementById("brief-bars");
+  const labels = ["A 전체 전달", "C 별도 요청", "E 동작 직후"];
+  [...document.querySelectorAll("#condition-totals tbody tr")].forEach((row, i) => {
+    const name = document.createElement("span");
+    const bar = document.createElement("i");
+    const price = document.createElement("strong");
+    name.textContent = labels[i];
+    price.textContent = row.cells[4].textContent;
+    bar.style.setProperty("--amount", Number(price.textContent.slice(1)));
+    plot.append(name, bar, price);
+  });
+  const observer = new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting) return;
+    plot.parentElement.parentElement.classList.add("in-view");
+    observer.disconnect();
+  });
+  observer.observe(plot.parentElement.parentElement);
+})();
